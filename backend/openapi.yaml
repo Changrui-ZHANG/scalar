@@ -589,7 +589,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/Credentials' }
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Credentials'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      pattern: '^[0-9]{6}$'
+                      description: Code de l'application d'authentification, exigé quand la 2FA est active.
       responses:
         '200':
           description: Session ouverte.
@@ -600,7 +608,14 @@ paths:
               schema: { $ref: '#/components/schemas/UserEnvelope' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401':
-          description: Email ou mot de passe incorrect (même réponse pour un email inconnu).
+          description: |
+            Email ou mot de passe incorrect (même réponse pour un email inconnu), ou code de
+            double authentification incorrect.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Failure' }
+        '403':
+          description: Mot de passe juste, mais la 2FA est active et `code` manque. Aucune session ouverte.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Failure' }
@@ -641,6 +656,79 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/UserEnvelope' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /auth/2fa/setup:
+    post:
+      tags: [Compte]
+      summary: Préparer la double authentification
+      description: |
+        Crée un nouveau secret TOTP, pas encore actif, et renvoie le QR code à scanner avec
+        Google Authenticator (ou une autre application). Un nouvel appel remplace le secret.
+      operationId: startTotpSetup
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Secret et QR code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data: { $ref: '#/components/schemas/TotpSetup' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+
+  /auth/2fa/enable:
+    post:
+      tags: [Compte]
+      summary: Activer la double authentification
+      description: Un code juste prouve que l'application a enregistré le secret.
+      operationId: enableTotp
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TotpCode' }
+      responses:
+        '200':
+          description: 2FA active ; le compte à jour.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+
+  /auth/2fa/disable:
+    post:
+      tags: [Compte]
+      summary: Désactiver la double authentification
+      description: Il faut un code juste, pour qu'une session volée ne suffise pas.
+      operationId: disableTotp
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TotpCode' }
+      responses:
+        '200':
+          description: 2FA retirée ; le compte à jour.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
 
   # ---------------------------------------------------------------- Premium
 
@@ -2005,12 +2093,30 @@ components:
         password: { type: string, minLength: 8, maxLength: 128 }
     PublicUser:
       type: object
-      required: [id, email, role, createdAt]
+      required: [id, email, role, twoFactorEnabled, createdAt]
       properties:
         id: { $ref: '#/components/schemas/LearnerId' }
         email: { type: string, format: email }
         role: { type: string, enum: [learner, admin] }
+        twoFactorEnabled: { type: boolean }
         createdAt: { $ref: '#/components/schemas/DateTime' }
+    TotpCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[0-9]{6}$' }
+    TotpSetup:
+      type: object
+      required: [secret, uri, qrCode]
+      properties:
+        secret:
+          {
+            type: string,
+            description: Secret en base32,
+            à saisir à la main si le QR code ne se lit pas.,
+          }
+        uri: { type: string, description: "Adresse otpauth:// lue par l'application." }
+        qrCode: { type: string, description: Image PNG du QR code, en data URL. }
     UserEnvelope:
       allOf:
         - $ref: '#/components/schemas/Envelope'

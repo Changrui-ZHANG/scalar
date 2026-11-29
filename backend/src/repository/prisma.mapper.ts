@@ -131,6 +131,8 @@ export function toUser(row: UserRow): User {
     passwordHash: row.passwordHash,
     tokenVersion: row.tokenVersion,
     role: row.role,
+    totpSecret: row.totpSecret,
+    totpEnabled: row.totpEnabled,
     createdAt: row.createdAt,
   }
 }

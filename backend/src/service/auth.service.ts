@@ -6,16 +6,21 @@ import type { User } from '../entity/user.entity.ts'
 import type { UserRepository } from '../repository/user.repository.ts'
 import type { PasswordHasher } from './password-hasher.service.ts'
 import type { SessionTokenService } from './session-token.service.ts'
+import type { TotpSetup } from './totp.ts'
+import { createTotpSecret, isValidTotpCode, totpSetup } from './totp.ts'
 
 export interface Credentials {
   readonly email: string
   readonly password: string
+  /** Code de l'application d'authentification, demande a la connexion quand la 2FA est active. */
+  readonly code?: string
 }
 
 export interface PublicUser {
   readonly id: string
   readonly email: string
   readonly role: UserRole
+  readonly twoFactorEnabled: boolean
   readonly createdAt: Date
 }
 
@@ -35,6 +40,22 @@ export type RegisterOutcome =
   | { readonly status: 'email-taken' }
   | { readonly status: 'learner-not-found' }
   | { readonly status: 'learner-already-registered' }
+
+export type LoginOutcome =
+  | { readonly status: 'logged-in'; readonly session: Session }
+  | { readonly status: 'invalid-credentials' }
+  /** Mot de passe juste, mais la 2FA est active et le code manque. */
+  | { readonly status: 'code-required' }
+  | { readonly status: 'invalid-code' }
+
+export type EnableTotpOutcome = 'enabled' | 'not-started' | 'already-enabled' | 'invalid-code'
+export type DisableTotpOutcome = 'disabled' | 'not-enabled' | 'invalid-code'
+
+// Six chiffres, tels qu'affiches par l'application.
+const totpCodeSchema = z
+  .string(MESSAGES.invalidTotpCode)
+  .trim()
+  .regex(/^[0-9]{6}$/, MESSAGES.invalidTotpCode)
 
 const credentialsSchema = z.object({
   email: z
@@ -59,6 +80,7 @@ const loginSchema = z.object({
     .string(MESSAGES.invalidPassword)
     .min(1, MESSAGES.invalidPassword)
     .max(PASSWORD_MAX_LENGTH, MESSAGES.invalidPassword),
+  code: totpCodeSchema.optional(),
 })
 
 type ParsedCredentials = { ok: true; credentials: Credentials } | { ok: false; error: string }
@@ -77,13 +99,24 @@ export const parseCredentials = (body: unknown): ParsedCredentials =>
 export const parseLoginCredentials = (body: unknown): ParsedCredentials =>
   parseWith(loginSchema, body)
 
+export function parseTotpCode(
+  body: unknown,
+): { ok: true; code: string } | { ok: false; error: string } {
+  const parsed = z.object({ code: totpCodeSchema }).safeParse(body ?? {})
+  if (!parsed.success) {
+    return { ok: false, error: MESSAGES.invalidTotpCode }
+  }
+  return { ok: true, code: parsed.data.code }
+}
+
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
 // Seul appel sur un compte inscrit : email n'y est jamais nul.
-const toPublicUser = ({ id, email, role, createdAt }: User): PublicUser => ({
+const toPublicUser = ({ id, email, role, totpEnabled, createdAt }: User): PublicUser => ({
   id,
   email: email ?? '',
   role,
+  twoFactorEnabled: totpEnabled,
   createdAt,
 })
 
@@ -130,17 +163,76 @@ export class AuthService {
     }
   }
 
-  /** Null si l'email ou le mot de passe est faux, sans dire lequel. */
-  async login({ email, password }: Credentials): Promise<Session | null> {
+  /** `invalid-credentials` si l'email ou le mot de passe est faux, sans dire lequel. */
+  async login({ email, password, code }: Credentials): Promise<LoginOutcome> {
     const user = await this.users.findByEmail(normalizeEmail(email))
     // Pas de hash : email inconnu (un anonyme n'a jamais d'email, donc jamais trouve ici).
     if (!user?.passwordHash) {
       // Meme cout qu'un vrai essai : sinon le temps de reponse revele quels emails ont un compte.
       this.decoyHash ??= this.hasher.hash('mot de passe leurre')
       await this.hasher.verify(await this.decoyHash, password)
+      return { status: 'invalid-credentials' }
+    }
+    const passwordIsValid = await this.hasher.verify(user.passwordHash, password)
+    if (!passwordIsValid) {
+      return { status: 'invalid-credentials' }
+    }
+    // Le code n'est demande qu'apres un mot de passe juste : sinon on revelerait quels comptes ont la 2FA.
+    if (user.totpEnabled && user.totpSecret !== null) {
+      if (code === undefined) {
+        return { status: 'code-required' }
+      }
+      if (!isValidTotpCode(user.totpSecret, code)) {
+        return { status: 'invalid-code' }
+      }
+    }
+    return { status: 'logged-in', session: await this.openSession(user) }
+  }
+
+  /**
+   * Premiere etape de la 2FA : un nouveau secret, enregistre mais pas encore actif,
+   * et le QR code a scanner. Null si la 2FA est deja active.
+   */
+  async startTotpSetup(userId: string): Promise<TotpSetup | null> {
+    const user = await this.users.findById(userId)
+    if (!user || user.email === null || user.totpEnabled) {
       return null
     }
-    return (await this.hasher.verify(user.passwordHash, password)) ? this.openSession(user) : null
+    const secret = createTotpSecret()
+    await this.users.updateTotp(user.id, secret, false)
+    return totpSetup(secret, user.email)
+  }
+
+  /** Seconde etape : un code juste prouve que l'application a bien enregistre le secret. */
+  async enableTotp(userId: string, code: string): Promise<EnableTotpOutcome> {
+    const user = await this.users.findById(userId)
+    if (!user) {
+      return 'not-started'
+    }
+    if (user.totpEnabled) {
+      return 'already-enabled'
+    }
+    if (user.totpSecret === null) {
+      return 'not-started'
+    }
+    if (!isValidTotpCode(user.totpSecret, code)) {
+      return 'invalid-code'
+    }
+    await this.users.updateTotp(user.id, user.totpSecret, true)
+    return 'enabled'
+  }
+
+  /** Retire la 2FA ; il faut un code juste, pour qu'une session volee ne suffise pas. */
+  async disableTotp(userId: string, code: string): Promise<DisableTotpOutcome> {
+    const user = await this.users.findById(userId)
+    if (!user || !user.totpEnabled || user.totpSecret === null) {
+      return 'not-enabled'
+    }
+    if (!isValidTotpCode(user.totpSecret, code)) {
+      return 'invalid-code'
+    }
+    await this.users.updateTotp(user.id, null, false)
+    return 'disabled'
   }
 
   /** Null si le jeton est invalide, expire, ou revoque depuis son emission. */

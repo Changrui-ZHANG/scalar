@@ -1,6 +1,7 @@
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { spawnSync } from 'node:child_process'
+import { Secret, TOTP } from 'otpauth'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { AUTH_DEPENDENCIES } from '../../../../fixtures/backend/auth.fixtures.ts'
@@ -649,6 +650,7 @@ describe('compte : inscription, connexion, accès protégé', () => {
       id: expect.any(String),
       email,
       role: 'learner',
+      twoFactorEnabled: false,
       createdAt: expect.any(String),
     })
     expect(JSON.stringify(body)).not.toContain('hash')
@@ -715,6 +717,35 @@ describe('compte : inscription, connexion, accès protégé', () => {
     expect(wrong).toMatchObject({ status: 401, body: { error: MESSAGES.invalidCredentials } })
     expect(unknown).toMatchObject({ status: 401, body: { error: MESSAGES.invalidCredentials } })
     expect(wrong.cookie).toBeUndefined()
+  })
+
+  it('double authentification : QR code, activation, puis code exigé à la connexion', async () => {
+    const email = freshEmail()
+    const { cookie } = await register(email)
+    const codeOf = (secret: string) => new TOTP({ secret: Secret.fromBase32(secret) }).generate()
+
+    expect((await call('POST', '/auth/2fa/setup')).status).toBe(401)
+    const setup = await call('POST', '/auth/2fa/setup', { cookie })
+    const { secret } = setup.body.data as { secret: string }
+    const badCode = await call('POST', '/auth/2fa/enable', { cookie, body: { code: 'abc' } })
+    const enabled = await call('POST', '/auth/2fa/enable', {
+      cookie,
+      body: { code: codeOf(secret) },
+    })
+
+    expect(setup.status).toBe(200)
+    expect(badCode).toMatchObject({ status: 400, body: { error: MESSAGES.invalidTotpCode } })
+    expect(enabled).toMatchObject({ status: 200, body: { data: { twoFactorEnabled: true } } })
+
+    const withoutCode = await call('POST', '/auth/login', { body: { email, password: PASSWORD } })
+    const withCode = await call('POST', '/auth/login', {
+      body: { email, password: PASSWORD, code: codeOf(secret) },
+    })
+
+    expect(withoutCode).toMatchObject({ status: 403, body: { error: MESSAGES.totpRequired } })
+    expect(withoutCode.cookie).toBeUndefined()
+    expect(withCode.status).toBe(200)
+    expect(withCode.cookie).toMatch(/^scalar_session=/)
   })
 
   it('la déconnexion efface le cookie et révoque le jeton, même recopié ailleurs', async () => {
