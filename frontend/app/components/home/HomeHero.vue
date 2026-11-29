@@ -33,7 +33,7 @@ const { action } = defineProps<Props>()
       </div>
 
       <p class="text-small text-text-muted">
-        Premiers chapitres gratuits · sans compte · progression gardée dans votre navigateur
+        Débutant et intermédiaire gratuits · sans compte · progression gardée dans votre navigateur
       </p>
     </div>
 
