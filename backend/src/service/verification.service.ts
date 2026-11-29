@@ -1,6 +1,8 @@
 // Les valeurs attendues ne quittent jamais le serveur : la comparaison se fait ici, pas dans le moteur.
 import { isDeepStrictEqual } from 'node:util'
 
+import { MAX_DISPLAYED_VALUE_BYTES } from '@scalar/shared/limits'
+
 import { FUNCTION_NAME_PATTERN } from '../constants.ts'
 import type { ExecutionResult } from './execution.service.ts'
 
@@ -15,6 +17,8 @@ export interface VerificationCheck {
   readonly label: string
   readonly passed: boolean
   readonly detail: string | null
+  readonly caseIndex: number | null // place dans les cas visibles (PublicExercise.testCases) ; null : cas caché, vérifications générales
+  readonly actual: unknown // valeur obtenue d'un cas visible ; null sinon, ou si trop longue
 }
 
 export interface VerificationResult {
@@ -81,6 +85,7 @@ function checkCase(
   c: VerificationCase,
   outcome: CaseOutcome | undefined,
   rank: number,
+  caseIndex: number | null,
   functionName: string,
 ): VerificationCheck {
   const expected = JSON.stringify(c.expectedResult)
@@ -88,13 +93,14 @@ function checkCase(
   const label = c.isHidden
     ? `Cas supplémentaire ${rank}`
     : `${call(functionName, c.arguments)} renvoie ${expected}${description}`
+  const base = { label, caseIndex, actual: null }
 
   if (outcome === undefined) {
-    return { label, passed: false, detail: 'Cas non évalué.' }
+    return { ...base, passed: false, detail: 'Cas non évalué.' }
   }
   if ('error' in outcome) {
     return {
-      label,
+      ...base,
       passed: false,
       detail: c.isHidden ? 'Le programme lève une erreur sur ce cas.' : `Erreur : ${outcome.error}`,
     }
@@ -106,13 +112,18 @@ function checkCase(
   } catch {
     actual = undefined
   }
-  if (isDeepStrictEqual(actual, c.expectedResult ?? null)) {
-    return { label, passed: true, detail: null }
+  const passed = isDeepStrictEqual(actual, c.expectedResult ?? null)
+  if (c.isHidden) {
+    return { ...base, passed, detail: passed ? null : 'Résultat incorrect sur un cas non affiché.' }
+  }
+  if (Buffer.byteLength(outcome.value) > MAX_DISPLAYED_VALUE_BYTES) {
+    return { ...base, passed, detail: passed ? null : 'Valeur trop longue pour être affichée.' }
   }
   return {
-    label,
-    passed: false,
-    detail: c.isHidden ? 'Résultat incorrect sur un cas non affiché.' : `Obtenu : ${outcome.value}`,
+    ...base,
+    actual: actual ?? null,
+    passed,
+    detail: passed ? null : `Obtenu : ${outcome.value}`,
   }
 }
 
@@ -126,6 +137,8 @@ export function readVerdict(
   const ran = execution.status === 'OK' && outcomes !== undefined
 
   const runs: VerificationCheck = {
+    caseIndex: null,
+    actual: null,
     label: 'Le programme s’exécute',
     passed: ran,
     detail: ran
@@ -135,6 +148,8 @@ export function readVerdict(
         : execution.label,
   }
   const defined: VerificationCheck = {
+    caseIndex: null,
+    actual: null,
     label: `La fonction ${functionName} est définie`,
     passed: outcomes !== null && outcomes !== undefined,
     detail:
@@ -147,7 +162,13 @@ export function readVerdict(
 
   const hiddenRanks = cases.map((_, i) => cases.slice(0, i + 1).filter((c) => c.isHidden).length)
   const caseChecks = cases.map((c, i) =>
-    checkCase(c, outcomes?.[i], hiddenRanks[i] ?? 0, functionName),
+    checkCase(
+      c,
+      outcomes?.[i],
+      hiddenRanks[i] ?? 0,
+      c.isHidden ? null : i - (hiddenRanks[i] ?? 0),
+      functionName,
+    ),
   )
 
   const checks = [runs, defined, ...caseChecks]

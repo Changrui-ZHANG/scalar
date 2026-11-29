@@ -220,8 +220,14 @@ export function buildServer(deps: AppDependencies): ScalarServer {
     '/api/v1',
     new TrackController(new TrackService(tracks, lessons, exercises), premium).buildRouter(),
   )
-  app.use('/api/v1', new LessonController(new LessonService(tracks, lessons), learners).buildRouter())
-  app.use('/api/v1', new ExerciseController(exerciseService, learners).buildRouter())
+  app.use(
+    '/api/v1',
+    new LessonController(new LessonService(tracks, lessons), learners).buildRouter(),
+  )
+  app.use(
+    '/api/v1',
+    new ExerciseController(exerciseService, learners, session, premium).buildRouter(),
+  )
   app.use('/api/v1', new LearnerController(learners).buildRouter())
   app.use('/api/v1', new CertificateController(certificates, premium, tracks).buildRouter())
   app.use(

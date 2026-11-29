@@ -121,6 +121,28 @@ describe('verrou Premium sur le contenu', () => {
     expect((await call('GET', FREE_EXERCISE)).status).toBe(200)
   })
 
+  it('réserve la correction d’un exercice aux comptes Premium connectés', async () => {
+    const { cookie } = await register()
+    const premium = await subscriber()
+    const solution = `${FREE_EXERCISE}/solution`
+
+    expect(await call('GET', solution)).toMatchObject({
+      status: 401,
+      body: { error: MESSAGES.unauthenticated },
+    })
+    expect(await call('GET', solution, { cookie })).toMatchObject({
+      status: 403,
+      body: { error: MESSAGES.premiumRequired },
+    })
+    expect(await call('GET', solution, { cookie: premium.cookie })).toMatchObject({
+      status: 200,
+      body: { data: { solutionCode: expect.stringContaining('function') } },
+    })
+    expect(
+      (await call('GET', `${FREE_EXERCISE}-inconnu/solution`, { cookie: premium.cookie })).status,
+    ).toBe(404)
+  })
+
   it('refuse en 403 les leçons et exercices au-delà du seuil, sans compte ni Premium', async () => {
     const learnerId = await createLearner()
     const { cookie } = await register()
