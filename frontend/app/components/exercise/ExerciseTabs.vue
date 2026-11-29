@@ -16,20 +16,21 @@ interface Props {
 
 const { exercise, verification, hasLessons, revealedHints } = defineProps<Props>()
 
-// Onglets affichés : Leçon et Indices seulement s'ils ont du contenu.
+// Onglets affichés : Leçon seulement si elle a du contenu ; Indices toujours, il porte la correction.
 const tabs = computed(() => {
   const list: { id: ExerciseTab; label: string; icon: string }[] = []
   list.push({ id: 'instructions', label: 'Consigne', icon: 'lucide:list-checks' })
   if (hasLessons) {
     list.push({ id: 'lesson', label: 'Leçon', icon: 'lucide:book-open' })
   }
-  if (exercise.hints.length > 0) {
-    list.push({
-      id: 'hints',
-      label: `Indices · ${revealedHints}/${exercise.hints.length}`,
-      icon: 'lucide:lightbulb',
-    })
-  }
+  list.push({
+    id: 'hints',
+    label:
+      exercise.hints.length > 0
+        ? `Indices · ${revealedHints}/${exercise.hints.length}`
+        : 'Correction',
+    icon: 'lucide:lightbulb',
+  })
   return list
 })
 

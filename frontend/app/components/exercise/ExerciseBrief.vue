@@ -56,6 +56,7 @@ const emit = defineEmits<{
             variant="inline"
             @reveal="emit('reveal')"
           />
+          <ExerciseSolution :key="exercise.slug" class="md:hidden" :exercise="exercise" />
         </div>
       </template>
       <template #lesson>
@@ -68,7 +69,14 @@ const emit = defineEmits<{
         />
       </template>
       <template #hints>
-        <ExerciseHints :hints="exercise.hints" :revealed="revealedHints" @reveal="emit('reveal')" />
+        <div class="flex flex-col gap-3.5">
+          <ExerciseHints
+            :hints="exercise.hints"
+            :revealed="revealedHints"
+            @reveal="emit('reveal')"
+          />
+          <ExerciseSolution :key="exercise.slug" :exercise="exercise" />
+        </div>
       </template>
     </ExerciseTabs>
   </section>

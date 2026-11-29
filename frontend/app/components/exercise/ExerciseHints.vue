@@ -43,7 +43,7 @@ const lastHint = computed(() => (revealed > 0 ? hints[revealed - 1] : null))
     <ContentRichText v-if="lastHint" :source="lastHint" :language="null" variant="compact" />
   </div>
 
-  <div v-else-if="variant === 'tab'" class="flex flex-col gap-3.5">
+  <div v-else-if="variant === 'tab' && hints.length > 0" class="flex flex-col gap-3.5">
     <p class="text-ui text-text-muted leading-snug">
       Les indices vont du plus vague au plus précis. Ils ne comptent pas contre vous.
     </p>

@@ -43,15 +43,27 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
         </NuxtLink>
       </div>
 
-      <!-- Centre : nom du parcours (espace d'apprentissage uniquement) -->
-      <div v-if="track" class="hidden items-center truncate md:flex">
+      <!-- Centre : fil « Parcours › nom » (vue d'ensemble et espace d'apprentissage) -->
+      <nav v-if="track" aria-label="Fil d’Ariane" class="hidden min-w-0 items-center gap-2 md:flex">
+        <NuxtLink
+          to="/parcours"
+          class="text-text-muted hover:text-text shrink-0 text-sm transition-colors"
+        >
+          Parcours
+        </NuxtLink>
+        <Icon
+          name="lucide:chevron-right"
+          class="text-text-muted size-3.5 shrink-0"
+          aria-hidden="true"
+        />
         <NuxtLink
           :to="`/parcours/${track.slug}`"
+          :aria-current="route.path === `/parcours/${track.slug}` ? 'page' : undefined"
           class="text-text hover:text-primary truncate text-sm font-semibold transition-colors"
         >
           {{ track.name }}
         </NuxtLink>
-      </div>
+      </nav>
 
       <!-- Droite : Recherche, Navigation, Compte, Thème, Menu mobile -->
       <div class="flex items-center gap-2 md:gap-4">
