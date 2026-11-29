@@ -38,12 +38,11 @@ export interface TrackCard {
   readonly prerequisite: TrackRef | null // « Conseillé après X » : prérequis non commencé, sinon null
 }
 
-// Carte Reprendre de l'accueil habitué (§ 4.2)
+// Bouton principal de l'accueil pour un habitué (§ 4.2)
 export type ResumeTarget =
   | {
       readonly kind: 'resume' | 'start' // start : commencés tous terminés, premier parcours non commencé ; bouton « Commencer »
       readonly card: TrackCard
       readonly episode: Episode
-      readonly upNext: readonly Episode[] // 4 au plus, après episode
     }
   | { readonly kind: 'all_done' } // « Tous les parcours sont terminés », sans bouton

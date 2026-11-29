@@ -1,4 +1,20 @@
 <script setup lang="ts">
+import type { TrackRef } from '@scalar/shared/api'
+import { fetchTrack } from '~/services/tracks'
+
+const route = useRoute()
+
+// Vue d'ensemble d'un parcours : fil « Parcours › nom » dans l'en-tête.
+// Chargé par le layout, pas par la page : le rendu serveur écrit l'en-tête avant la page.
+// Refait le GET /tracks/:track de la page : à partager si la vue d'ensemble devient lente.
+const overviewSlug = computed(() =>
+  route.name === 'parcours-track' ? String(route.params.track) : '',
+)
+const { data: headerTrack } = await useAsyncData<TrackRef | null>(
+  () => `header-track:${overviewSlug.value}`,
+  async () => (overviewSlug.value ? (await fetchTrack(overviewSlug.value)).track : null),
+)
+
 const searchOpen = useState<boolean>('search-open', () => false)
 
 function openSearch() {
@@ -15,7 +31,7 @@ function openSearch() {
       Aller au contenu
     </a>
 
-    <LayoutHeader @open-search="openSearch" />
+    <LayoutHeader :track="headerTrack" @open-search="openSearch" />
 
     <main id="contenu" class="flex-1">
       <slot />

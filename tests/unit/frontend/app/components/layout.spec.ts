@@ -77,6 +77,12 @@ describe('Composants de mise en page', () => {
     expect(wrapper.text()).toContain('JavaScript')
     expect(wrapper.text()).toContain('Parcours')
     expect(wrapper.text()).toContain('Bac à sable')
+
+    const crumb = wrapper.find('nav[aria-label="Fil d’Ariane"]')
+    expect(crumb.findAll('a').map((a) => [a.text(), a.attributes('href')])).toEqual([
+      ['Parcours', '/parcours'],
+      ['JavaScript', '/parcours/javascript'],
+    ])
   })
 
   it('LayoutLearningMobileBar affiche le fil et le titre de l’épisode courant', async () => {

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Héros de l'accueil « nouveau visiteur » (specs-site.md § 4.1).
+// Héros de l'accueil (specs-site.md § 4).
 // À gauche le texte et les boutons, à droite la carte de démonstration.
 interface Props {
-  // « Commencer <parcours> » : premier épisode du premier parcours ; null si aucun parcours
-  start: { trackName: string; path: string } | null
+  // « Commencer <parcours> » ou, pour un habitué, « Continuer <parcours> » ; null si aucun parcours
+  action: { label: string; path: string } | null
 }
 
-const { start } = defineProps<Props>()
+const { action } = defineProps<Props>()
 </script>
 
 <template>
@@ -26,8 +26,8 @@ const { start } = defineProps<Props>()
       </p>
 
       <div class="flex flex-wrap items-center gap-3">
-        <UiButton v-if="start" :to="start.path" icon-right="lucide:arrow-right">
-          Commencer {{ start.trackName }}
+        <UiButton v-if="action" :to="action.path" icon-right="lucide:arrow-right">
+          {{ action.label }}
         </UiButton>
         <UiButton to="/parcours" variant="secondary">Voir les parcours</UiButton>
       </div>

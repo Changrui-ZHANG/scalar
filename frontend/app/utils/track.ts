@@ -227,16 +227,8 @@ export function pickResume(
   for (const slug of startedByRecency) {
     const card = cards.find((c) => c.view.track.slug === slug)
     if (card && card.progress.total > 0 && card.progress.status !== 'completed') {
-      const episodes = listEpisodes(card.view)
-      const episode = card.progress.current ?? episodes[0]!
-      const idx = episodes.findIndex((e) => e.key === episode.key)
-      const upNext = idx !== -1 ? episodes.slice(idx + 1, idx + 5) : []
-      return {
-        kind: 'resume',
-        card,
-        episode,
-        upNext,
-      }
+      const episode = card.progress.current ?? listEpisodes(card.view)[0]!
+      return { kind: 'resume', card, episode }
     }
   }
 
@@ -247,15 +239,7 @@ export function pickResume(
       (c) => c.progress.status === 'not_started' && c.progress.total > 0,
     )
     if (firstUnstarted) {
-      const episodes = listEpisodes(firstUnstarted.view)
-      const episode = episodes[0]!
-      const upNext = episodes.slice(1, 5)
-      return {
-        kind: 'start',
-        card: firstUnstarted,
-        episode,
-        upNext,
-      }
+      return { kind: 'start', card: firstUnstarted, episode: listEpisodes(firstUnstarted.view)[0]! }
     }
   }
 
