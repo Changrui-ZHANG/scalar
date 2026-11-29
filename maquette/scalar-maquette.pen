@@ -43765,7 +43765,10 @@
                 {
                   "type": "icon",
                   "id": "ypg16",
+                  "x": 228,
+                  "y": 12,
                   "name": "Cadenas",
+                  "enabled": false,
                   "width": 12,
                   "height": 12,
                   "icon": "lock",
@@ -43825,7 +43828,10 @@
                 {
                   "type": "icon",
                   "id": "bBd2S",
+                  "x": 228,
+                  "y": 12,
                   "name": "Cadenas",
+                  "enabled": false,
                   "width": 12,
                   "height": 12,
                   "icon": "lock",
@@ -43885,7 +43891,10 @@
                 {
                   "type": "icon",
                   "id": "At5rW",
+                  "x": 228,
+                  "y": 12,
                   "name": "Cadenas",
+                  "enabled": false,
                   "width": 12,
                   "height": 12,
                   "icon": "lock",
@@ -43945,7 +43954,10 @@
                 {
                   "type": "icon",
                   "id": "t8WSlO",
+                  "x": 228,
+                  "y": 12,
                   "name": "Cadenas",
+                  "enabled": false,
                   "width": 12,
                   "height": 12,
                   "icon": "lock",
@@ -44005,7 +44017,10 @@
                 {
                   "type": "icon",
                   "id": "I4SqHw",
+                  "x": 228,
+                  "y": 12,
                   "name": "Cadenas",
+                  "enabled": false,
                   "width": 12,
                   "height": 12,
                   "icon": "lock",
@@ -62112,167 +62127,6 @@
     },
     {
       "type": "frame",
-      "id": "Ob3TU",
-      "x": 4220,
-      "y": -3617,
-      "name": "Site v2 / Chapitre Premium",
-      "theme": {
-        "site": "clair"
-      },
-      "clip": true,
-      "width": 1440,
-      "height": 700,
-      "fill": "$s-bg",
-      "layout": "vertical",
-      "children": [
-        {
-          "id": "C0DouK",
-          "type": "ref",
-          "ref": "a6e1h9",
-          "name": "Header",
-          "width": "fill_container",
-          "descendants": {
-            "N9Hegw": {
-              "enabled": false
-            },
-            "lwy0e": {
-              "fill": "$s-text-muted",
-              "fontWeight": "500"
-            }
-          }
-        },
-        {
-          "type": "frame",
-          "id": "ZVYec",
-          "name": "Main",
-          "width": "fill_container",
-          "height": "fill_container",
-          "layout": "vertical",
-          "gap": 18,
-          "padding": [
-            0,
-            0,
-            60,
-            0
-          ],
-          "justifyContent": "center",
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "frame",
-              "id": "mnsyj",
-              "name": "Icon",
-              "width": 64,
-              "height": 64,
-              "fill": "$s-surface-muted",
-              "cornerRadius": 20,
-              "justifyContent": "center",
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "icon",
-                  "id": "TQGqb",
-                  "width": 28,
-                  "height": 28,
-                  "icon": "lock",
-                  "library": "lucide",
-                  "fill": "$s-text-muted"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "id": "yVKJT",
-              "fill": "$s-text",
-              "content": "Chapitre réservé aux abonnés Premium",
-              "fontFamily": "$s-font-title",
-              "fontSize": 38,
-              "fontWeight": "600",
-              "letterSpacing": -0.7
-            },
-            {
-              "type": "text",
-              "id": "Yuciv",
-              "fill": "$s-text-muted",
-              "textGrowth": "fixed-width",
-              "width": 520,
-              "content": "Les niveaux débutant et intermédiaire sont gratuits. Les niveaux avancé et écosystème sont réservés aux abonnés Premium.",
-              "lineHeight": 1.45,
-              "textAlign": "center",
-              "fontFamily": "$s-font-text",
-              "fontSize": 17,
-              "fontWeight": "normal"
-            },
-            {
-              "type": "frame",
-              "id": "gAopV",
-              "name": "Buttons",
-              "gap": 12,
-              "padding": [
-                8,
-                0,
-                0,
-                0
-              ],
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "oxrFF",
-                  "name": "Voir l’offre Premium",
-                  "fill": "$s-primary",
-                  "cornerRadius": 12,
-                  "gap": 8,
-                  "padding": [
-                    12,
-                    20
-                  ],
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "IFmeV",
-                      "fill": "$s-on-primary",
-                      "content": "Voir l’offre Premium",
-                      "fontFamily": "$s-font-text",
-                      "fontSize": 15.5,
-                      "fontWeight": "600"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "D96Id",
-                  "name": "Se connecter",
-                  "fill": "$s-surface",
-                  "cornerRadius": 12,
-                  "stroke": "$s-border",
-                  "strokeWidth": 1,
-                  "gap": 8,
-                  "padding": [
-                    12,
-                    20
-                  ],
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "yhIbC",
-                      "fill": "$s-text",
-                      "content": "Se connecter",
-                      "fontFamily": "$s-font-text",
-                      "fontSize": 15.5,
-                      "fontWeight": "600"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "frame",
       "id": "F83N9E",
       "x": 5760,
       "y": -3617,
@@ -62291,7 +62145,7 @@
       "children": [
         {
           "type": "frame",
-          "id": "V5Yd45",
+          "id": "aKvg2",
           "name": "Top",
           "width": "fill_container",
           "height": 56,
@@ -62302,86 +62156,85 @@
           },
           "padding": [
             0,
-            16
+            14
           ],
           "justifyContent": "space_between",
           "alignItems": "center",
           "children": [
             {
               "type": "frame",
-              "id": "n4ejq",
-              "name": "Logo",
-              "gap": 8,
+              "id": "v9FjH",
+              "name": "L",
+              "gap": 10,
               "alignItems": "center",
               "children": [
                 {
-                  "type": "frame",
-                  "id": "A2ASn",
-                  "name": "Mark",
-                  "width": 22,
-                  "height": 22,
-                  "layout": "none",
-                  "children": [
-                    {
-                      "type": "rectangle",
-                      "cornerRadius": 3.8500000000000005,
-                      "id": "k3sYo",
-                      "x": 3.0250000000000004,
-                      "y": 3.0250000000000004,
-                      "name": "Outer",
-                      "width": 15.950000000000003,
-                      "height": 15.950000000000003,
-                      "stroke": "$s-primary",
-                      "strokeWidth": 2.2
-                    },
-                    {
-                      "type": "rectangle",
-                      "cornerRadius": 1.2375,
-                      "id": "oSYdy",
-                      "x": 5.6375,
-                      "y": 10.037500000000005,
-                      "name": "Inner",
-                      "fill": "$s-primary",
-                      "width": 6.325,
-                      "height": 6.325
-                    }
-                  ]
+                  "type": "icon",
+                  "id": "GOD1E",
+                  "width": 20,
+                  "height": 20,
+                  "icon": "panel-left",
+                  "library": "lucide",
+                  "fill": "$s-text"
                 },
                 {
-                  "type": "text",
-                  "id": "mGQed",
-                  "fill": "$s-text",
-                  "content": "Scalar",
-                  "fontFamily": "$s-font-title",
-                  "fontSize": 18,
-                  "fontWeight": "600"
+                  "type": "frame",
+                  "id": "OnTfs",
+                  "name": "T",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RTUeW",
+                      "fill": "$s-text-muted",
+                      "content": "JavaScript · Prototypes",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JS2xD",
+                      "fill": "$s-text",
+                      "content": "1 / 1",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "P9GHw",
-              "name": "R",
-              "gap": 14,
-              "alignItems": "center",
+              "id": "C2wUW",
+              "name": "Mark",
+              "width": 24,
+              "height": 24,
+              "layout": "none",
               "children": [
                 {
-                  "type": "icon",
-                  "id": "O2kWU",
-                  "width": 19,
-                  "height": 19,
-                  "icon": "sun-moon",
-                  "library": "lucide",
-                  "fill": "$s-text-muted"
+                  "type": "rectangle",
+                  "cornerRadius": 4.2,
+                  "id": "XNRU1",
+                  "x": 3.3,
+                  "y": 3.3,
+                  "name": "Outer",
+                  "width": 17.400000000000002,
+                  "height": 17.400000000000002,
+                  "stroke": "$s-primary",
+                  "strokeWidth": 2.4
                 },
                 {
-                  "type": "icon",
-                  "id": "FHBMZ",
-                  "width": 21,
-                  "height": 21,
-                  "icon": "menu",
-                  "library": "lucide",
-                  "fill": "$s-text"
+                  "type": "rectangle",
+                  "cornerRadius": 1.3499999999999999,
+                  "id": "t5RkRp",
+                  "x": 6.15,
+                  "y": 10.950000000000003,
+                  "name": "Inner",
+                  "fill": "$s-primary",
+                  "width": 6.8999999999999995,
+                  "height": 6.8999999999999995
                 }
               ]
             }
@@ -62445,7 +62298,7 @@
               "fill": "$s-text-muted",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "Les niveaux débutant et intermédiaire sont gratuits. Les niveaux avancé et écosystème sont réservés aux abonnés Premium.",
+              "content": "« Prototypes » est un chapitre de niveau avancé. Les niveaux débutant et intermédiaire sont gratuits ; avancé et écosystème sont réservés aux abonnés Premium.",
               "lineHeight": 1.45,
               "textAlign": "center",
               "fontFamily": "$s-font-text",
@@ -75801,6 +75654,193 @@
                               "fontWeight": "600"
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "Oj30b",
+      "x": 4220,
+      "y": -3617,
+      "name": "Site v2 / Chapitre Premium",
+      "theme": {
+        "site": "clair"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 960,
+      "fill": "$s-bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "Jj8D3",
+          "type": "ref",
+          "ref": "a6e1h9",
+          "name": "Header",
+          "width": "fill_container",
+          "descendants": {
+            "bU9pi": {
+              "fill": "$s-text-muted",
+              "content": "Parcours",
+              "fontWeight": "normal"
+            },
+            "CqWn4": {
+              "enabled": false
+            },
+            "NR5hD": {
+              "content": "JavaScript",
+              "enabled": false
+            },
+            "RSBrR": {
+              "enabled": true
+            },
+            "zy8ET": {
+              "content": "JavaScript",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "K103R",
+          "name": "Body",
+          "width": "fill_container",
+          "height": "fill_container",
+          "children": [
+            {
+              "id": "A7SIR",
+              "type": "ref",
+              "ref": "tZjjs",
+              "name": "Plan",
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "JTff3",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                0,
+                48
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VIPC1",
+                  "name": "Icon",
+                  "width": 64,
+                  "height": 64,
+                  "fill": "$s-surface-muted",
+                  "cornerRadius": 20,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ergSW",
+                      "width": 28,
+                      "height": 28,
+                      "icon": "lock",
+                      "library": "lucide",
+                      "fill": "$s-text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "VNRN8",
+                  "fill": "$s-text",
+                  "content": "Chapitre réservé aux abonnés Premium",
+                  "fontFamily": "$s-font-title",
+                  "fontSize": 38,
+                  "fontWeight": "600",
+                  "letterSpacing": -0.7
+                },
+                {
+                  "type": "text",
+                  "id": "Rd5Gl",
+                  "fill": "$s-text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": 520,
+                  "content": "« Prototypes » est un chapitre de niveau avancé. Les niveaux débutant et intermédiaire sont gratuits ; avancé et écosystème sont réservés aux abonnés Premium.",
+                  "lineHeight": 1.45,
+                  "textAlign": "center",
+                  "fontFamily": "$s-font-text",
+                  "fontSize": 17,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "kpT79",
+                  "name": "Buttons",
+                  "gap": 12,
+                  "padding": [
+                    8,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G1ylb",
+                      "name": "Voir l’offre Premium",
+                      "fill": "$s-primary",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        12,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GdXfd",
+                          "fill": "$s-on-primary",
+                          "content": "Voir l’offre Premium",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 15.5,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k1DWRp",
+                      "name": "Se connecter",
+                      "fill": "$s-surface",
+                      "cornerRadius": 12,
+                      "stroke": "$s-border",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        12,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nvPHZ",
+                          "fill": "$s-text",
+                          "content": "Se connecter",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 15.5,
+                          "fontWeight": "600"
                         }
                       ]
                     }
