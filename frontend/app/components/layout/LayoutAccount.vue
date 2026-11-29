@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Compte dans l'en-tête (desktop) : « Se connecter », ou l'email et « Se déconnecter ».
+// Compte dans l'en-tête (desktop) : « Se connecter », ou l'email (lien vers /compte) et « Se déconnecter ».
 // Rien tant que la session n'est pas lue, pour ne pas faire clignoter le bouton.
 import { useAuthStore } from '~/stores/auth'
 
@@ -27,10 +27,14 @@ async function onLogout() {
     </NuxtLink>
 
     <template v-else>
-      <span class="text-ui text-text-muted flex max-w-48 items-center gap-1.5">
+      <NuxtLink
+        to="/compte"
+        title="Mon compte"
+        class="text-ui text-text-muted hover:text-text flex max-w-48 items-center gap-1.5 transition-colors"
+      >
         <Icon name="lucide:circle-user" class="size-4 shrink-0" />
-        <span class="truncate" :title="auth.account.email">{{ auth.account.email }}</span>
-      </span>
+        <span class="truncate">{{ auth.account.email }}</span>
+      </NuxtLink>
       <button
         type="button"
         aria-label="Se déconnecter"
