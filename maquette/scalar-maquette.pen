@@ -74654,6 +74654,1142 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "v2L2S",
+      "x": 22560,
+      "y": -3617,
+      "name": "Site v2 / Connexion — code de double authentification",
+      "theme": {
+        "site": "clair"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 700,
+      "fill": "$s-bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "lmYRa",
+          "type": "ref",
+          "ref": "a6e1h9",
+          "name": "Header",
+          "width": "fill_container",
+          "descendants": {
+            "N9Hegw": {
+              "enabled": false
+            },
+            "lwy0e": {
+              "fill": "$s-text-muted",
+              "fontWeight": "500"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "c8txxT",
+          "name": "Main",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 18,
+          "padding": [
+            96,
+            0,
+            60,
+            0
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "YZNwg",
+              "name": "Formulaire",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ajvJm",
+                  "name": "Titre",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ODW3B",
+                      "name": "H1",
+                      "fill": "$s-text",
+                      "content": "Connexion",
+                      "fontFamily": "$s-font-title",
+                      "fontSize": 30,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.5
+                    },
+                    {
+                      "type": "text",
+                      "id": "v7xNUu",
+                      "name": "Sous-titre",
+                      "fill": "$s-text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "La double authentification est active sur ce compte. Ouvrez votre application d’authentification et saisissez le code affiché.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 17,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cvRHp",
+                  "name": "Champs",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wIDor",
+                      "name": "Code",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q36lVU",
+                          "name": "Label",
+                          "fill": "$s-text",
+                          "content": "Code de l’application",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 14.5,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f9Pw44",
+                          "name": "Champ",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u2M8tp",
+                              "name": "Valeur",
+                              "fill": "$s-text",
+                              "content": "482913",
+                              "fontFamily": "$s-font-code",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "letterSpacing": 5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k4jDGY",
+                          "name": "Aide",
+                          "fill": "$s-text-muted",
+                          "content": "Les 6 chiffres affichés pour Scalar.",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mh3Xz",
+                      "x": 0,
+                      "y": 91,
+                      "name": "Mot de passe",
+                      "enabled": false,
+                      "width": "fill_container(384)",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FRBkf",
+                          "name": "Label",
+                          "fill": "$s-text",
+                          "content": "Mot de passe",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 14.5,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fYhCD",
+                          "name": "Champ",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "D1mrQt",
+                              "name": "Valeur",
+                              "fill": "$s-text",
+                              "content": "••••••••••",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vUq1Y",
+                      "name": "Bouton",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$s-primary",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jhyzf",
+                          "name": "Libellé",
+                          "fill": "$s-on-primary",
+                          "content": "Valider le code",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n7aMBn",
+                  "name": "Lien",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hh0PF",
+                      "name": "Question",
+                      "fill": "$s-text-muted",
+                      "content": "← Revenir au mot de passe",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 14.5,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SyQyz",
+                      "x": 147,
+                      "y": 0,
+                      "name": "Action",
+                      "enabled": false,
+                      "fill": "$s-primary",
+                      "content": "Créer un compte",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 14.5,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "k8dsKA",
+      "x": 24100,
+      "y": -3617,
+      "name": "Site v2 / Mon compte — activation de la double authentification",
+      "theme": {
+        "site": "clair"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 1100,
+      "fill": "$s-bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "Ys3ct",
+          "type": "ref",
+          "ref": "a6e1h9",
+          "name": "Header",
+          "width": "fill_container",
+          "descendants": {
+            "N9Hegw": {
+              "enabled": false
+            },
+            "lwy0e": {
+              "fill": "$s-text-muted",
+              "fontWeight": "500"
+            },
+            "YvUke": {
+              "content": "ada@exemple.fr"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "arunE",
+          "name": "Main",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 18,
+          "padding": [
+            72,
+            0,
+            60,
+            0
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "R3uo9",
+              "name": "Contenu",
+              "width": 768,
+              "layout": "vertical",
+              "gap": 36,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LtGgZ",
+                  "name": "Titre",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JHpvd",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Surtitre",
+                      "enabled": false,
+                      "fill": "$s-primary",
+                      "content": "Scalar Premium",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 13.5,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d10Q6",
+                      "name": "H1",
+                      "fill": "$s-text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Mon compte",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$s-font-title",
+                      "fontSize": 36,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.6
+                    },
+                    {
+                      "type": "text",
+                      "id": "J6QwW8",
+                      "name": "Chapeau",
+                      "fill": "$s-text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "ada@exemple.fr",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 19,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VbkYe",
+                  "x": 0,
+                  "y": 144,
+                  "name": "Avantages",
+                  "enabled": false,
+                  "width": "fill_container(768)",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "x4YOl",
+                      "name": "Avantage",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "uFmSe",
+                          "name": "Coche",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$s-success"
+                        },
+                        {
+                          "type": "text",
+                          "id": "IG69U",
+                          "name": "Texte",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tous les chapitres de chaque parcours, du niveau débutant à l’écosystème.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iVVIr",
+                      "name": "Avantage",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "MWpl1",
+                          "name": "Coche",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$s-success"
+                        },
+                        {
+                          "type": "text",
+                          "id": "D93g0n",
+                          "name": "Texte",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Les certificats de fin de parcours, vérifiables en ligne.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MAvlQ",
+                  "name": "Double authentification",
+                  "width": "fill_container",
+                  "fill": "$s-surface",
+                  "cornerRadius": 14,
+                  "stroke": "$s-border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uGtsI",
+                      "name": "Titre carte",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "R1et5J",
+                          "name": "Titre",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "NtrzN",
+                              "name": "Bouclier",
+                              "width": 24,
+                              "height": 24,
+                              "icon": "shield-check",
+                              "library": "lucide",
+                              "fill": "$s-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QsvNc",
+                              "name": "H2",
+                              "fill": "$s-text",
+                              "content": "Double authentification",
+                              "fontFamily": "$s-font-title",
+                              "fontSize": 21,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UNbLY",
+                          "name": "État",
+                          "fill": "$s-surface-muted",
+                          "cornerRadius": 999,
+                          "padding": [
+                            4,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c843Z",
+                              "name": "Libellé",
+                              "fill": "$s-text-muted",
+                              "content": "Inactive",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "kcDOh",
+                      "name": "Explication",
+                      "fill": "$s-text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "À la connexion, en plus du mot de passe, un code à 6 chiffres affiché par une application comme Google Authenticator. Le code change toutes les 30 secondes.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n4sQY",
+                      "name": "Étapes",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ec7uw",
+                          "name": "Étape",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "1. Dans l’application, ajoutez un compte en scannant ce QR code.",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "RpajK",
+                          "name": "Étape",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "2. Saisissez le code à 6 chiffres qu’elle affiche pour Scalar.",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d0Cesp",
+                      "name": "QR code",
+                      "width": 200,
+                      "height": 200,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "stroke": "$s-border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "xsM90",
+                          "name": "QR",
+                          "width": 168,
+                          "height": 168,
+                          "icon": "qr-code",
+                          "library": "lucide",
+                          "fill": "#111111"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d0eCW",
+                      "name": "Clé manuelle",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BlvxR",
+                          "name": "Texte",
+                          "fill": "$s-text-muted",
+                          "content": "Impossible de scanner ? Saisissez cette clé à la main :",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "v67UB",
+                          "name": "Clé",
+                          "fill": "$s-text",
+                          "content": "K7A3USVCTYTVROC46RRVNLCGQOWRQIKV",
+                          "fontFamily": "$s-font-code",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w7LbYL",
+                      "name": "Code",
+                      "width": 320,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NcSHn",
+                          "name": "Label",
+                          "fill": "$s-text",
+                          "content": "Code de l’application",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "X136lX",
+                          "name": "Champ",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "im9oc",
+                              "name": "Valeur",
+                              "fill": "$s-text",
+                              "content": "482913",
+                              "fontFamily": "$s-font-code",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "letterSpacing": 5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "O0iXpY",
+                          "name": "Aide",
+                          "fill": "$s-text-muted",
+                          "content": "Les 6 chiffres affichés pour Scalar.",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qqpQp",
+                      "name": "Boutons",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Ca8ps",
+                          "name": "Activer",
+                          "height": 48,
+                          "fill": "$s-primary",
+                          "cornerRadius": 12,
+                          "padding": [
+                            0,
+                            22
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BdPjg",
+                              "name": "Libellé",
+                              "fill": "$s-on-primary",
+                              "content": "Activer",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 15.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m0unCn",
+                          "name": "Annuler",
+                          "height": 48,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            22
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lKZxu",
+                              "name": "Libellé",
+                              "fill": "$s-text",
+                              "content": "Annuler",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 15.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "D8qUF",
+      "x": 25640,
+      "y": -3617,
+      "name": "Site v2 / Mon compte — double authentification active",
+      "theme": {
+        "site": "clair"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 760,
+      "fill": "$s-bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "M1mya",
+          "type": "ref",
+          "ref": "a6e1h9",
+          "name": "Header",
+          "width": "fill_container",
+          "descendants": {
+            "N9Hegw": {
+              "enabled": false
+            },
+            "lwy0e": {
+              "fill": "$s-text-muted",
+              "fontWeight": "500"
+            },
+            "YvUke": {
+              "content": "ada@exemple.fr"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "haSYc",
+          "name": "Main",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 18,
+          "padding": [
+            72,
+            0,
+            60,
+            0
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "xqPdx",
+              "name": "Contenu",
+              "width": 768,
+              "layout": "vertical",
+              "gap": 36,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "M7Q4q",
+                  "name": "Titre",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BHp1a",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Surtitre",
+                      "enabled": false,
+                      "fill": "$s-primary",
+                      "content": "Scalar Premium",
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 13.5,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "BzD5O",
+                      "name": "H1",
+                      "fill": "$s-text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Mon compte",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$s-font-title",
+                      "fontSize": 36,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.6
+                    },
+                    {
+                      "type": "text",
+                      "id": "xAO2R",
+                      "name": "Chapeau",
+                      "fill": "$s-text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "ada@exemple.fr",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 19,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EDdhD",
+                  "x": 0,
+                  "y": 144,
+                  "name": "Avantages",
+                  "enabled": false,
+                  "width": "fill_container(768)",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uUl8z",
+                      "name": "Avantage",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "a8PHrz",
+                          "name": "Coche",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$s-success"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GVSdl",
+                          "name": "Texte",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tous les chapitres de chaque parcours, du niveau débutant à l’écosystème.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iZwBB",
+                      "name": "Avantage",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "R0JrKN",
+                          "name": "Coche",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$s-success"
+                        },
+                        {
+                          "type": "text",
+                          "id": "L0NG0",
+                          "name": "Texte",
+                          "fill": "$s-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Les certificats de fin de parcours, vérifiables en ligne.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b0WH32",
+                  "name": "Double authentification",
+                  "width": "fill_container",
+                  "fill": "$s-surface",
+                  "cornerRadius": 14,
+                  "stroke": "$s-border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y6h7Q",
+                      "name": "Titre carte",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wxlQ0",
+                          "name": "Titre",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "K5a5K",
+                              "name": "Bouclier",
+                              "width": 24,
+                              "height": 24,
+                              "icon": "shield-check",
+                              "library": "lucide",
+                              "fill": "$s-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Jc1oa",
+                              "name": "H2",
+                              "fill": "$s-text",
+                              "content": "Double authentification",
+                              "fontFamily": "$s-font-title",
+                              "fontSize": 21,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Or2le",
+                          "name": "État",
+                          "fill": "$s-success-soft",
+                          "cornerRadius": 999,
+                          "padding": [
+                            4,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BxyHA",
+                              "name": "Libellé",
+                              "fill": "$s-success",
+                              "content": "Active",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "r4h03",
+                      "name": "Explication",
+                      "fill": "$s-text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "À la connexion, en plus du mot de passe, un code à 6 chiffres affiché par une application comme Google Authenticator. Le code change toutes les 30 secondes.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$s-font-text",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VcNq7",
+                      "name": "Code",
+                      "width": 320,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "A7h3v",
+                          "name": "Label",
+                          "fill": "$s-text",
+                          "content": "Code de l’application",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ufxqN",
+                          "name": "Champ",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZRRYP",
+                              "name": "Valeur",
+                              "fill": "$s-text",
+                              "content": "482913",
+                              "fontFamily": "$s-font-code",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "letterSpacing": 5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "U04dT",
+                          "name": "Aide",
+                          "fill": "$s-text-muted",
+                          "content": "Les 6 chiffres affichés pour Scalar.",
+                          "fontFamily": "$s-font-text",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gJAAX",
+                      "name": "Boutons",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "T3ZSYK",
+                          "name": "Désactiver",
+                          "height": 48,
+                          "fill": "$s-surface",
+                          "cornerRadius": 12,
+                          "stroke": "$s-border",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            22
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lpcTu",
+                              "name": "Libellé",
+                              "fill": "$s-text",
+                              "content": "Désactiver",
+                              "fontFamily": "$s-font-text",
+                              "fontSize": 15.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {
