@@ -118,14 +118,15 @@ watch(
         Tous les chapitres, jusqu’au bout du parcours
       </h1>
       <p class="text-lede text-text-muted">
-        Les premiers chapitres de chaque parcours restent gratuits. Premium ouvre la suite.
+        Les niveaux débutant et intermédiaire restent gratuits. Premium ouvre les niveaux avancé et
+        écosystème.
       </p>
     </div>
 
     <ul class="flex flex-col gap-3">
       <li
         v-for="benefit in [
-          'Tous les chapitres de chaque parcours, du niveau débutant à l’écosystème.',
+          'Les chapitres avancés et écosystème de chaque parcours.',
           'Les certificats de fin de parcours, vérifiables en ligne.',
         ]"
         :key="benefit"

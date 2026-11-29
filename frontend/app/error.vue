@@ -57,7 +57,7 @@ function retry() {
         v-else-if="isPremium"
         icon="lucide:lock"
         title="Chapitre réservé aux abonnés Premium"
-        text="Les premiers chapitres de chaque parcours sont gratuits. La suite est réservée aux abonnés Premium."
+        text="Les niveaux débutant et intermédiaire sont gratuits. Les niveaux avancé et écosystème sont réservés aux abonnés Premium."
       >
         <template #actions>
           <UiButton @click="goTo('/premium')">Voir l’offre Premium</UiButton>
