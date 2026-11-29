@@ -34,6 +34,14 @@ export function fetchExercise(track: string, chapter: string, exercise: string):
   )
 }
 
+// Correction d'un exercice : 401 sans session, 403 sans Premium.
+export async function fetchSolution(exercise: PublicExercise): Promise<string> {
+  const { solutionCode } = await apiFetch<{ solutionCode: string }>(
+    `/tracks/${encodeURIComponent(exercise.track.slug)}/chapters/${encodeURIComponent(exercise.chapter.slug)}/exercises/${encodeURIComponent(exercise.slug)}/solution`
+  )
+  return solutionCode
+}
+
 // headers : X-Learner-Id d'un apprenant anonyme, pour que le serveur enregistre la tentative.
 export function verifyExercise(
   exercise: ExerciseRef,
