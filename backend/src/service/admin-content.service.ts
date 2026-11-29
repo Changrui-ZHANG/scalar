@@ -459,7 +459,13 @@ export class AdminContentService {
   ): Promise<Omit<SolutionCheck, 'exercise'>> {
     const converted = toJavaScript(language, exercise.solutionCode)
     if (!converted.ok) {
-      const check = { label: 'Le programme s’exécute', passed: false, detail: converted.error }
+      const check = {
+        label: 'Le programme s’exécute',
+        passed: false,
+        detail: converted.error,
+        caseIndex: null,
+        actual: null,
+      }
       return { passed: false, checks: [check], stderr: '' }
     }
     // Rien de cache pour un admin : le verdict detaille aussi les cas caches.

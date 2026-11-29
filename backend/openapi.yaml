@@ -211,6 +211,36 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/ContentUnavailable' }
 
+  /tracks/{track}/chapters/{chapter}/exercises/{exercise}/solution:
+    get:
+      tags: [Contenu]
+      summary: Lire la correction d'un exercice
+      description: Réservée à un compte Premium connecté (ou admin) ; jamais les cas cachés.
+      operationId: getExerciseSolution
+      parameters:
+        - $ref: '#/components/parameters/TrackSlug'
+        - $ref: '#/components/parameters/ChapterSlug'
+        - $ref: '#/components/parameters/ExerciseSlug'
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Code de la solution.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data:
+                    type: object
+                    required: [solutionCode]
+                    properties:
+                      solutionCode: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/PremiumRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+
   /tracks/{track}/chapters/{chapter}/exercises/{exercise}/verifications:
     post:
       tags: [Contenu]
@@ -1736,11 +1766,16 @@ components:
             memory: { type: number }
     VerificationCheck:
       type: object
-      required: [label, passed, detail]
+      required: [label, passed, detail, caseIndex, actual]
       properties:
         label: { type: string }
         passed: { type: boolean }
         detail: { type: [string, 'null'], description: Explication en cas d'échec. }
+        caseIndex:
+          type: [integer, 'null']
+          description: Index du cas dans testCases de l'exercice ; null pour un cas caché et les vérifications générales.
+        actual:
+          description: Valeur obtenue d'un cas visible ; null sinon, ou au-delà de 2 Kio en JSON.
     VerificationResult:
       type: object
       required: [passed, passedCount, total, checks, execution]

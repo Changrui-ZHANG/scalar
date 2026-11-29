@@ -54,6 +54,31 @@ describe('vérification d’un exercice', () => {
     ])
   })
 
+  it('rattache chaque cas visible à sa place dans testCases, avec la valeur obtenue', () => {
+    const cases: readonly VerificationCase[] = [
+      { arguments: [1], expectedResult: false, description: null, isHidden: true },
+      ...CASES,
+    ]
+    const result = verify('function isEven(n) {\n  return true\n}', cases)
+    expect(result.checks.map((c) => [c.caseIndex, c.actual])).toEqual([
+      [null, null],
+      [null, null],
+      [null, null],
+      [0, true],
+      [1, true],
+      [null, null],
+    ])
+  })
+
+  it('ne renvoie pas une valeur obtenue trop longue', () => {
+    const result = verify('function isEven(n) {\n  return "x".repeat(3000)\n}')
+    expect(result.checks[2]).toMatchObject({
+      passed: false,
+      actual: null,
+      detail: 'Valeur trop longue pour être affichée.',
+    })
+  })
+
   it('ne révèle rien d’un cas caché', () => {
     const result = verify('function isEven(n) {\n  return n === 4\n}')
     const hidden = result.checks.find((c) => c.label === 'Cas supplémentaire 1')

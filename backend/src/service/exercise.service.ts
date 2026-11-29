@@ -111,6 +111,16 @@ export class ExerciseService {
     }
   }
 
+  /** Solution d'un exercice publie ; le controleur la reserve aux comptes Premium. */
+  async getSolution(
+    trackSlug: string,
+    chapterSlug: string,
+    exerciseSlug: string,
+  ): Promise<{ readonly solutionCode: string } | null> {
+    const located = await this.locate(trackSlug, chapterSlug, exerciseSlug)
+    return located && { solutionCode: located.exercise.solutionCode }
+  }
+
   async findForVerification(
     trackSlug: string,
     chapterSlug: string,
