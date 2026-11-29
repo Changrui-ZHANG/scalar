@@ -81,7 +81,7 @@ function onBackdropClick(e: MouseEvent) {
     class="fixed z-50 bg-transparent p-0 text-inherit shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
     :class="[
       fullscreenOnMobile
-        ? 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none sm:inset-auto sm:top-16 sm:mx-auto sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-xl'
+        ? 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none sm:top-16 sm:bottom-auto sm:mx-auto sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-xl'
         : 'top-20 mx-auto max-h-[85vh] max-w-lg rounded-xl',
     ]"
     @cancel="onCancel"
