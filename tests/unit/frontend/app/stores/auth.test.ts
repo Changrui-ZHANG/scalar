@@ -6,7 +6,12 @@ import { useAuthStore } from '../../../../../frontend/app/stores/auth'
 import { useProgressStore } from '../../../../../frontend/app/stores/progress'
 import { LEARNER_STORAGE_KEY } from '../../../../../frontend/app/utils/storage'
 
-const account = { id: 'a1', email: 'ada@example.com', role: 'learner' as const }
+const account = {
+  id: 'a1',
+  email: 'ada@example.com',
+  role: 'learner' as const,
+  twoFactorEnabled: false,
+}
 const learnerId = '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b'
 const noProgress = { passedCount: 0, exercises: [], lessons: [] }
 

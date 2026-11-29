@@ -78,10 +78,14 @@ async function onLogout() {
       <!-- Compte -->
       <div v-if="auth.loaded" class="border-border mt-auto flex flex-col gap-3 border-t pt-6">
         <template v-if="auth.account">
-          <span class="text-ui text-text-muted flex items-center gap-2">
+          <NuxtLink
+            to="/compte"
+            class="text-ui text-text-muted hover:text-text flex items-center gap-2"
+            @click="close"
+          >
             <Icon name="lucide:circle-user" class="size-4 shrink-0" />
             <span class="truncate">{{ auth.account.email }}</span>
-          </span>
+          </NuxtLink>
           <UiButton variant="secondary" icon="lucide:log-out" @click="onLogout">
             Se déconnecter
           </UiButton>
