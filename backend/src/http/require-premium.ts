@@ -3,7 +3,6 @@ import type { RequestHandler } from 'express'
 import { MESSAGES } from '../constants.ts'
 import type { TrackRepository } from '../repository/track.repository.ts'
 import type { PremiumService } from '../service/premium.service.ts'
-import { rank } from '../service/track.service.ts'
 import { fail } from './envelope.ts'
 import { contentUnavailable } from './errors.ts'
 import type { SessionSettings } from './require-auth.ts'
@@ -22,7 +21,7 @@ export async function isChapterLocked(
   if (!track || !chapter) {
     return false
   }
-  if (premium.isFreeChapter(rank(await tracks.listChapters(track.id), chapter))) {
+  if (premium.isFreeChapter(chapter.level)) {
     return false
   }
   return !(await premium.isPremium(userId))

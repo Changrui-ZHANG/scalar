@@ -19,12 +19,6 @@ describe('parseConfig', () => {
     expect(config.AUTH_ATTEMPTS_LIMIT).toBe(10)
   })
 
-  it('ouvre les deux premiers chapitres de chaque parcours sans Premium, sauf réglage', () => {
-    expect(parseConfig(SECRET).FREE_CHAPTERS).toBe(2)
-    expect(parseConfig({ ...SECRET, FREE_CHAPTERS: '3' }).FREE_CHAPTERS).toBe(3)
-    expect(() => parseConfig({ ...SECRET, FREE_CHAPTERS: '0' })).toThrow(/FREE_CHAPTERS/)
-  })
-
   it('lit les réglages Stripe, facultatifs : une ligne vide vaut absence', () => {
     const empty = parseConfig({
       ...SECRET,

@@ -31,7 +31,7 @@ describe('LearnerService.getProgress', () => {
     const path = new LearningPathService(
       tracks,
       exercises,
-      new PremiumService(users, new InMemorySubscriptionRepository(), 2),
+      new PremiumService(users, new InMemorySubscriptionRepository(), ['advanced', 'ecosystem']),
     )
     const lessons = new InMemoryLessonRepository()
     const service = new LearnerService(
@@ -126,7 +126,7 @@ describe('LearnerService.access', () => {
     new LearningPathService(
       tracks,
       exercises,
-      new PremiumService(users, new InMemorySubscriptionRepository(), 2),
+      new PremiumService(users, new InMemorySubscriptionRepository(), ['advanced', 'ecosystem']),
     ),
   )
   const account = { email: 'ada@example.org', passwordHash: 'hash' }
@@ -169,11 +169,17 @@ describe('LearnerService : leçons terminées et fusion à la connexion', () => 
       exercises,
       lessons,
       placements,
-      new CertificateService(new InMemoryCertificateRepository(), users, progress, tracks, exercises),
+      new CertificateService(
+        new InMemoryCertificateRepository(),
+        users,
+        progress,
+        tracks,
+        exercises,
+      ),
       new LearningPathService(
         tracks,
         exercises,
-        new PremiumService(users, new InMemorySubscriptionRepository(), 2),
+        new PremiumService(users, new InMemorySubscriptionRepository(), ['advanced', 'ecosystem']),
       ),
     )
     return { service, users, progress, placements, tracks, lessons }

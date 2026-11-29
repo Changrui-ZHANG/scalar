@@ -56,9 +56,11 @@ export class CertificateController {
 
   private async isFreeTrack(slug: string): Promise<boolean> {
     const track = await this.tracks.findTrackBySlug(slug)
-    return (
-      track !== null && this.premium.isFreeTrack((await this.tracks.listChapters(track.id)).length)
-    )
+    if (track === null) {
+      return false
+    }
+    const chapters = await this.tracks.listChapters(track.id)
+    return this.premium.isFreeTrack(chapters.map((chapter) => chapter.level))
   }
 
   async verifyCertificate(req: Request<{ code: string }>, res: Response) {

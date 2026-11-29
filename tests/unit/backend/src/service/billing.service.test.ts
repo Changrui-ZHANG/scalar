@@ -18,7 +18,7 @@ async function setup(withGateway = true) {
   const service = new BillingService(
     users,
     subscriptions,
-    new PremiumService(users, subscriptions, 2),
+    new PremiumService(users, subscriptions, ['advanced', 'ecosystem']),
     withGateway ? gateway : null,
   )
   const ada = (await users.create({ email: 'ada@example.com', passwordHash: 'x' }))!

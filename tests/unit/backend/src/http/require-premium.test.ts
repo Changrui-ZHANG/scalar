@@ -4,7 +4,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { AUTH_DEPENDENCIES } from '../../../../fixtures/backend/auth.fixtures.ts'
 import { chapter, exercise, track } from '../../../../fixtures/backend/content.fixtures.ts'
-import { PAST, subscription } from '../../../../fixtures/backend/premium.fixtures.ts'
+import {
+  PAST,
+  subscription,
+  tracksWithPremiumConditions,
+} from '../../../../fixtures/backend/premium.fixtures.ts'
 import { buildApp } from '../../../../../backend/src/app.ts'
 import { config } from '../../../../../backend/src/config.ts'
 import { MESSAGES } from '../../../../../backend/src/constants.ts'
@@ -75,7 +79,7 @@ describe('verrou Premium sur le contenu', () => {
 
   beforeAll(async () => {
     const app = buildApp({
-      tracks: new InMemoryTrackRepository(),
+      tracks: tracksWithPremiumConditions(),
       lessons: new InMemoryLessonRepository(),
       exercises: new InMemoryExerciseRepository(),
       questionnaire: new InMemoryQuestionnaireRepository(),
@@ -85,7 +89,7 @@ describe('verrou Premium sur le contenu', () => {
       certificates: new InMemoryCertificateRepository(),
       adminContent: new InMemoryAdminContentRepository(),
       subscriptions,
-      freeChapters: 2,
+      premiumLevels: ['advanced', 'ecosystem'],
       contentSource: 'mock',
       executionRateLimit: 1_000,
       learnerCreationRateLimit: 1_000,
@@ -111,9 +115,13 @@ describe('verrou Premium sur le contenu', () => {
     const { status, body } = await call('GET', '/tracks/javascript')
 
     expect(status).toBe(200)
-    expect(body.data.chapters.map((c: { number: number; free: boolean }) => c.free)).toEqual(
-      body.data.chapters.map((c: { number: number }) => c.number <= 2),
-    )
+    // Débutant et intermédiaire gratuits ; avancé (dont « conditions » ici) et écosystème Premium.
+    const chapters = body.data.chapters as { level: string; free: boolean }[]
+    for (const chapter of chapters) {
+      expect(chapter.free).toBe(chapter.level === 'beginner' || chapter.level === 'intermediate')
+    }
+    expect(chapters.some((c) => c.free)).toBe(true)
+    expect(chapters.some((c) => !c.free)).toBe(true)
   })
 
   it('sert sans compte les leçons et exercices des chapitres gratuits', async () => {
@@ -263,7 +271,7 @@ describe('certificat d’une formation entièrement gratuite', () => {
   const progress = new InMemoryProgressRepository()
 
   beforeAll(async () => {
-    // « mini » tient dans le seuil gratuit (2 chapitres) ; « longue » le dépasse d'un chapitre.
+    // « mini » n'a que des chapitres gratuits ; « longue » a un chapitre avancé, donc Premium.
     const tracks = new InMemoryTrackRepository(
       [track(1, 'mini', 1), track(2, 'longue', 2)],
       [
@@ -271,7 +279,7 @@ describe('certificat d’une formation entièrement gratuite', () => {
         chapter(12, 1, 'deux', 'beginner', 2),
         chapter(21, 2, 'un', 'beginner', 1),
         chapter(22, 2, 'deux', 'beginner', 2),
-        chapter(23, 2, 'trois', 'beginner', 3),
+        chapter(23, 2, 'trois', 'advanced', 3),
       ],
     )
     const exercises = new InMemoryExerciseRepository(
@@ -289,7 +297,7 @@ describe('certificat d’une formation entièrement gratuite', () => {
       certificates: new InMemoryCertificateRepository(),
       adminContent: new InMemoryAdminContentRepository(),
       subscriptions: new InMemorySubscriptionRepository(),
-      freeChapters: 2,
+      premiumLevels: ['advanced', 'ecosystem'],
       contentSource: 'mock',
       executionRateLimit: 1_000,
       learnerCreationRateLimit: 1_000,
@@ -329,7 +337,7 @@ describe('certificat d’une formation entièrement gratuite', () => {
     expect((await ask(id, 'mini')).status).toBe(201)
   })
 
-  it('garde le certificat Premium dès qu’un chapitre dépasse le seuil', async () => {
+  it('garde le certificat Premium dès qu’un chapitre est Premium', async () => {
     const id = (
       (await (await realFetch(`${base}/learners`, { method: 'POST' })).json()) as Envelope
     ).data.id as string

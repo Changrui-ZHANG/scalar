@@ -112,7 +112,7 @@ export class LearningPathService {
       title: chapter.title,
       level: chapter.level,
       number,
-      free: this.premium.isFreeChapter(number),
+      free: this.premium.isFreeChapter(chapter.level),
       acquired:
         level !== null &&
         chapter.level !== 'ecosystem' &&
@@ -132,7 +132,7 @@ export class LearningPathService {
             chapter: next.chapter.slug,
             exercise: next.exercise.slug,
             title: next.exercise.title,
-            free: this.premium.isFreeChapter(next.number),
+            free: this.premium.isFreeChapter(next.chapter.level),
           }
         : null,
     }
