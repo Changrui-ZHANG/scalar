@@ -40,6 +40,15 @@ export const useAuthStore = defineStore('auth', () => {
     await syncServerProgress()
   }
 
+  // Le backend renvoie le compte à jour (twoFactorEnabled).
+  async function enableTwoFactor(code: string): Promise<void> {
+    account.value = await authService.enableTotp(code)
+  }
+
+  async function disableTwoFactor(code: string): Promise<void> {
+    account.value = await authService.disableTotp(code)
+  }
+
   async function logout(): Promise<void> {
     try {
       await authService.logout()
@@ -101,5 +110,15 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { account, loaded, loadSession, login, register, logout, learnerHeaders }
+  return {
+    account,
+    loaded,
+    loadSession,
+    login,
+    register,
+    logout,
+    enableTwoFactor,
+    disableTwoFactor,
+    learnerHeaders,
+  }
 })

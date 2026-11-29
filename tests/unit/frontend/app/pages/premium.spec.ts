@@ -5,7 +5,12 @@ import PremiumPage from '../../../../../frontend/app/pages/premium.vue'
 import * as billing from '../../../../../frontend/app/services/billing'
 import { useAuthStore } from '../../../../../frontend/app/stores/auth'
 
-const account = { id: 'a1', email: 'ada@example.com', role: 'learner' as const }
+const account = {
+  id: 'a1',
+  email: 'ada@example.com',
+  role: 'learner' as const,
+  twoFactorEnabled: false,
+}
 
 // Session déjà lue, comme après le montage d'app.vue.
 function signIn(value: typeof account | null) {

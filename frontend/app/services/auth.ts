@@ -1,4 +1,4 @@
-import type { Account, Credentials } from '~/types/account'
+import type { Account, Credentials, TotpSetup } from '~/types/account'
 import { apiFetch } from './api'
 
 // Le backend pose et efface lui-même le cookie de session (httpOnly) :
@@ -32,4 +32,18 @@ export function register(credentials: Credentials, learnerId: string | null): Pr
 
 export async function logout(): Promise<void> {
   await apiFetch<null>('/auth/logout', { method: 'POST' })
+}
+
+// Double authentification : le QR code d'abord, puis un premier code pour l'activer.
+
+export function startTotpSetup(): Promise<TotpSetup> {
+  return apiFetch<TotpSetup>('/auth/2fa/setup', { method: 'POST' })
+}
+
+export function enableTotp(code: string): Promise<Account> {
+  return apiFetch<Account>('/auth/2fa/enable', { method: 'POST', body: { code } })
+}
+
+export function disableTotp(code: string): Promise<Account> {
+  return apiFetch<Account>('/auth/2fa/disable', { method: 'POST', body: { code } })
 }

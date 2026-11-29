@@ -5,11 +5,22 @@ export interface Account {
   readonly id: string
   readonly email: string
   readonly role: 'learner' | 'admin'
+  // Double authentification (Google Authenticator) active sur le compte.
+  readonly twoFactorEnabled: boolean
 }
 
 export interface Credentials {
   readonly email: string
   readonly password: string
+  // Code de l'application d'authentification : seulement quand la 2FA est active.
+  readonly code?: string
+}
+
+// Réponse de POST /auth/2fa/setup : de quoi ajouter le compte dans l'application.
+export interface TotpSetup {
+  readonly secret: string // à saisir à la main si le QR code ne se lit pas
+  readonly uri: string
+  readonly qrCode: string // image PNG, en data URL
 }
 
 // Un exercice tenté, dans GET /learners/:id/progress.
