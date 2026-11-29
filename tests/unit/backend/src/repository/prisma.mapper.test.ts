@@ -57,6 +57,8 @@ const userRow: UserRow = {
   passwordHash: '$argon2id$hash',
   tokenVersion: 2,
   role: 'learner',
+  totpSecret: 'JBSWY3DPEHPK3PXP',
+  totpEnabled: true,
   createdAt: new Date('2026-11-01'),
 }
 const progressRow: ExerciseProgressRow = {

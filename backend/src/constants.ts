@@ -100,7 +100,8 @@ export const AUTH_ATTEMPTS_WINDOW_MS = 15 * 60 * 1000
 export const MESSAGES = {
   contentUnavailable: 'Le contenu est momentanément indisponible.',
   engineUnavailable: 'Le moteur d’exécution est momentanément indisponible.',
-  aiUnavailable: 'L’IA est momentanément indisponible : réessayez, ou écrivez l’exercice vous-même.',
+  aiUnavailable:
+    'L’IA est momentanément indisponible : réessayez, ou écrivez l’exercice vous-même.',
   aiOutputInvalid: 'L’IA a rendu un exercice inutilisable : relancez la génération.',
   tooManyExecutions: 'Trop d’exécutions : réessayez dans une minute.',
   verificationInProgress: 'Une vérification est déjà en cours : attendez son verdict.',
@@ -121,6 +122,11 @@ export const MESSAGES = {
   emailTaken: 'Un compte existe déjà avec cette adresse email.',
   learnerAlreadyRegistered: 'Cet apprenant a déjà un compte : connectez-vous.',
   invalidCredentials: 'Email ou mot de passe incorrect.',
+  totpRequired: 'Saisissez le code à 6 chiffres de votre application d’authentification.',
+  invalidTotpCode: 'Code de double authentification incorrect.',
+  totpAlreadyEnabled: 'La double authentification est déjà active.',
+  totpNotStarted: 'Affichez d’abord le QR code, puis saisissez le code de l’application.',
+  totpNotEnabled: 'La double authentification n’est pas active.',
   unauthenticated: 'Authentification requise.',
   forbidden: 'Accès refusé.',
   premiumRequired: 'Contenu réservé aux abonnés Premium.',
