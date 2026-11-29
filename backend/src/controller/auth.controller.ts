@@ -11,7 +11,7 @@ import { currentUser, requireAuth } from '../http/require-auth.ts'
 import { clearSessionCookie, readSessionToken, setSessionCookie } from '../http/session-cookie.ts'
 import { logger } from '../logger.ts'
 import type { Session } from '../service/auth.service.ts'
-import { parseCredentials, parseLoginCredentials } from '../service/auth.service.ts'
+import { parseCredentials, parseLoginCredentials, parseTotpCode } from '../service/auth.service.ts'
 import type { LearnerService } from '../service/learner.service.ts'
 
 export class AuthController {
@@ -64,14 +64,23 @@ export class AuthController {
       return
     }
     try {
-      const session = await this.settings.auth.login(parsed.credentials)
-      if (!session) {
-        fail(res, 401, MESSAGES.invalidCredentials)
-        return
+      const outcome = await this.settings.auth.login(parsed.credentials)
+      switch (outcome.status) {
+        case 'invalid-credentials':
+          fail(res, 401, MESSAGES.invalidCredentials)
+          return
+        case 'code-required':
+          // 403 et non 401 : le site sait ainsi qu'il doit demander le code de l'application.
+          fail(res, 403, MESSAGES.totpRequired)
+          return
+        case 'invalid-code':
+          fail(res, 401, MESSAGES.invalidTotpCode)
+          return
+        default:
+          await this.mergeAnonymous(req.get(LEARNER_HEADER), outcome.session.user.id)
+          this.open(res, outcome.session)
+          ok(res, outcome.session.user)
       }
-      await this.mergeAnonymous(req.get(LEARNER_HEADER), session.user.id)
-      this.open(res, session)
-      ok(res, session.user)
     } catch (error: unknown) {
       contentUnavailable(res, error)
     }
@@ -108,6 +117,68 @@ export class AuthController {
     ok(res, currentUser(res))
   }
 
+  async startTotpSetup(_req: Request, res: Response) {
+    try {
+      const setup = await this.settings.auth.startTotpSetup(currentUser(res).id)
+      if (!setup) {
+        fail(res, 409, MESSAGES.totpAlreadyEnabled)
+        return
+      }
+      ok(res, setup)
+    } catch (error: unknown) {
+      contentUnavailable(res, error)
+    }
+  }
+
+  async enableTotp(req: Request, res: Response) {
+    const parsed = parseTotpCode(req.body)
+    if (!parsed.ok) {
+      badRequest(res, parsed.error)
+      return
+    }
+    try {
+      const outcome = await this.settings.auth.enableTotp(currentUser(res).id, parsed.code)
+      switch (outcome) {
+        case 'not-started':
+          fail(res, 409, MESSAGES.totpNotStarted)
+          return
+        case 'already-enabled':
+          fail(res, 409, MESSAGES.totpAlreadyEnabled)
+          return
+        case 'invalid-code':
+          badRequest(res, MESSAGES.invalidTotpCode)
+          return
+        default:
+          ok(res, { ...currentUser(res), twoFactorEnabled: true })
+      }
+    } catch (error: unknown) {
+      contentUnavailable(res, error)
+    }
+  }
+
+  async disableTotp(req: Request, res: Response) {
+    const parsed = parseTotpCode(req.body)
+    if (!parsed.ok) {
+      badRequest(res, parsed.error)
+      return
+    }
+    try {
+      const outcome = await this.settings.auth.disableTotp(currentUser(res).id, parsed.code)
+      switch (outcome) {
+        case 'not-enabled':
+          fail(res, 409, MESSAGES.totpNotEnabled)
+          return
+        case 'invalid-code':
+          badRequest(res, MESSAGES.invalidTotpCode)
+          return
+        default:
+          ok(res, { ...currentUser(res), twoFactorEnabled: false })
+      }
+    } catch (error: unknown) {
+      contentUnavailable(res, error)
+    }
+  }
+
   buildRouter() {
     const router = Router()
     // Une seule instance : inscription et connexion partagent le meme budget d'essais rates.
@@ -115,7 +186,12 @@ export class AuthController {
     router.post('/auth/register', limit, this.register.bind(this))
     router.post('/auth/login', limit, this.login.bind(this))
     router.post('/auth/logout', this.logout.bind(this))
-    router.get('/auth/me', requireAuth(this.settings), this.me.bind(this))
+    const auth = requireAuth(this.settings)
+    router.get('/auth/me', auth, this.me.bind(this))
+    // Double authentification. Les codes rates comptent dans le meme budget d'essais.
+    router.post('/auth/2fa/setup', auth, this.startTotpSetup.bind(this))
+    router.post('/auth/2fa/enable', auth, limit, this.enableTotp.bind(this))
+    router.post('/auth/2fa/disable', auth, limit, this.disableTotp.bind(this))
     return router
   }
 

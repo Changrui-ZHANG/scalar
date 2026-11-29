@@ -92,6 +92,13 @@ export class PrismaUserRepository implements UserRepository {
     }
   }
 
+  async updateTotp(id: string, secret: string | null, enabled: boolean): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { totpSecret: secret, totpEnabled: enabled },
+    })
+  }
+
   async promoteToAdmin(email: string): Promise<User | null> {
     const rows = await this.prisma.user.updateManyAndReturn({
       where: { email: email.toLowerCase() },

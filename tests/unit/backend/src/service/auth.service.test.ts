@@ -1,9 +1,14 @@
+import { Secret, TOTP } from 'otpauth'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fakeHasher, TEST_JWT_SECRET } from '../../../../fixtures/backend/auth.fixtures.ts'
 import { MESSAGES } from '../../../../../backend/src/constants.ts'
 import { InMemoryUserRepository } from '../../../../../backend/src/repository/user.repository.ts'
-import type { RegisterOutcome, Session } from '../../../../../backend/src/service/auth.service.ts'
+import type {
+  LoginOutcome,
+  RegisterOutcome,
+  Session,
+} from '../../../../../backend/src/service/auth.service.ts'
 import {
   AuthService,
   parseCredentials,
@@ -20,6 +25,17 @@ const sessionOf = (outcome: RegisterOutcome): Session => {
   }
   return outcome.session
 }
+
+const loggedIn = (outcome: LoginOutcome): Session => {
+  if (outcome.status !== 'logged-in') {
+    throw new Error(`connexion refusée : ${outcome.status}`)
+  }
+  return outcome.session
+}
+
+// Le code qu'afficherait l'application d'authentification en ce moment.
+const currentCode = (secret: string): string =>
+  new TOTP({ secret: Secret.fromBase32(secret) }).generate()
 
 describe('parseCredentials', () => {
   it('normalise l’email : espaces retirés, minuscules', () => {
@@ -107,6 +123,7 @@ describe('AuthService', () => {
       id: expect.any(String),
       email: ADA.email,
       role: 'learner',
+      twoFactorEnabled: false,
       createdAt: expect.any(Date),
     })
     expect((await users.findByEmail(ADA.email))?.passwordHash).toBe('hash:correct horse')
@@ -118,7 +135,9 @@ describe('AuthService', () => {
 
     expect(session.user.email).toBe(ADA.email)
     expect((await auth.register(ADA)).status).toBe('email-taken')
-    expect((await auth.login({ ...ADA, email: ' ADA@example.org ' }))?.user).toEqual(session.user)
+    expect(loggedIn(await auth.login({ ...ADA, email: ' ADA@example.org ' })).user).toEqual(
+      session.user,
+    )
   })
 
   it('ne renvoie jamais le hash du mot de passe', async () => {
@@ -173,14 +192,15 @@ describe('AuthService', () => {
   it('connecte avec le bon mot de passe', async () => {
     const { user } = sessionOf(await auth.register(ADA))
 
-    expect((await auth.login(ADA))?.user).toEqual(user)
+    expect(loggedIn(await auth.login(ADA)).user).toEqual(user)
   })
 
   it('refuse un mauvais mot de passe ou un email inconnu de la même façon', async () => {
     await auth.register(ADA)
 
-    expect(await auth.login({ ...ADA, password: 'mauvais mot de passe' })).toBeNull()
-    expect(await auth.login({ ...ADA, email: 'personne@example.org' })).toBeNull()
+    const invalid = { status: 'invalid-credentials' }
+    expect(await auth.login({ ...ADA, password: 'mauvais mot de passe' })).toEqual(invalid)
+    expect(await auth.login({ ...ADA, email: 'personne@example.org' })).toEqual(invalid)
   })
 
   it('vérifie quand même un hash pour un email inconnu, pour ne pas répondre plus vite', async () => {
@@ -215,13 +235,13 @@ describe('AuthService', () => {
 
   it('la déconnexion révoque tous les jetons déjà émis', async () => {
     const first = sessionOf(await auth.register(ADA))
-    const second = (await auth.login(ADA))!
+    const second = loggedIn(await auth.login(ADA))
 
     await auth.logout(first.user.id)
 
     expect(await auth.authenticate(first.token)).toBeNull()
     expect(await auth.authenticate(second.token)).toBeNull()
-    expect(await auth.authenticate((await auth.login(ADA))!.token)).not.toBeNull()
+    expect(await auth.authenticate(loggedIn(await auth.login(ADA)).token)).not.toBeNull()
   })
 
   it('renouvelle le jeton passé la moitié de sa vie, pas avant', async () => {
@@ -237,5 +257,72 @@ describe('AuthService', () => {
     later(600)
     expect(await auth.authenticate(token)).toBeNull()
     expect(await auth.authenticate(renewed!)).not.toBeNull()
+  })
+
+  describe('double authentification', () => {
+    // Inscrit Ada et active sa 2FA ; renvoie son secret.
+    const withTotp = async (): Promise<string> => {
+      const { user } = sessionOf(await auth.register(ADA))
+      const setup = (await auth.startTotpSetup(user.id))!
+      expect(await auth.enableTotp(user.id, currentCode(setup.secret))).toBe('enabled')
+      return setup.secret
+    }
+
+    it('donne un secret et un QR code, sans activer la 2FA tant qu’aucun code n’est validé', async () => {
+      const { user } = sessionOf(await auth.register(ADA))
+
+      const setup = await auth.startTotpSetup(user.id)
+
+      expect(setup?.uri).toContain('otpauth://totp/Scalar:')
+      expect(setup?.qrCode).toMatch(/^data:image\/png;base64,/)
+      expect(loggedIn(await auth.login(ADA)).user.twoFactorEnabled).toBe(false)
+    })
+
+    it('refuse l’activation avec un mauvais code, ou sans QR code demandé', async () => {
+      const { user } = sessionOf(await auth.register(ADA))
+      expect(await auth.enableTotp(user.id, '123456')).toBe('not-started')
+
+      const setup = (await auth.startTotpSetup(user.id))!
+      const wrongCode = currentCode(setup.secret) === '000000' ? '111111' : '000000'
+
+      expect(await auth.enableTotp(user.id, wrongCode)).toBe('invalid-code')
+    })
+
+    it('une fois active, la connexion demande le code puis le vérifie', async () => {
+      const secret = await withTotp()
+
+      expect(await auth.login(ADA)).toEqual({ status: 'code-required' })
+      expect(
+        await auth.login({ ...ADA, code: '000000' === currentCode(secret) ? '111111' : '000000' }),
+      ).toEqual({
+        status: 'invalid-code',
+      })
+      const session = loggedIn(await auth.login({ ...ADA, code: currentCode(secret) }))
+      expect(session.user.twoFactorEnabled).toBe(true)
+    })
+
+    it('ne demande pas le code si le mot de passe est faux', async () => {
+      await withTotp()
+
+      expect(await auth.login({ ...ADA, password: 'mauvais mot de passe' })).toEqual({
+        status: 'invalid-credentials',
+      })
+    })
+
+    it('refuse un second QR code quand la 2FA est déjà active', async () => {
+      await withTotp()
+      const user = (await users.findByEmail(ADA.email))!
+
+      expect(await auth.startTotpSetup(user.id)).toBeNull()
+    })
+
+    it('se désactive avec un code juste, et la connexion redevient simple', async () => {
+      const secret = await withTotp()
+      const user = (await users.findByEmail(ADA.email))!
+
+      expect(await auth.disableTotp(user.id, currentCode(secret))).toBe('disabled')
+      expect(await auth.disableTotp(user.id, currentCode(secret))).toBe('not-enabled')
+      expect(loggedIn(await auth.login(ADA)).user.twoFactorEnabled).toBe(false)
+    })
   })
 })

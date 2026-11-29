@@ -192,6 +192,10 @@ model User {
   tokenVersion Int                @default(0) @map("token_version")
   /// Jamais `admin` sans email (controle CHECK) ; donne par `npm run admin:promote`, jamais par l'API.
   role         UserRole           @default(learner)
+  /// Secret de la double authentification (Google Authenticator), en base32 ; nul sans 2FA.
+  /// Pose a la mise en route, il ne sert a la connexion qu'une fois `totpEnabled` vrai.
+  totpSecret   String?            @map("totp_secret")
+  totpEnabled  Boolean            @default(false) @map("totp_enabled")
   createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   progress     ExerciseProgress[]
   lessons      LessonProgress[]

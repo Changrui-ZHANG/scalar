@@ -24,6 +24,8 @@ export interface UserRepository {
   findByEmail(email: string): Promise<User | null>
   /** Revoque tous les jetons emis : renvoie la nouvelle version, null si l'utilisateur n'existe pas. */
   incrementTokenVersion(id: string): Promise<number | null>
+  /** Double authentification : `secret` nul et `enabled` faux pour la retirer. */
+  updateTotp(id: string, secret: string | null, enabled: boolean): Promise<void>
   /** Supprime un apprenant anonyme et, par cascade, sa progression ; jamais un compte inscrit. */
   deleteAnonymous(id: string): Promise<void>
   /** Null si aucun compte n'a cet email : un anonyme ne peut pas devenir admin. */
@@ -49,6 +51,8 @@ export class InMemoryUserRepository implements UserRepository {
       passwordHash: user.passwordHash,
       tokenVersion: 0,
       role: 'learner',
+      totpSecret: null,
+      totpEnabled: false,
       createdAt: new Date(),
     }
     this.users.set(created.id, created)
@@ -76,6 +80,8 @@ export class InMemoryUserRepository implements UserRepository {
       passwordHash: null,
       tokenVersion: 0,
       role: 'learner',
+      totpSecret: null,
+      totpEnabled: false,
       createdAt: new Date(),
     }
     this.users.set(created.id, created)
@@ -100,6 +106,14 @@ export class InMemoryUserRepository implements UserRepository {
     }
     user.tokenVersion += 1
     return user.tokenVersion
+  }
+
+  async updateTotp(id: string, secret: string | null, enabled: boolean): Promise<void> {
+    const user = this.users.get(id)
+    if (user) {
+      user.totpSecret = secret
+      user.totpEnabled = enabled
+    }
   }
 
   async promoteToAdmin(email: string): Promise<User | null> {
