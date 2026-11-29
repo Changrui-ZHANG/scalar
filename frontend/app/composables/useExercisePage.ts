@@ -6,8 +6,11 @@ import { fetchExercise, fetchLesson, fetchTrack } from '~/services/tracks'
 import { useCompletion } from './useCompletion'
 import { usePreferencesStore } from '~/stores/preferences'
 import { exerciseKey, listEpisodes } from '~/utils/track'
+import { apiErrorStatus } from '~/utils/apiError'
 
 export interface ExercisePage {
+  // Chapitre Premium sans abonnement (403) : la page montre le verrou, pas l'exercice.
+  readonly locked: boolean
   readonly exercise: ComputedRef<PublicExercise>
   readonly track: ComputedRef<TrackView>
   readonly episode: ComputedRef<Episode>
@@ -38,8 +41,10 @@ export async function useExercisePage(): Promise<ExercisePage> {
     () => fetchExercise(trackSlug, chapterSlug, exerciseSlug),
   )
 
-  // Erreur de l'API (403 Premium, 5xx…) : la page d'erreur reçoit son vrai statut.
-  const fetchError = trackError.value ?? exerciseError.value
+  // 403 : chapitre Premium, affiché comme verrou dans la page.
+  // Autre erreur de l'API (5xx…) : la page d'erreur reçoit son vrai statut.
+  const locked = apiErrorStatus(exerciseError.value) === 403
+  const fetchError = trackError.value ?? (locked ? null : exerciseError.value)
   if (fetchError) throw toPageError(fetchError)
 
   const track = computed<TrackView>(() => {
@@ -119,7 +124,8 @@ export async function useExercisePage(): Promise<ExercisePage> {
   }
 
   onMounted(() => {
-    if (track.value && episode.value) {
+    // Un exercice verrouillé n'est pas « ouvert » : il ne devient pas l'épisode en cours.
+    if (!locked && track.value && episode.value) {
       const completion = useCompletion(track.value)
       completion.open(episode.value)
     }
@@ -137,6 +143,7 @@ export async function useExercisePage(): Promise<ExercisePage> {
   const overviewPath = computed(() => `/parcours/${track.value.track.slug}`)
 
   return {
+    locked,
     exercise,
     track,
     episode,
