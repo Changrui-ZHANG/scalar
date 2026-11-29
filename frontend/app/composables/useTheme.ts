@@ -22,6 +22,18 @@ export function useTheme(): ThemeState {
 
   const choice = computed<ThemeChoice>(() => preferences.theme)
 
+  // Thème affiché en ce moment : celui posé sur <html>, sinon celui du système.
+  function displayedTheme(): 'light' | 'dark' {
+    if (!import.meta.client) {
+      return 'light'
+    }
+    const applied = document.documentElement.getAttribute('data-theme')
+    if (applied === 'light' || applied === 'dark') {
+      return applied
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+
   const label = computed(() => {
     switch (choice.value) {
       case 'light':
@@ -34,17 +46,14 @@ export function useTheme(): ThemeState {
     }
   })
 
+  // Chaque clic passe au thème inverse de celui affiché. Un cycle système → clair → sombre
+  // aurait un clic sans effet visible, le système étant forcément clair ou sombre.
   function cycle(): void {
-    const next: ThemeChoice =
-      choice.value === 'system' ? 'light' : choice.value === 'light' ? 'dark' : 'system'
+    const next: ThemeChoice = displayedTheme() === 'dark' ? 'light' : 'dark'
     preferences.setTheme(next)
 
-    if (import.meta.client && typeof document !== 'undefined') {
-      if (next === 'light' || next === 'dark') {
-        document.documentElement.setAttribute('data-theme', next)
-      } else {
-        document.documentElement.removeAttribute('data-theme')
-      }
+    if (import.meta.client) {
+      document.documentElement.setAttribute('data-theme', next)
     }
   }
 
