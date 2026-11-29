@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 
+import type { ChapterLevel } from '@scalar/shared/enums'
 import express from 'express'
 import type { Express } from 'express'
 
@@ -67,7 +68,8 @@ export interface AppDependencies {
   readonly adminContent: AdminContentRepository
   readonly subscriptions: SubscriptionRepository
   /** Chapitres ouverts sans Premium dans chaque parcours, par rang. */
-  readonly freeChapters: number
+  /** Niveaux de chapitre reserves au Premium ; les autres sont ouverts a tous. */
+  readonly premiumLevels: readonly ChapterLevel[]
   readonly contentSource: Config['CONTENT_SOURCE']
   /** Executions par minute et par adresse IP, toutes routes qui executent confondues. */
   readonly executionRateLimit: number
@@ -102,7 +104,7 @@ export function buildApp(deps: AppDependencies): Express {
 export function buildServer(deps: AppDependencies): ScalarServer {
   const { tracks, lessons, exercises, questionnaire, placements, users, progress } = deps
   const certificates = new CertificateService(deps.certificates, users, progress, tracks, exercises)
-  const premium = new PremiumService(users, deps.subscriptions, deps.freeChapters)
+  const premium = new PremiumService(users, deps.subscriptions, deps.premiumLevels)
   const learners = new LearnerService(
     users,
     progress,

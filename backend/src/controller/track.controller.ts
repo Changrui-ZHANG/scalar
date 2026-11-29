@@ -32,7 +32,7 @@ export class TrackController {
           ...view,
           chapters: view.chapters.map((c) => ({
             ...c,
-            free: this.premium.isFreeChapter(c.number),
+            free: this.premium.isFreeChapter(c.level),
           })),
         }
       )

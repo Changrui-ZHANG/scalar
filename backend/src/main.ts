@@ -1,5 +1,6 @@
 import { buildServer } from './app.ts'
 import { config } from './config.ts'
+import { PREMIUM_CHAPTER_LEVELS } from './constants.ts'
 import { isDatabaseUp, prisma } from './database/client.ts'
 import { migrateDatabase } from './database/migrate.ts'
 import { isContentEmpty, seedDatabase } from './database/seed.ts'
@@ -103,7 +104,7 @@ await prepare()
 const scalar = buildServer({
   ...repositories,
   contentSource: config.CONTENT_SOURCE,
-  freeChapters: config.FREE_CHAPTERS,
+  premiumLevels: PREMIUM_CHAPTER_LEVELS,
   executionRateLimit: config.EXECUTION_RATE_LIMIT,
   learnerCreationRateLimit: config.LEARNER_CREATION_RATE_LIMIT,
   authAttemptsLimit: config.AUTH_ATTEMPTS_LIMIT,

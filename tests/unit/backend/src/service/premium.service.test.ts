@@ -9,10 +9,10 @@ const NOW = new Date('2026-11-22T12:00:00Z')
 const TOMORROW = new Date('2026-11-23T12:00:00Z')
 const YESTERDAY = new Date('2026-11-21T12:00:00Z')
 
-async function setup(freeChapters = 2) {
+async function setup() {
   const users = new InMemoryUserRepository()
   const subscriptions = new InMemorySubscriptionRepository()
-  const service = new PremiumService(users, subscriptions, freeChapters, () => NOW)
+  const service = new PremiumService(users, subscriptions, ['advanced', 'ecosystem'], () => NOW)
   const ada = (await users.create({ email: 'ada@example.com', passwordHash: 'x' }))!
   return { users, subscriptions, service, ada }
 }
@@ -65,18 +65,22 @@ describe('PremiumService.isPremium', () => {
 })
 
 describe('PremiumService.isFreeChapter', () => {
-  it('ouvre les chapitres jusqu’au seuil, numéro compris', async () => {
-    const { service } = await setup(2)
+  it('ouvre débutant et intermédiaire, réserve avancé et écosystème au Premium', async () => {
+    const { service } = await setup()
 
-    expect(service.isFreeChapter(1)).toBe(true)
-    expect(service.isFreeChapter(2)).toBe(true)
-    expect(service.isFreeChapter(3)).toBe(false)
+    expect(service.isFreeChapter('beginner')).toBe(true)
+    expect(service.isFreeChapter('intermediate')).toBe(true)
+    expect(service.isFreeChapter('advanced')).toBe(false)
+    expect(service.isFreeChapter('ecosystem')).toBe(false)
   })
+})
 
-  it('suit le seuil configuré', async () => {
-    const { service } = await setup(1)
+describe('PremiumService.isFreeTrack', () => {
+  it('gratuit seulement sans aucun chapitre Premium', async () => {
+    const { service } = await setup()
 
-    expect(service.isFreeChapter(1)).toBe(true)
-    expect(service.isFreeChapter(2)).toBe(false)
+    expect(service.isFreeTrack(['beginner', 'intermediate'])).toBe(true)
+    expect(service.isFreeTrack(['beginner', 'ecosystem'])).toBe(false)
+    expect(service.isFreeTrack([])).toBe(true)
   })
 })

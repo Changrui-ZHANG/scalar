@@ -15,8 +15,8 @@ info:
 
     **Administration.** Les routes `/admin/...` exigent une session d'un compte `admin`.
 
-    **Premium.** Dans chaque parcours, les chapitres au-delà du seuil gratuit (`free: false` dans
-    `GET /tracks/{track}`, 2 premiers chapitres par défaut) répondent `403` sans abonnement
+    **Premium.** Les chapitres de niveau `advanced` et `ecosystem` (`free: false` dans
+    `GET /tracks/{track}`) répondent `403` sans abonnement
     Premium actif : leçons, exercices et vérifications. Le certificat est lui aussi réservé au
     Premium, sauf dans une formation dont tous les chapitres sont gratuits. Un compte `admin` passe partout. L'abonnement se prend par Stripe Checkout
     (`POST /billing/checkout`) ; Stripe l'annonce ensuite par webhook.

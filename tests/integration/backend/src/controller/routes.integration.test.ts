@@ -88,7 +88,7 @@ describe.skipIf(!url)('API sur la vraie base', () => {
       executionRateLimit: 1_000,
       learnerCreationRateLimit: 1_000,
       subscriptions: new PrismaSubscriptionRepository(prisma),
-      freeChapters: Number.POSITIVE_INFINITY,
+      premiumLevels: [],
       ...AUTH_DEPENDENCIES,
       isDatabaseUp: async () => (await prisma.$queryRaw`SELECT 1`) !== null,
     })
@@ -226,7 +226,7 @@ describe.skipIf(!url)('API sur la vraie base', () => {
         headers: { 'content-type': 'application/json', cookie },
         body: JSON.stringify({ track: 'javascript', holderName: 'Ada Lovelace' }),
       })
-    // Tous les chapitres sont gratuits ici (freeChapters infini) : le certificat aussi.
+    // Tous les chapitres sont gratuits ici (aucun niveau Premium) : le certificat aussi.
 
     const issued = await ask()
     const again = await ask()

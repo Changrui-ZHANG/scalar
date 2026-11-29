@@ -60,7 +60,7 @@ describe('admin : utilisateurs et métriques', () => {
       certificates: new InMemoryCertificateRepository(),
       adminContent: new InMemoryAdminContentRepository(),
       subscriptions,
-      freeChapters: 2,
+      premiumLevels: ['advanced', 'ecosystem'],
       contentSource: 'mock',
       executionRateLimit: 1_000,
       learnerCreationRateLimit: 1_000,

@@ -1,3 +1,6 @@
+import { CHAPTERS } from '../../../backend/src/content/chapters.ts'
+import { TRACKS } from '../../../backend/src/content/tracks.ts'
+import { InMemoryTrackRepository } from '../../../backend/src/repository/track.repository.ts'
 import type { NewSubscription } from '../../../backend/src/repository/subscription.repository.ts'
 import { InMemorySubscriptionRepository } from '../../../backend/src/repository/subscription.repository.ts'
 
@@ -23,6 +26,17 @@ export function subscription(
 export function allChaptersFree() {
   return {
     subscriptions: new InMemorySubscriptionRepository(),
-    freeChapters: Number.POSITIVE_INFINITY,
+    premiumLevels: [],
   }
+}
+
+/**
+ * Parcours du contenu fictif, avec « conditions » classe Avance : le contenu fictif n'a
+ * d'exercices que dans des chapitres Debutant, il faut donc un chapitre Premium qui en ait.
+ */
+export function tracksWithPremiumConditions(): InMemoryTrackRepository {
+  const chapters = CHAPTERS.map((chapter) =>
+    chapter.slug === 'conditions' ? { ...chapter, level: 'advanced' as const } : chapter,
+  )
+  return new InMemoryTrackRepository(TRACKS, chapters)
 }

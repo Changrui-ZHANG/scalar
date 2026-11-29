@@ -37,7 +37,10 @@ const USER = '11111111-1111-4111-8111-111111111111'
 const service = new LearningPathService(
   new InMemoryTrackRepository(TRACKS, CHAPTERS),
   new InMemoryExerciseRepository(EXERCISES, []),
-  new PremiumService(new InMemoryUserRepository(), new InMemorySubscriptionRepository(), 2),
+  new PremiumService(new InMemoryUserRepository(), new InMemorySubscriptionRepository(), [
+    'advanced',
+    'ecosystem',
+  ]),
 )
 
 const day = (n: number) => new Date(Date.UTC(2026, 10, n))
@@ -80,19 +83,23 @@ describe('LearningPathService.path', () => {
     expect(path?.chapters.map((c) => [c.number, c.slug, c.level, c.free, c.acquired])).toEqual([
       [1, 'bases', 'beginner', true, true],
       [2, 'variables', 'beginner', true, true],
-      [3, 'fonctions', 'intermediate', false, false],
+      [3, 'fonctions', 'intermediate', true, false],
       [4, 'lecture', 'advanced', false, false],
       [5, 'outils', 'ecosystem', false, false],
     ])
   })
 
-  it('conseille le premier exercice après les chapitres acquis, même Premium', async () => {
+  it('conseille le premier exercice après les chapitres acquis', async () => {
     expect((await service.path(placement('intermediate'), []))?.nextExercise).toEqual({
       chapter: 'fonctions',
       exercise: 'e4',
       title: 'Exercice e4',
-      free: false,
+      free: true,
     })
+  })
+
+  it('conseille aussi un exercice Premium, en le signalant', async () => {
+    expect((await service.path(placement('advanced'), []))?.nextExercise?.free).toBe(false)
   })
 
   it('part du début pour un débutant : rien d’acquis, premier exercice gratuit', async () => {

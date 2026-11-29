@@ -18,6 +18,10 @@ export const RATE_LIMIT_WINDOW_MS = 60_000
 // Identifiant d'apprenant anonyme : sans lui, une verification n'est pas enregistree.
 export const LEARNER_HEADER = 'x-learner-id'
 
+// Niveaux de chapitre reserves au Premium : le langage s'apprend gratuitement
+// (debutant et intermediaire), l'avance et l'ecosysteme sont pour les abonnes.
+export const PREMIUM_CHAPTER_LEVELS: readonly ChapterLevel[] = ['advanced', 'ecosystem']
+
 export const PROGRAMMING_LANGUAGES = [
   'javascript',
   'typescript',

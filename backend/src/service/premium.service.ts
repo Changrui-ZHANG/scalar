@@ -1,4 +1,4 @@
-import type { UserRole } from '@scalar/shared/enums'
+import type { ChapterLevel, UserRole } from '@scalar/shared/enums'
 
 import type { Subscription } from '../entity/subscription.entity.ts'
 import type { SubscriptionRepository } from '../repository/subscription.repository.ts'
@@ -21,18 +21,18 @@ export function opensPremium(
 export class PremiumService {
   private readonly users: UserRepository
   private readonly subscriptions: SubscriptionRepository
-  private readonly freeChapters: number
+  private readonly premiumLevels: readonly ChapterLevel[]
   private readonly now: () => Date
 
   constructor(
     users: UserRepository,
     subscriptions: SubscriptionRepository,
-    freeChapters: number,
+    premiumLevels: readonly ChapterLevel[],
     now: () => Date = () => new Date(),
   ) {
     this.users = users
     this.subscriptions = subscriptions
-    this.freeChapters = freeChapters
+    this.premiumLevels = premiumLevels
     this.now = now
   }
 
@@ -48,13 +48,18 @@ export class PremiumService {
     return opensPremium(user.role, subscription, this.now())
   }
 
-  /** `number` est le rang du chapitre dans son parcours, a partir de 1. */
-  isFreeChapter(number: number): boolean {
-    return number <= this.freeChapters
+  /** Gratuit, sauf les niveaux reserves au Premium (avance et ecosysteme). */
+  isFreeChapter(level: ChapterLevel): boolean {
+    return !this.premiumLevels.includes(level)
   }
 
-  /** Tous ses chapitres publies dans le seuil : son certificat aussi est gratuit. */
-  isFreeTrack(chapterCount: number): boolean {
-    return this.isFreeChapter(chapterCount)
+  /** Aucun chapitre Premium dans le parcours : son certificat aussi est gratuit. */
+  isFreeTrack(levels: readonly ChapterLevel[]): boolean {
+    for (const level of levels) {
+      if (!this.isFreeChapter(level)) {
+        return false
+      }
+    }
+    return true
   }
 }

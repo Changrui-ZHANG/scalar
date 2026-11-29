@@ -6,7 +6,10 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import WebSocket from 'ws'
 
 import { AUTH_DEPENDENCIES } from '../../../../fixtures/backend/auth.fixtures.ts'
-import { subscription } from '../../../../fixtures/backend/premium.fixtures.ts'
+import {
+  subscription,
+  tracksWithPremiumConditions,
+} from '../../../../fixtures/backend/premium.fixtures.ts'
 import { buildServer } from '../../../../../backend/src/app.ts'
 import { config } from '../../../../../backend/src/config.ts'
 import { MESSAGES } from '../../../../../backend/src/constants.ts'
@@ -105,7 +108,7 @@ describe('verdict en temps réel par WebSocket', () => {
 
   beforeAll(async () => {
     const { app, upgrade } = buildServer({
-      tracks: new InMemoryTrackRepository(),
+      tracks: tracksWithPremiumConditions(),
       lessons: new InMemoryLessonRepository(),
       exercises: new InMemoryExerciseRepository(),
       questionnaire: new InMemoryQuestionnaireRepository(),
@@ -115,7 +118,7 @@ describe('verdict en temps réel par WebSocket', () => {
       certificates: new InMemoryCertificateRepository(),
       adminContent: new InMemoryAdminContentRepository(),
       subscriptions,
-      freeChapters: 2,
+      premiumLevels: ['advanced', 'ecosystem'],
       contentSource: 'mock',
       executionRateLimit: 1_000,
       learnerCreationRateLimit: 1_000,
@@ -351,7 +354,7 @@ describe('verdict en temps réel : limite de débit', () => {
       certificates: new InMemoryCertificateRepository(),
       adminContent: new InMemoryAdminContentRepository(),
       subscriptions: new InMemorySubscriptionRepository(),
-      freeChapters: 2,
+      premiumLevels: ['advanced', 'ecosystem'],
       contentSource: 'mock',
       executionRateLimit: 2,
       learnerCreationRateLimit: 1_000,

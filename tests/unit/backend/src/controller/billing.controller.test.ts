@@ -8,7 +8,11 @@ import {
   VALID_SIGNATURE,
   webhookPayload,
 } from '../../../../fixtures/backend/fake-billing-gateway.ts'
-import { PAST, subscription } from '../../../../fixtures/backend/premium.fixtures.ts'
+import {
+  PAST,
+  subscription,
+  tracksWithPremiumConditions,
+} from '../../../../fixtures/backend/premium.fixtures.ts'
 import { buildApp } from '../../../../../backend/src/app.ts'
 import { MESSAGES } from '../../../../../backend/src/constants.ts'
 import { InMemoryAdminContentRepository } from '../../../../../backend/src/repository/admin-content.repository.ts'
@@ -19,7 +23,6 @@ import { InMemoryPlacementRepository } from '../../../../../backend/src/reposito
 import { InMemoryProgressRepository } from '../../../../../backend/src/repository/progress.repository.ts'
 import { InMemoryQuestionnaireRepository } from '../../../../../backend/src/repository/questionnaire.repository.ts'
 import { InMemorySubscriptionRepository } from '../../../../../backend/src/repository/subscription.repository.ts'
-import { InMemoryTrackRepository } from '../../../../../backend/src/repository/track.repository.ts'
 import { InMemoryUserRepository } from '../../../../../backend/src/repository/user.repository.ts'
 import type { BillingGateway } from '../../../../../backend/src/service/billing-gateway.ts'
 
@@ -35,7 +38,7 @@ interface Envelope {
 
 async function start(gateway: BillingGateway | null) {
   const app = buildApp({
-    tracks: new InMemoryTrackRepository(),
+    tracks: tracksWithPremiumConditions(),
     lessons: new InMemoryLessonRepository(),
     exercises: new InMemoryExerciseRepository(),
     questionnaire: new InMemoryQuestionnaireRepository(),
@@ -45,7 +48,7 @@ async function start(gateway: BillingGateway | null) {
     certificates: new InMemoryCertificateRepository(),
     adminContent: new InMemoryAdminContentRepository(),
     subscriptions: new InMemorySubscriptionRepository(),
-    freeChapters: 2,
+    premiumLevels: ['advanced', 'ecosystem'],
     billingGateway: gateway,
     contentSource: 'mock',
     executionRateLimit: 1_000,

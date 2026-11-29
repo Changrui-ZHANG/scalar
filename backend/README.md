@@ -251,10 +251,11 @@ ws.onopen = () =>
 
 ### Premium (Stripe, mode test)
 
-Dans chaque parcours, les `FREE_CHAPTERS` premiers chapitres (2 par défaut) sont ouverts à tous.
-Au-delà, leçons, exercices et vérifications répondent `403` sans Premium ; `GET /tracks/:track`
+Les chapitres de niveau débutant et intermédiaire sont ouverts à tous ; ceux de niveau avancé et
+écosystème sont réservés au Premium (`PREMIUM_CHAPTER_LEVELS`, dans `src/constants.ts`).
+Dans ces chapitres, leçons, exercices et vérifications répondent `403` sans Premium ; `GET /tracks/:track`
 l'annonce par `free` sur chaque chapitre. Le certificat est lui aussi réservé au Premium, sauf
-dans une formation dont tous les chapitres tiennent dans le seuil gratuit. Est
+dans une formation sans aucun chapitre Premium. Est
 Premium un compte dont l'abonnement est `active` et dont la période n'est pas finie, ou un
 admin. Un impayé (`past_due`) reverrouille aussitôt, sans délai de grâce.
 
