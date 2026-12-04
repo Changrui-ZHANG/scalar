@@ -4,13 +4,13 @@
 tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker stack deploy → test de fumée
 ```
 
-| Fichier | Rôle |
-|---|---|
-| `compose.prod.yaml` | stack Swarm : Nginx, site, backoffice, backend (2 copies chacun, rolling update, rollback automatique) |
-| `deploy/infra.yaml` | hors Swarm : PostgreSQL et Piston (Piston exige `privileged`, que Swarm ignore) |
-| `deploy/nginx.conf` | reverse proxy : `/api/v1` → backend, `/admin` → backoffice, le reste → site |
-| `deploy/smoke.sh` | vérifie un déploiement : `sh deploy/smoke.sh <domaine>` |
-| `.github/workflows/release.yml` | publie et déploie à chaque tag `v*` |
+| Fichier                         | Rôle                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `compose.prod.yaml`             | stack Swarm : Nginx, site, backoffice, backend (2 copies chacun, rolling update, rollback automatique) |
+| `deploy/infra.yaml`             | hors Swarm : PostgreSQL et Piston (Piston exige `privileged`, que Swarm ignore)                        |
+| `deploy/nginx.conf`             | reverse proxy : `/api/v1` → backend, `/admin` → backoffice, le reste → site                            |
+| `deploy/smoke.sh`               | vérifie un déploiement : `sh deploy/smoke.sh <domaine>`                                                |
+| `.github/workflows/release.yml` | publie et déploie à chaque tag `v*`                                                                    |
 
 ## 1. Préparer le serveur (une seule fois)
 
@@ -44,16 +44,16 @@ certbot reconfigure --cert-name <domaine> --webroot -w /var/www/certbot \
 
 Settings → Environments → `production` : approbation obligatoire, tags `v*` seulement.
 
-| Type | Nom | Valeur |
-|---|---|---|
-| Variable | `SSH_HOST` | IP du serveur |
-| Variable | `SSH_USER` | `deploy` |
-| Variable | `DOMAIN` | domaine du site, sans `https://` |
-| Secret | `SSH_PRIVATE_KEY` | clé privée de déploiement |
-| Secret | `SSH_KNOWN_HOSTS` | sortie de `ssh-keyscan <IP-du-serveur>` |
-| Secret | `POSTGRES_PASSWORD` | `openssl rand -hex 32` (hexadécimal : placé tel quel dans l'URL de connexion) |
-| Secret | `JWT_SECRET` | `openssl rand -hex 32` |
-| Secret (facultatif) | `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503 |
+| Type                | Nom                                                                                                              | Valeur                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Variable            | `SSH_HOST`                                                                                                       | IP du serveur                                                                 |
+| Variable            | `SSH_USER`                                                                                                       | `deploy`                                                                      |
+| Variable            | `DOMAIN`                                                                                                         | domaine du site, sans `https://`                                              |
+| Secret              | `SSH_PRIVATE_KEY`                                                                                                | clé privée de déploiement                                                     |
+| Secret              | `SSH_KNOWN_HOSTS`                                                                                                | sortie de `ssh-keyscan <IP-du-serveur>`                                       |
+| Secret              | `POSTGRES_PASSWORD`                                                                                              | `openssl rand -hex 32` (hexadécimal : placé tel quel dans l'URL de connexion) |
+| Secret              | `JWT_SECRET`                                                                                                     | `openssl rand -hex 32`                                                        |
+| Secret (facultatif) | `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503                           |
 
 Les paquets ghcr.io restent privés : le serveur s'y connecte à chaque déploiement avec le jeton du workflow.
 
