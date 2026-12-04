@@ -82,6 +82,8 @@ describe.each(BACKENDS)('dépôt des comptes (%s)', (_name, open) => {
       passwordHash: account.passwordHash,
       tokenVersion: 0,
       role: 'learner',
+      totpSecret: null,
+      totpEnabled: false,
       createdAt: expect.any(Date),
     })
   })
