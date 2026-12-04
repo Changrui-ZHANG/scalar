@@ -181,8 +181,9 @@ npm run typecheck   # tsc, ou nuxt typecheck côté frontend et admin
 npm run test        # vitest dans chaque espace qui a des tests
 ```
 
-`.github/workflows/ci.yml` les rejoue sur chaque push vers `main` et chaque pull
-request, avec un PostgreSQL de service pour les tests sur base.
+`.github/workflows/ci.yml` les rejoue sur chaque pull request et chaque push vers
+`main` ou `dev`, avec un PostgreSQL de service pour les tests sur base, puis
+construit les trois images de production et les analyse avec Trivy.
 
 Un espace à la fois, quand seul celui-là a bougé :
 
@@ -201,4 +202,101 @@ démarrée :
 curl -X POST http://localhost:8080/api/v1/executions \
   -H 'Content-Type: application/json' \
   -d '{"code":"console.log(2 + 3)"}'
+```
+
+## Déploiement
+
+La production tourne sur un VPS en **Docker Swarm**, derrière **Nginx** :
+https://scalar.changrui.fr. Chaque version est un tag Git `v*` ; le workflow
+`.github/workflows/release.yml` la teste, la publie puis la déploie.
+
+```
+tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker stack deploy → test de fumée
+```
+
+| Fichier             | Rôle                                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| `compose.prod.yaml` | stack Swarm : Nginx, site, backoffice et backend (2 copies chacun) |
+| `deploy/infra.yaml` | PostgreSQL et Piston, hors Swarm (Piston exige `privileged`)       |
+| `deploy/nginx.conf` | `/api/v1` → backend, `/admin` → backoffice, le reste → site        |
+| `deploy/smoke.sh`   | vérifie un déploiement : `sh deploy/smoke.sh <domaine>`            |
+| `deploy/README.md`  | détail des commandes du serveur et des secrets GitHub              |
+
+### Publier une version
+
+1. **Fusionner dans `main` par pull request.** La protection de branche exige
+   une CI verte (`quality`, `docker (frontend)`, `docker (admin)`,
+   `docker (backend)`).
+2. **Poser le tag sur `main`** :
+   ```bash
+   git checkout main && git pull
+   git tag -a v1.2.0 -m "Description de la version"
+   git push origin v1.2.0
+   ```
+   Numérotation : `v1.2.1` pour une correction, `v1.3.0` pour une
+   fonctionnalité, `v2.0.0` pour un changement incompatible.
+3. **Suivre le workflow** dans l'onglet _Actions_ → _Release_ : le tag doit
+   pointer sur un commit de `main`, puis la CI repasse et les trois images
+   partent sur `ghcr.io/changrui-zhang/scalar/<app>:v1.2.0`.
+4. **Approuver le déploiement** : _Review deployments_ → cocher `production` →
+   _Approve and deploy_.
+5. **Laisser Swarm mettre à jour** : chaque copie est remplacée l'une après
+   l'autre, la nouvelle démarrant avant l'arrêt de l'ancienne. Le site reste en
+   ligne. Si une nouvelle copie ne démarre pas, Swarm revient seul à la version
+   précédente et le workflow échoue.
+6. **Vérifier** : le workflow lance `deploy/smoke.sh` (HTTPS, API et base,
+   site, backoffice, Swagger caché, exécution par Piston, HSTS) et résume la
+   version déployée.
+
+### Revenir à une version précédente
+
+- Relancer le workflow _Release_ du tag précédent (_Re-run all jobs_) : son
+  image et son secret existent toujours.
+- Ou, sur le serveur, pour un seul service :
+  `docker service rollback scalar_backend`.
+
+### Mettre en place un nouveau serveur
+
+Une seule fois, en root, sur un Ubuntu avec Docker, ports 80 et 443 libres et
+un enregistrement DNS `A` du domaine vers le serveur :
+
+1. **Swarm et réseau partagé**, sur une plage d'adresses à part (la plage par
+   défaut de Swarm peut déjà être prise par les réseaux de Docker) :
+   ```bash
+   docker swarm init --advertise-addr <IP> --default-addr-pool 10.20.0.0/16
+   docker network create --driver overlay --attachable scalar
+   ```
+2. **Compte de déploiement**, réservé à GitHub Actions (groupe `docker`, clé
+   SSH dédiée) :
+   ```bash
+   adduser --disabled-password --gecos '' deploy
+   usermod -aG docker deploy
+   install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+   echo '<clé publique>' >> /home/deploy/.ssh/authorized_keys
+   chown deploy:deploy /home/deploy/.ssh/authorized_keys
+   ```
+3. **Certificat HTTPS** :
+   ```bash
+   apt install -y certbot && mkdir -p /var/www/certbot
+   certbot certonly --standalone -d <domaine> -m <email> --agree-tos -n
+   ```
+4. **GitHub** (_Settings → Environments → production_) : approbation
+   obligatoire, tags `v*` seulement, variables `SSH_HOST`, `SSH_USER`,
+   `DOMAIN`, secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`,
+   `JWT_SECRET` (et, facultatifs, les clés Stripe et `ANTHROPIC_API_KEY`) :
+   voir `deploy/README.md`.
+5. **Premier tag**, puis, une fois le site en ligne, renouvellement du
+   certificat à travers Nginx :
+   ```bash
+   certbot reconfigure --cert-name <domaine> --webroot -w /var/www/certbot \
+     --deploy-hook 'docker exec $(docker ps -q -f name=scalar_nginx) nginx -s reload'
+   ```
+
+### Sur le serveur
+
+```bash
+docker service ls                        # copies et version de chaque service
+docker service ps scalar_backend         # historique des mises à jour
+docker service logs -f scalar_backend
+docker compose -f ~/scalar/deploy/infra.yaml ps
 ```
