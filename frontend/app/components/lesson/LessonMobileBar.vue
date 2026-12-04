@@ -25,7 +25,6 @@ const buttonLabel = computed(() => {
 
 <template>
   <div class="md:hidden fixed bottom-0 left-0 right-0 z-30 flex items-center gap-3 border-t border-border bg-surface p-3">
-    <!-- Précédent (44x44) -->
     <UiIconButton
       v-if="previous"
       :to="previous.path"
@@ -35,7 +34,6 @@ const buttonLabel = computed(() => {
     />
     <div v-else class="size-11" />
 
-    <!-- Suivant pleine largeur -->
     <UiButton
       variant="primary"
       class="flex-1 truncate"

@@ -1,4 +1,4 @@
-// Lecture de la réponse de « Vérifier » (specs-site.md § 7.2).
+// Lecture de la réponse de « Vérifier ».
 //
 // La réponse `checks` est toujours dans cet ordre :
 //   checks[0] : « Le programme s'exécute »

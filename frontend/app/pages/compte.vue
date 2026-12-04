@@ -81,7 +81,6 @@ async function disable() {
       <p v-if="auth.account" class="text-body text-text-muted">{{ auth.account.email }}</p>
     </div>
 
-    <!-- Session en cours de lecture -->
     <p v-if="!auth.loaded" class="text-ui text-text-muted">Chargement…</p>
 
     <!-- Visiteur -->

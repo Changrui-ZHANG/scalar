@@ -27,7 +27,7 @@ usePageSeo({
   type: 'website',
 })
 
-// Rendu serveur : la page garde le statut 403 de l'API, comme l'ancienne page d'erreur.
+// Rendu serveur : la page garde le statut 403 de l'API.
 if (import.meta.server) {
   const event = useRequestEvent()
   if (event) {

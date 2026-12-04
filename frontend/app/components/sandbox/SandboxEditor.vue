@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Éditeur du bac à sable (specs-site.md § 8) : nom du fichier, bouton Exécuter (Ctrl ↵),
+// Éditeur du bac à sable : nom du fichier, bouton Exécuter (Ctrl ↵),
 // éditeur, et l'erreur éventuelle.
 import type { ProgrammingLanguage } from '@scalar/shared/enums'
 

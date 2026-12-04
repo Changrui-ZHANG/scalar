@@ -1,4 +1,4 @@
-// limits.ts : seule source des limites (jamais un nombre en dur, specs-backend.md § 5.4)
+// Seule source des limites (jamais un nombre en dur).
 // Longueurs en caractères (string.length) ; tailles en octets.
 export const MAX_CODE_BYTES = 65_536 // code soumis (exécuter, vérifier), octets UTF-8 : 64 Kio
 export const MAX_REQUEST_BODY_BYTES = 262_144 // corps JSON de l'API (express.json) : 256 Kio
@@ -20,5 +20,5 @@ export const MAX_TEST_CASES = 20 // cas actifs d'un exercice
 export const MAX_CASE_JSON_BYTES = 1_024 // arguments, expectedResult, chacun écrit en JSON
 export const MAX_TEST_CASE_DESCRIPTION_LENGTH = 80
 export const MAX_DISPLAYED_VALUE_BYTES = 2_048 // valeur obtenue (actual) écrite en JSON ; au-delà : null + « Valeur trop longue pour être affichée. »
-export const MAX_HIGHLIGHT_BLOCKS = 50 // blocs par requête POST /api/highlight (§ 3.1)
+export const MAX_HIGHLIGHT_BLOCKS = 50 // blocs par requête POST /api/highlight
 export const MAX_HIGHLIGHT_BYTES = 204_800 // corps de POST /api/highlight : 200 Kio

@@ -1,7 +1,3 @@
-<script setup lang="ts">
-/** Pied de page conforme à specs-site.md § 16 */
-</script>
-
 <template>
   <footer class="border-t border-border mt-auto bg-surface">
     <div

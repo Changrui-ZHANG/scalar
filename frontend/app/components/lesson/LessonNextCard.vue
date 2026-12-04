@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Carte « Ensuite » en bas d'une leçon (specs-site.md § 6). Le clic marque la leçon
+// Carte « Ensuite » en bas d'une leçon. Le clic marque la leçon
 // terminée puis navigue : c'est la page qui s'en charge (événement continue).
 import type { Episode } from '~/types/episode'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Les quatre onglets de l'exercice sur mobile (specs-site.md § 7.4) :
+// Les quatre onglets de l'exercice sur mobile :
 // Consigne, Leçon, Code, Résultat (avec la pastille « n/m » après une vérification).
 import type { VerificationResult } from '@scalar/shared/api'
 import type { MobileExerciseTab } from '~/types/exercise'

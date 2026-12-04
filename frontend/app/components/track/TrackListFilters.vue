@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Filtres en pilules de /parcours (specs-site.md § 5.1) : Tous, En cours, Non commencés, Terminés.
+// Filtres en pilules de /parcours : Tous, En cours, Non commencés, Terminés.
 import type { TrackFilter } from '~/types/episode'
 
 const filter = defineModel<TrackFilter>({ required: true })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bandeau « Exercice réussi » à la place du panneau Résultat (specs-site.md § 7.2).
+// Bandeau « Exercice réussi » à la place du panneau Résultat.
 import type { Episode } from '~/types/episode'
 
 interface Props {

@@ -1,9 +1,6 @@
 export const CODE_MAX_BYTES = 64 * 1024
 export const CODE_TOO_LARGE_MESSAGE = 'Votre code dépasse 64 Kio.'
 
-/**
- * Calcule la taille en octets UTF-8 d'une chaîne de code.
- */
 export function getCodeByteLength(code: string): number {
   if (typeof TextEncoder !== 'undefined') {
     return new TextEncoder().encode(code).length
@@ -16,7 +13,7 @@ export function isCodeTooLarge(code: string): boolean {
 }
 
 /**
- * Transforme un statut HTTP ou code d'erreur réseau en message apprenant (§ 7.2).
+ * Transforme un statut HTTP ou code d'erreur réseau en message apprenant.
  */
 export function runErrorMessage(
   statusOrError: number | string | { statusCode?: number; status?: number; message?: string },

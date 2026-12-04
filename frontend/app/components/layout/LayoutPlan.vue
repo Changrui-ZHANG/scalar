@@ -29,7 +29,6 @@ const openLevels = ref<Record<ChapterLevel, boolean>>({
   advanced: false,
   ecosystem: false,
 })
-// État ouvert/fermé de chaque chapitre
 const openChapters = ref<Record<string, boolean>>({})
 
 function initActiveState() {

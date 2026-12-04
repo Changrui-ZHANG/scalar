@@ -61,7 +61,6 @@ const languageLabel = computed(() => {
   <div
     class="border-(--scalar-ui-code-border) bg-(--scalar-ui-code-bg) my-4 overflow-hidden rounded-[14px] border"
   >
-    <!-- Barre haute -->
     <div
       class="border-(--scalar-ui-code-border) flex min-h-9 items-center justify-between border-b px-4 py-1.5"
     >
@@ -81,7 +80,6 @@ const languageLabel = computed(() => {
           <span>Essayer dans le bac à sable</span>
         </button>
 
-        <!-- Copier -->
         <button
           type="button"
           class="text-(--scalar-ui-code-comment) hover:text-(--scalar-ui-code-text) inline-flex cursor-pointer items-center gap-1 text-[12.5px] transition-colors"
@@ -97,7 +95,6 @@ const languageLabel = computed(() => {
       </div>
     </div>
 
-    <!-- Corps de code -->
     <pre
       class="overflow-x-auto p-4 font-mono text-[13.5px] leading-relaxed"
     ><code><span v-for="(line, i) in rows" :key="i" class="flex"><span class="text-(--scalar-ui-code-line) mr-4 w-6 shrink-0 select-none text-right tabular-nums">{{ i + 1 }}</span><span class="min-w-0 flex-1 whitespace-pre"><template v-if="line.length > 0"><span v-for="(token, j) in line" :key="j" :style="{ color: token.color }">{{ token.text }}</span></template><template v-else>&#8203;</template></span></span></code></pre>

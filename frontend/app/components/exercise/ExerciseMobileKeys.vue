@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Rangée de touches au-dessus du clavier, onglet Code sur mobile (specs-site.md § 7.4).
+// Rangée de touches au-dessus du clavier, onglet Code sur mobile.
 // Une paire place le curseur entre ses deux signes ; Tab insère deux espaces.
 const emit = defineEmits<{
   insert: [text: string, cursorOffset: number]

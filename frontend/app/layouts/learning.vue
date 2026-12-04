@@ -43,7 +43,6 @@ const { episodes, progress, completed, displayed } = useEpisodes(track, displaye
       Aller au contenu
     </a>
 
-    <!-- En-tête desktop / tablette (masqué sur mobile) -->
     <div class="hidden md:block shrink-0">
       <LayoutHeader
         :track="track.track"
@@ -53,7 +52,6 @@ const { episodes, progress, completed, displayed } = useEpisodes(track, displaye
       />
     </div>
 
-    <!-- Barre mobile d'apprentissage (visible sous 768px) -->
     <LayoutLearningMobileBar
       v-if="displayed"
       :episode="displayed"
@@ -62,9 +60,7 @@ const { episodes, progress, completed, displayed } = useEpisodes(track, displaye
       @open-search="openSearch"
     />
 
-    <!-- Corps de l'espace d'apprentissage -->
     <div class="flex flex-1 overflow-hidden">
-      <!-- Colonne / Tiroir Plan -->
       <LayoutDrawer
         v-model="drawerOpen"
         inline-from="xl"
@@ -83,7 +79,6 @@ const { episodes, progress, completed, displayed } = useEpisodes(track, displaye
         />
       </LayoutDrawer>
 
-      <!-- Contenu de l'épisode -->
       <main id="contenu" class="flex-1 overflow-y-auto">
         <slot />
       </main>

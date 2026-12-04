@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Page d'erreur (specs-site.md § 11) :
+// Page d'erreur :
 // - 404 : page introuvable ;
 // - 403 : chapitre Premium ;
 // - autre (API injoignable, 5xx) : contenu momentanément indisponible.

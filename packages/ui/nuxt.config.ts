@@ -1,4 +1,3 @@
-// packages/ui/nuxt.config.ts
 export default defineNuxtConfig({
   modules: ['@nuxt/fonts'],
   fonts: {

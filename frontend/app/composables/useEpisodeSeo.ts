@@ -1,4 +1,4 @@
-// Référencement d'une leçon ou d'un exercice (specs-site.md § 13) : titre, description,
+// Référencement d'une leçon ou d'un exercice : titre, description,
 // Open Graph (usePageSeo), puis un « Article » et son fil d'Ariane
 // Parcours → parcours → chapitre → page.
 import { usePageSeo } from './usePageSeo'

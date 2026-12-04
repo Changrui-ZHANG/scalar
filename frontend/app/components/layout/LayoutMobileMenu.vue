@@ -22,14 +22,12 @@ async function onLogout() {
 
 <template>
   <div v-if="open" class="fixed inset-0 z-50 flex md:hidden">
-    <!-- Voile -->
     <div
       class="fixed inset-0 bg-[#0F1115]/50 transition-opacity"
       aria-hidden="true"
       @click="close"
     />
 
-    <!-- Feuille de menu -->
     <div
       role="dialog"
       aria-modal="true"
@@ -75,7 +73,6 @@ async function onLogout() {
         </NuxtLink>
       </nav>
 
-      <!-- Compte -->
       <div v-if="auth.loaded" class="border-border mt-auto flex flex-col gap-3 border-t pt-6">
         <template v-if="auth.account">
           <NuxtLink

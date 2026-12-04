@@ -26,7 +26,7 @@ const { language, code, pending, result, error, seed, acceptSeed, dismissSeed, r
         :error="error"
         @run="run"
       />
-      <!-- Mobile : Exécuter pleine largeur entre l'éditeur et la sortie (specs-site.md § 8) -->
+      <!-- Mobile : Exécuter pleine largeur entre l'éditeur et la sortie -->
       <UiButton
         class="md:hidden"
         icon="lucide:play"

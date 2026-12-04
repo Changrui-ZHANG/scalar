@@ -1,4 +1,3 @@
-// types/search.ts (§ 3.1, § 5.1)
 export type SearchEntryKind = 'track' | 'chapter' | 'lesson' | 'heading' | 'exercise'
 
 export interface SearchEntry {

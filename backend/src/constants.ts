@@ -1,7 +1,5 @@
 import type { ChapterLevel, ProgrammingLanguage } from '@scalar/shared/enums'
 
-// Exécution
-
 export const PISTON_LANGUAGE = 'javascript'
 
 export const MAX_CODE_BYTES = 64 * 1024
@@ -37,11 +35,7 @@ export const EXECUTION_STATUS_LABELS = {
   XX: 'Erreur interne du moteur',
 } as const
 
-// Correction
-
 export const FUNCTION_NAME_PATTERN = /^[A-Za-z_$][\w$]*$/
-
-// Contenu
 
 export const PUBLISHED = 'published' as const
 
@@ -85,8 +79,6 @@ export const CONTENT_TABLES = [
   'tracks',
 ] as const
 
-// Compte
-
 export const SESSION_COOKIE = 'scalar_session'
 
 // Renouvele a mi-vie a chaque requete authentifiee : seule une heure d'inactivite deconnecte.
@@ -98,8 +90,6 @@ export const PASSWORD_MIN_LENGTH = 8
 export const PASSWORD_MAX_LENGTH = 128
 
 export const AUTH_ATTEMPTS_WINDOW_MS = 15 * 60 * 1000
-
-// Messages renvoyés au client
 
 export const MESSAGES = {
   contentUnavailable: 'Le contenu est momentanément indisponible.',

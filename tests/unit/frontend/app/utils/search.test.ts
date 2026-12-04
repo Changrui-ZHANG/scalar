@@ -149,7 +149,6 @@ describe('searchEntries', () => {
     const match = searchEntries(index, 'variables let')
     expect(match.length).toBeGreaterThan(0)
 
-    // "variables introuvable" -> aucun résultat
     const none = searchEntries(index, 'variables introuvable')
     expect(none).toEqual([])
   })

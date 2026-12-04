@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bouton du site (specs-site.md § 3.3) : principal (plein) ou secondaire (contour).
+// Bouton du site : principal (plein) ou secondaire (contour).
 // Rendu en lien quand `to` est donné.
 interface Props {
   variant?: 'primary' | 'secondary'
@@ -31,7 +31,6 @@ const emit = defineEmits<{
 
 const isDisabled = computed(() => disabled || loading)
 
-// Classes communes, puis taille, puis couleurs.
 const classes = computed(() => {
   const list = [
     'inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-150',

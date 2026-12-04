@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// « Remplacer le code du bac à sable ? » (specs-site.md § 8) : demandé quand « Essayer dans
+// « Remplacer le code du bac à sable ? » : demandé quand « Essayer dans
 // le bac à sable » arrive alors que le bac à sable contient déjà un autre code.
 interface Props {
   open: boolean

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Chapitre du plan (specs-site.md § 3.2) : pastille (numéro ou ✓) et titre ;
+// Chapitre du plan : pastille (numéro ou ✓) et titre ;
 // ouvert, il liste ses épisodes.
 import type { TrackViewChapter } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
@@ -9,7 +9,7 @@ const open = defineModel<boolean>({ default: false })
 
 interface Props {
   chapter: TrackViewChapter
-  episodes: readonly Episode[] // épisodes de ce chapitre
+  episodes: readonly Episode[]
   completed: ReadonlySet<string>
   displayedKey: string | null
 }

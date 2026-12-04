@@ -5,7 +5,7 @@ export type EpisodeKind = 'lesson' | 'exercise'
 
 export interface Episode {
   readonly kind: EpisodeKind
-  readonly key: string // lessonKey / exerciseKey : clé de progression (§ 9)
+  readonly key: string // lessonKey / exerciseKey : clé de progression
   readonly trackSlug: string
   readonly chapter: {
     readonly slug: string
@@ -22,12 +22,12 @@ export interface Episode {
 }
 
 export type TrackStatus = 'not_started' | 'in_progress' | 'completed' // aussi pour un chapitre
-export type TrackFilter = 'all' | TrackStatus // pilules de /parcours (§ 5.1)
+export type TrackFilter = 'all' | TrackStatus // pilules de /parcours
 
 export interface TrackProgress {
   readonly done: number // épisodes terminés encore présents dans le fil
   readonly total: number
-  readonly percent: number // floor(done × 100 / total), 0 si total = 0 (§ 9)
+  readonly percent: number // floor(done × 100 / total), 0 si total = 0
   readonly status: TrackStatus
   readonly current: Episode | null // premier non terminé ; premier du fil si terminé ; null sans épisode
 }
@@ -38,7 +38,7 @@ export interface TrackCard {
   readonly prerequisite: TrackRef | null // « Conseillé après X » : prérequis non commencé, sinon null
 }
 
-// Bouton principal de l'accueil pour un habitué (§ 4.2)
+// Bouton principal de l'accueil pour un habitué
 export type ResumeTarget =
   | {
       readonly kind: 'resume' | 'start' // start : commencés tous terminés, premier parcours non commencé ; bouton « Commencer »

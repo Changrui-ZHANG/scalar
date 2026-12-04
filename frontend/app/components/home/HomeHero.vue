@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Héros de l'accueil (specs-site.md § 4).
 // À gauche le texte et les boutons, à droite la carte de démonstration.
 interface Props {
   // « Commencer <parcours> » ou, pour un habitué, « Continuer <parcours> » ; null si aucun parcours

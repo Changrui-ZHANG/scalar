@@ -35,7 +35,6 @@ describe('LayoutSearchDialog', () => {
     expect(input.attributes('role')).toBe('combobox')
     expect(input.attributes('aria-controls')).toBe('search-results-list')
 
-    // Message vide initial (< 2 caractères)
     expect(wrapper.text()).toContain('Tapez au moins 2 caractères')
   })
 
@@ -54,7 +53,7 @@ describe('LayoutSearchDialog', () => {
     search.status.value = 'error'
 
     const wrapper = await mountSuspended(LayoutSearchDialog)
-    expect(wrapper.text()).toContain('La recherche est indisponible pour l\'instant.')
+    expect(wrapper.text()).toContain("La recherche est indisponible pour l'instant.")
     const retryButton = wrapper.find('[data-testid="retry-search"]')
     expect(retryButton.exists()).toBe(true)
     expect(retryButton.text()).toContain('Réessayer')

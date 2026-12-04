@@ -6,7 +6,6 @@ PISTON_NODE_VERSION="${PISTON_NODE_VERSION:-20.11.1}"
 
 echo "Waiting for Piston to be ready at ${PISTON_URL}..."
 
-# Wait up to 60 seconds for Piston API to respond
 ready=0
 for i in $(seq 1 30); do
   if curl -s -f -m 2 "${PISTON_URL}/runtimes" >/dev/null 2>&1; then

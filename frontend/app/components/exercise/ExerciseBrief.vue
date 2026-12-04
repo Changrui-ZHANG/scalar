@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Colonne Consigne de l'exercice (specs-site.md § 7.1) : en-tête, onglets Consigne /
+// Colonne Consigne de l'exercice : en-tête, onglets Consigne /
 // Leçon / Indices et leur contenu. Sur mobile, elle sert aux onglets Consigne et Leçon.
 import type { LessonDetail, PublicExercise, VerificationResult } from '@scalar/shared/api'
 import type { ProgrammingLanguage } from '@scalar/shared/enums'

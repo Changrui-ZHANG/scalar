@@ -18,7 +18,6 @@ const emit = defineEmits<{
   <div
     class="border-border bg-surface sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b px-3 md:hidden"
   >
-    <!-- Bouton Plan (44x44) -->
     <button
       type="button"
       aria-label="Afficher le plan du parcours"
@@ -28,7 +27,6 @@ const emit = defineEmits<{
       <Icon name="lucide:panel-left" class="size-5" />
     </button>
 
-    <!-- Parcours · chapitre · rang, puis titre de l'épisode (aligné à gauche, comme la maquette) -->
     <div class="flex min-w-0 flex-1 flex-col px-1.5">
       <span class="text-text-muted max-w-full truncate text-xs">
         {{ trackName }} · {{ episode.chapter.title }} · {{ episode.indexInChapter }}/{{
@@ -40,7 +38,6 @@ const emit = defineEmits<{
       </span>
     </div>
 
-    <!-- Recherche et Logo mobile -->
     <div class="flex items-center gap-1">
       <LayoutSearchButton @open-search="emit('openSearch')" />
 

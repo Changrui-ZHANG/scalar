@@ -18,13 +18,11 @@ const emit = defineEmits<{
 
 <template>
   <div class="flex flex-col gap-6 py-2">
-    <!-- En cours de chargement -->
     <div v-if="status === 'pending'" class="flex flex-col gap-3 p-4">
       <span class="text-xs text-text-muted">Chargement de la leçon…</span>
       <UiSkeleton :lines="3" />
     </div>
 
-    <!-- Erreur de chargement -->
     <div v-else-if="status === 'error'" class="flex flex-col items-center gap-3 p-6 text-center">
       <Icon name="lucide:alert-circle" class="size-6 text-danger" />
       <p class="text-xs text-text">Impossible de charger le rappel de leçon.</p>
@@ -37,12 +35,10 @@ const emit = defineEmits<{
       </button>
     </div>
 
-    <!-- Aucune leçon disponible -->
     <div v-else-if="!lessons || lessons.length === 0" class="p-6 text-center text-xs text-text-muted">
       Ce chapitre ne contient pas de leçon associée.
     </div>
 
-    <!-- Liste des leçons du chapitre -->
     <div v-else class="flex flex-col gap-8">
       <article
         v-for="lesson in lessons"

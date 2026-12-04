@@ -131,7 +131,6 @@ export async function useExercisePage(): Promise<ExercisePage> {
     }
   })
 
-  // Le chapitre de l'exercice a-t-il au moins une leçon ?
   const hasLessons = computed(() => {
     for (const chapter of track.value.chapters) {
       if (chapter.slug === episode.value.chapter.slug && chapter.lessons.length > 0) {

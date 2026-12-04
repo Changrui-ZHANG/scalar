@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Surtitre et titre de l'exercice (specs-site.md § 7.1).
 import type { PublicExercise } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
 

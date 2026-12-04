@@ -1,4 +1,4 @@
-// enums.ts : valeurs identiques aux énumérations Prisma (test du backend, specs-backend.md § 11)
+// Valeurs identiques aux énumérations Prisma (vérifié par un test du backend).
 export const PUBLICATION_STATUSES = ['draft', 'published', 'archived'] as const
 export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number]
 
@@ -33,8 +33,8 @@ export const STAT_METRICS = [
 ] as const
 export type StatMetric = (typeof STAT_METRICS)[number]
 
-// enums.ts (suite) : propres à l'API, sans énumération Prisma
-export const STAT_PERIODS = ['7d', '30d', 'all'] as const // specs-backend.md § 12.3
+// Propres à l'API, sans énumération Prisma
+export const STAT_PERIODS = ['7d', '30d', 'all'] as const
 export type StatPeriod = (typeof STAT_PERIODS)[number]
 export const DEFAULT_STAT_PERIOD: StatPeriod = '30d'
 
@@ -44,11 +44,11 @@ export const INBOX_KINDS = [
   'check_pending',
   'chapter_empty',
   'chapter_offline',
-] as const // ordre de gravité (specs-backend.md § 7.9)
+] as const // ordre de gravité
 export type InboxKind = (typeof INBOX_KINDS)[number]
 
 export const EVENT_TYPES = ['exercise_completed', 'lesson_completed', 'chapter_completed'] as const // POST /events
 export type EventType = (typeof EVENT_TYPES)[number]
 
-export const EXECUTION_STATUSES = ['OK', 'TO', 'OL', 'EL', 'RE', 'SG', 'XX'] as const // specs-backend.md § 6.2
+export const EXECUTION_STATUSES = ['OK', 'TO', 'OL', 'EL', 'RE', 'SG', 'XX'] as const
 export type ExecutionStatus = (typeof EXECUTION_STATUSES)[number]

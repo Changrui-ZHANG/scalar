@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Panneau de code de l'exercice (specs-site.md § 3.6, § 7.1) : barre haute (fichier,
+// Panneau de code de l'exercice : barre haute (fichier,
 // brouillon, Réinitialiser, Exécuter, Vérifier), éditeur, erreur. Une seule instance,
 // pour desktop et mobile : sur mobile, Exécuter et Vérifier sont dans la barre basse.
 import type { ProgrammingLanguage } from '@scalar/shared/enums'
@@ -33,7 +33,7 @@ function confirmReset() {
   emit('reset')
 }
 
-// Les touches mobiles { } ( ) … passent par ici jusqu'à l'éditeur (specs-site.md § 7.4).
+// Les touches mobiles { } ( ) … passent par ici jusqu'à l'éditeur.
 defineExpose({
   insertAtCursor(text: string, cursorOffset?: number) {
     editor.value?.insertAtCursor(text, cursorOffset)
