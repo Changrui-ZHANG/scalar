@@ -25,6 +25,8 @@ FROM ${NODE_IMAGE} AS prod
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3002
 COPY --from=build /app/admin/.output ./.output
+# Correctifs de sécurité d'Alpine ; npm ne sert qu'au build et n'a rien à faire en production.
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 USER node
 EXPOSE 3002
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO /dev/null http://127.0.0.1:3002/admin/ || exit 1
