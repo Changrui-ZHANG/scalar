@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Panneau Résultat sous l'éditeur (specs-site.md § 7.1, § 7.2) : onglets Tests et Console.
+// Panneau Résultat sous l'éditeur : onglets Tests et Console.
 import type { ExecutionResult, PublicExercise, VerificationResult } from '@scalar/shared/api'
 import type { ResultTab } from '~/types/exercise'
 import {
@@ -54,7 +54,6 @@ const executionTitle = computed(() => {
     aria-live="polite"
   >
     <div class="flex items-center justify-between gap-3">
-      <!-- Titre de l'onglet Tests -->
       <p v-if="tab === 'tests'" class="text-label text-text flex items-center gap-2 font-bold">
         <template v-if="!count">
           <Icon name="lucide:circle-dashed" class="text-text-muted size-4.5" />
@@ -70,7 +69,6 @@ const executionTitle = computed(() => {
           {{ count.passed }} cas sur {{ count.total }} réussis
         </template>
       </p>
-      <!-- Titre de l'onglet Console -->
       <p v-else class="text-label text-text flex items-center gap-2 font-bold">
         <template v-if="!execution">
           <Icon name="lucide:terminal" class="text-text-muted size-4.5" />
@@ -111,7 +109,6 @@ const executionTitle = computed(() => {
       </div>
     </div>
 
-    <!-- Tests -->
     <template v-if="tab === 'tests'">
       <p v-if="!verification" class="text-small text-text-muted">
         « Vérifier » lance les cas de test, visibles et cachés.
@@ -163,7 +160,6 @@ const executionTitle = computed(() => {
       </template>
     </template>
 
-    <!-- Console -->
     <template v-else>
       <p v-if="!execution" class="text-small text-text-muted">
         « Exécuter » lance votre programme et affiche ici ce qu’il écrit.

@@ -12,7 +12,7 @@ export function sendEvent(body: EventBody): void {
       },
       body: JSON.stringify(body),
     }).catch(() => {
-      // erreurs avalées, aucun nouvel essai (§ 9)
+      // erreurs avalées, aucun nouvel essai
     })
   } catch {
     // Si fetch échoue hors contexte, erreurs avalées

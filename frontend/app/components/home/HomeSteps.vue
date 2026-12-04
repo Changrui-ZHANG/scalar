@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Trois cartes « 1. Lire », « 2. Coder », « 3. Vérifier » de l'accueil (specs-site.md § 4.1).
-// Textes et icônes de la maquette.
+// Trois cartes « 1. Lire », « 2. Coder », « 3. Vérifier » de l'accueil.
 const steps = [
   {
     title: '1. Lire',

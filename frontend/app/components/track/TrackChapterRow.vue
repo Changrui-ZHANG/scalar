@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Ligne de chapitre de la vue d'ensemble (specs-site.md § 5.2).
+// Ligne de chapitre de la vue d'ensemble.
 // Clic : premier épisode non terminé du chapitre, sinon son premier épisode.
 import { stripMarkdown } from '@scalar/shared/markdown'
 import type { TrackViewChapter } from '@scalar/shared/api'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Cas de test sous la consigne (specs-site.md § 7.1, § 7.2) : une ligne par cas visible,
+// Cas de test sous la consigne : une ligne par cas visible,
 // les deux vérifications générales après « Vérifier », et « + n cas cachés ».
 import type {
   PublicExercise,

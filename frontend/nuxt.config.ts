@@ -24,7 +24,7 @@ export default defineNuxtConfig({
     'nuxt-security',
   ],
 
-  // Référencement (specs-site.md § 13). L'URL vient de NUXT_SITE_URL ; hors production
+  // Référencement. L'URL vient de NUXT_SITE_URL ; hors production
   // (NUXT_SITE_ENV différent de « production »), tout le site est en « noindex ».
   site: {
     url: '',
@@ -52,7 +52,6 @@ export default defineNuxtConfig({
     sources: ['/api/__sitemap__/urls'],
   },
 
-  // En-têtes de sécurité (specs-site.md § 14, architecture.md § 4.5).
   security: {
     // Un jeton aléatoire par page : seuls les scripts du site et ceux qui portent ce
     // jeton s'exécutent (le script du thème le reçoit par useHead).
@@ -101,7 +100,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'fr' },
-      // Icônes du site (charte.md § 1.3) : symbole mobile en SVG, repli PNG 32 px,
+      // Icônes du site : symbole mobile en SVG, repli PNG 32 px,
       // et icône d'écran d'accueil (180 px, symbole blanc sur tuile bleue).
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -124,7 +123,7 @@ export default defineNuxtConfig({
   nitro: {
     devProxy: {
       // Le pont garde Host (pas de changeOrigin), car l'API d'administration
-      // compare Origin à Host (specs-backend.md § 7.3).
+      // compare Origin à Host.
       '/api/v1': {
         target: API_INTERNAL_BASE_DEV,
       },

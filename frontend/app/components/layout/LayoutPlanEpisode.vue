@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Épisode du plan (specs-site.md § 3.2) : icône d'état et titre ; l'épisode affiché
+// Épisode du plan : icône d'état et titre ; l'épisode affiché
 // est surligné et porte aria-current="page".
 import type { Episode } from '~/types/episode'
 

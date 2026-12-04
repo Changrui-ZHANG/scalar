@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Exercice ouvert (specs-site.md § 7). Desktop : colonne Consigne (500 px) et colonne Code.
+// Exercice ouvert. Desktop : colonne Consigne (500 px) et colonne Code.
 // Mobile : quatre onglets ; un seul éditeur, montré ou caché selon l'onglet.
 import type { ExercisePage } from '~/composables/useExercisePage'
 import { firstSentence } from '~/utils/seo'

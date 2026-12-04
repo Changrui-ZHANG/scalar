@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Symbole du logo (charte.md § 1), dessiné dans la page plutôt que par <img> :
+// Symbole du logo, dessiné dans la page plutôt que par <img> :
 // une image ne reçoit pas la couleur du texte, le SVG en ligne si (currentColor).
 // - tablet : 3 carrés emboîtés (en-tête du site)
 // - mobile : 2 carrés (barres mobiles)

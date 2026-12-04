@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Indices de l'exercice (specs-site.md § 7.1, § 7.4), révélés un par un.
+// Indices de l'exercice, révélés un par un.
 // - tab : onglet Indices (desktop) ; indices révélés, puis le suivant verrouillé.
 // - inline : encadré dans la Consigne sur mobile ; le dernier indice révélé + « Indice suivant ».
 interface Props {

@@ -67,7 +67,6 @@ export interface AppDependencies {
   /** Tout le contenu, brouillons compris : servi sous /api/v1/admin seulement. */
   readonly adminContent: AdminContentRepository
   readonly subscriptions: SubscriptionRepository
-  /** Chapitres ouverts sans Premium dans chaque parcours, par rang. */
   /** Niveaux de chapitre reserves au Premium ; les autres sont ouverts a tous. */
   readonly premiumLevels: readonly ChapterLevel[]
   readonly contentSource: Config['CONTENT_SOURCE']

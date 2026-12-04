@@ -14,7 +14,7 @@ useHead({
   ],
 })
 
-// Données structurées communes à tout le site (specs-site.md § 13).
+// Données structurées communes à tout le site.
 useSchemaOrg([
   defineWebSite({ name: 'Scalar' }),
   defineOrganization({ name: 'Scalar', logo: '/logo.svg' }),

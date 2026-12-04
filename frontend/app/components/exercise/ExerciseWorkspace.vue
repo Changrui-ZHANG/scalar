@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Colonne Code de l'exercice (specs-site.md § 7.1, § 7.4) : l'unique éditeur, puis le
+// Colonne Code de l'exercice : l'unique éditeur, puis le
 // panneau Résultat ou le bandeau de réussite. Sur mobile, l'onglet choisi montre l'un
 // ou l'autre, et l'onglet Code ajoute la rangée de touches { } ( ) …
 import type { ExecutionResult, PublicExercise, VerificationResult } from '@scalar/shared/api'

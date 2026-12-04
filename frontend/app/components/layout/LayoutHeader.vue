@@ -22,7 +22,6 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
 <template>
   <header class="border-border bg-surface sticky top-0 z-30 h-14 border-b px-4 md:h-15 md:px-6">
     <div class="flex h-full items-center justify-between gap-4">
-      <!-- Gauche : bouton plan optionnel + Logo -->
       <div class="flex items-center gap-3">
         <button
           v-if="planToggle"
@@ -65,11 +64,9 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
         </NuxtLink>
       </nav>
 
-      <!-- Droite : Recherche, Navigation, Compte, Thème, Menu mobile -->
       <div class="flex items-center gap-2 md:gap-4">
         <LayoutSearchButton @open-search="emit('openSearch')" />
 
-        <!-- Navigation desktop -->
         <nav class="hidden items-center gap-6 md:flex">
           <NuxtLink
             to="/parcours"
@@ -113,7 +110,6 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
 
         <LayoutThemeToggle />
 
-        <!-- Bouton menu burger sur mobile -->
         <button
           type="button"
           aria-label="Ouvrir le menu"
@@ -125,7 +121,6 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
       </div>
     </div>
 
-    <!-- Feuille mobile -->
     <LayoutMobileMenu v-model="mobileMenuOpen" />
   </header>
 </template>

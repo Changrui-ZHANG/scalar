@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Panneau d'état centré (specs-site.md § 11) : icône, titre, texte, boutons (slot actions).
+// Panneau d'état centré : icône, titre, texte, boutons (slot actions).
 interface Props {
   icon: string
   title: string

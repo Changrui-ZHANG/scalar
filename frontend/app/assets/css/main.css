@@ -155,10 +155,10 @@
 
   --leading-hero: 1.05;
 
-  /* Voile derrière le tiroir du plan : #0F1115 à 50 % (specs-site.md § 3.2) */
+  /* Voile derrière le tiroir du plan : #0F1115 à 50 % */
   --color-scrim: rgb(15 17 21 / 50%);
 
-  /* Ombre de la seule carte qui en porte une : la démonstration de l'accueil (charte.md § 4) */
+  /* Ombre de la seule carte qui en porte une : la démonstration de l'accueil */
   --shadow-demo: 0 18px 40px rgb(34 32 27 / 8%);
 
   --radius-state: 20px; /* carré d'icône des pages d'erreur */

@@ -10,8 +10,6 @@ import type {
 } from '~/types/episode'
 import type { StoredProgress } from '~/types/storage'
 
-// --- Progression & Cles --------------------------------------------------------
-
 export const lessonKey = (chapter: string, lesson: string): string => `lesson:${chapter}:${lesson}`
 export const exerciseKey = (chapter: string, exercise: string): string =>
   `exercise:${chapter}:${exercise}`

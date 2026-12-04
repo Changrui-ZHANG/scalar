@@ -30,7 +30,6 @@ export function useSandbox(): SandboxRunState {
   const error = ref<string | null>(null)
   const seed = ref<SandboxSeed | null>(null)
 
-  // Sauvegarde des préférences
   watch([language, code], () => {
     preferences.saveSandbox({ language: language.value, code: code.value })
   })

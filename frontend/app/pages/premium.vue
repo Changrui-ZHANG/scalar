@@ -161,7 +161,6 @@ watch(
       {{ error }}
     </p>
 
-    <!-- Session ou abonnement en cours de lecture -->
     <p v-if="!auth.loaded || loading" class="text-ui text-text-muted">Chargement…</p>
 
     <!-- Visiteur : il faut un compte pour s'abonner -->

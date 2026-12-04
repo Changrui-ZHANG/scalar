@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// En-tête du bac à sable (specs-site.md § 8) : titre, texte, et à droite le choix du
+// En-tête du bac à sable : titre, texte, et à droite le choix du
 // langage (contrôle segmenté). Changer de langage garde le code saisi.
 import type { ProgrammingLanguage } from '@scalar/shared/enums'
 

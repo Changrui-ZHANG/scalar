@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Panneau Sortie du bac à sable (specs-site.md § 8).
 import type { ExecutionResult } from '@scalar/shared/api'
 
 interface Props {

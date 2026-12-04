@@ -20,7 +20,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
 
   // Lecture du stockage du navigateur. Appelée une seule fois, au montage de
   // l'application (app.vue) : le rendu serveur et l'hydratation se font avec
-  // l'état vide, comme le demande specs-site.md § 9 (pas de saut à l'hydratation).
+  // l'état vide (pas de saut à l'hydratation).
   let loaded = false
   function loadFromStorage(): void {
     if (loaded) return

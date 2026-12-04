@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Carte de démonstration de l'accueil (specs-site.md § 4.1) : purement décorative,
+// Carte de démonstration de l'accueil : purement décorative,
 // statique, cachée aux lecteurs d'écran. Seule carte du site avec une ombre.
 </script>
 
@@ -8,7 +8,6 @@
     aria-hidden="true"
     class="rounded-panel border-border bg-surface shadow-demo w-full shrink-0 overflow-hidden border select-none xl:w-125"
   >
-    <!-- Onglets factices -->
     <div class="border-border flex gap-4.5 border-b px-4.5 pt-3">
       <span class="text-small text-text-muted pb-2.5 font-medium">Consigne</span>
       <span class="text-small text-text-muted pb-2.5 font-medium">Leçon</span>
@@ -17,7 +16,6 @@
       >
     </div>
 
-    <!-- Code factice -->
     <div class="bg-code-bg text-code-text flex flex-col gap-1.5 px-4.5 py-4 font-mono text-sm">
       <p>
         <span class="text-code-keyword">function </span>
@@ -28,7 +26,6 @@
       <p>}</p>
     </div>
 
-    <!-- Résultat factice -->
     <div class="flex flex-col gap-2 px-4.5 py-3.5">
       <p class="text-label text-success flex items-center gap-2 font-bold">
         <Icon name="lucide:circle-check" class="size-4.5" />

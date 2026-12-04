@@ -51,7 +51,6 @@ export type LoginOutcome =
 export type EnableTotpOutcome = 'enabled' | 'not-started' | 'already-enabled' | 'invalid-code'
 export type DisableTotpOutcome = 'disabled' | 'not-enabled' | 'invalid-code'
 
-// Six chiffres, tels qu'affiches par l'application.
 const totpCodeSchema = z
   .string(MESSAGES.invalidTotpCode)
   .trim()

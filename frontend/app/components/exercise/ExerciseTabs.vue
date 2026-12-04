@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Onglets de la colonne Consigne (specs-site.md § 7.1) : Consigne, Leçon, Indices.
+// Onglets de la colonne Consigne : Consigne, Leçon, Indices.
 // Sur mobile, la barre d'onglets est cachée : ce sont les onglets mobiles qui choisissent.
 import type { PublicExercise, VerificationResult } from '@scalar/shared/api'
 import type { ExerciseTab } from '~/types/exercise'
@@ -34,7 +34,7 @@ const tabs = computed(() => {
   return list
 })
 
-// Clavier (specs-site.md § 12) : ← et → passent à l'onglet voisin et y placent le focus.
+// Clavier : ← et → passent à l'onglet voisin et y placent le focus.
 function onTabKeydown(event: KeyboardEvent) {
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
   event.preventDefault()

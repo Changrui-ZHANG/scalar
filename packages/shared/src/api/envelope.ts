@@ -32,7 +32,7 @@ export type AdminErrorCode =
   | 'check_failed'
   | 'check_incomplete'
   | 'check_outdated'
-  | 'content_changed' // P2003 : « Le contenu a changé : rechargez la page. » (specs-backend.md § 5.2)
+  | 'content_changed' // P2003 : « Le contenu a changé : rechargez la page. »
   | 'payload_too_large' // 413
   | 'unsupported_media_type' // 415
   | 'internal' // 500

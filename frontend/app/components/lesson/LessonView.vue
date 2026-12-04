@@ -48,7 +48,6 @@ async function onContinue() {
 
 <template>
   <div class="mx-auto flex justify-center gap-12 px-4 py-8 pb-24 md:px-8 md:py-12 md:pb-16">
-    <!-- Colonne article centré 680px -->
     <article class="w-full max-w-170">
       <LessonHeader :lesson="lesson" :episode="episode" />
 
@@ -57,10 +56,8 @@ async function onContinue() {
       <LessonNextCard :next="next" :completed="completed.has(episode.key)" @continue="onContinue" />
     </article>
 
-    <!-- Rail droit « Sur cette page » (220px) -->
     <LessonToc :headings="headings" :active-id="activeId" @select="scrollTo" />
 
-    <!-- Barre basse mobile -->
     <LessonMobileBar
       :previous="previous"
       :next="next"

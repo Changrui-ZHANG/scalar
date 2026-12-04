@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Champ de recherche de /parcours (specs-site.md § 5.1), à droite du titre.
+// Champ de recherche de /parcours, à droite du titre.
 const query = defineModel<string>({ required: true })
 </script>
 

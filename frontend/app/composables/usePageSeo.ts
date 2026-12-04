@@ -1,4 +1,4 @@
-// Titre, description, Open Graph et URL canonique d'une page (specs-site.md § 13).
+// Titre, description, Open Graph et URL canonique d'une page.
 import { pageTitle } from '~/utils/seo'
 
 export interface PageSeoOptions {

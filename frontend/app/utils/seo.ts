@@ -9,7 +9,7 @@ export function pageTitle(parts: readonly string[]): string {
 }
 
 // Description tirée d'un texte (consigne d'exercice) : Markdown retiré, première
-// phrase seulement, coupée au mot si elle dépasse `max` caractères (specs-site.md § 13).
+// phrase seulement, coupée au mot si elle dépasse `max` caractères.
 export function firstSentence(text: string, max: number = 160): string {
   const plain = stripMarkdown(text).trim()
   if (!plain) return ''

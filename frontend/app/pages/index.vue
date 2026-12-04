@@ -14,7 +14,7 @@ usePageSeo({
 
 const { start, resume } = await useTracks()
 
-// Un seul accueil (specs-site.md § 4) : le rendu serveur propose le premier parcours ;
+// Un seul accueil : le rendu serveur propose le premier parcours ;
 // au montage, un habitué voit à la place « Continuer » sur son parcours le plus récent.
 const isClientMounted = ref(false)
 

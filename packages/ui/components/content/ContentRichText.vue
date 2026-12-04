@@ -56,12 +56,10 @@ function onTry(block: Extract<MarkdownBlock, { type: 'code' }>) {
     :class="{ 'content-prose-compact': variant === 'compact' }"
   >
     <template v-for="(block, index) in blocks" :key="index">
-      <!-- Intertitre ## -->
       <h2 v-if="block.type === 'heading'" :id="block.id">
         {{ block.text }}
       </h2>
 
-      <!-- Paragraphe -->
       <p v-else-if="block.type === 'paragraph'">
         <template v-for="(part, partIdx) in block.parts" :key="partIdx">
           <code v-if="part.type === 'code'">{{ part.text }}</code>
@@ -69,7 +67,6 @@ function onTry(block: Extract<MarkdownBlock, { type: 'code' }>) {
         </template>
       </p>
 
-      <!-- Liste - -->
       <ul v-else-if="block.type === 'list'">
         <li v-for="(item, itemIdx) in block.items" :key="itemIdx">
           <template v-for="(part, partIdx) in item" :key="partIdx">
@@ -79,7 +76,6 @@ function onTry(block: Extract<MarkdownBlock, { type: 'code' }>) {
         </li>
       </ul>
 
-      <!-- Bloc de code ``` -->
       <ContentCodeBlock
         v-else-if="block.type === 'code'"
         :code="block.code"

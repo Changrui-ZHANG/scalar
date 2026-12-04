@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Étiquette en pilule (specs-site.md § 3.4) : Leçon, Exercice, En cours, À commencer, Terminé.
+// Étiquette en pilule : Leçon, Exercice, En cours, À commencer, Terminé.
 interface Props {
   tone: 'primary' | 'exercise' | 'muted' | 'success'
   icon?: string

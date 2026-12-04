@@ -3,7 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const open = defineModel<boolean>('open', { required: true })
 
-// Dialogue natif <dialog> ouvert par showModal() (specs-site.md § 12) : focus piégé,
+// Dialogue natif <dialog> ouvert par showModal() : focus piégé,
 // Échap et voile viennent du navigateur.
 // - par défaut : titre visible, contenu et boutons (slot actions) avec des marges ;
 // - hideTitle : titre lu seulement par les lecteurs d'écran, contenu libre (recherche rapide).

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Niveau repliable du plan (specs-site.md § 3.2) : « DÉBUTANT », « INTERMÉDIAIRE »…
+// Niveau repliable du plan : « DÉBUTANT », « INTERMÉDIAIRE »…
 import type { ChapterLevel } from '@scalar/shared/enums'
 import { CHAPTER_LEVEL_LABELS } from '@scalar/shared/labels'
 

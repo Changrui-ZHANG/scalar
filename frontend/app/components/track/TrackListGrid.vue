@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Grille des cartes de /parcours (specs-site.md § 5.1).
+// Grille des cartes de /parcours.
 // Toute la carte mène à la vue d'ensemble ; le bouton, lui, mène à l'épisode courant.
 import type { TrackCard } from '~/types/episode'
 

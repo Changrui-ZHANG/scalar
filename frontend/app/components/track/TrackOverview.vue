@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Colonne de présentation de la vue d'ensemble d'un parcours (specs-site.md § 5.2).
+// Colonne de présentation de la vue d'ensemble d'un parcours.
 import type { TrackCard } from '~/types/episode'
 
 interface Props {
@@ -35,7 +35,7 @@ const exerciseCount = computed(() => {
   return total
 })
 
-// « Reprendre : épisode », « Commencer : premier épisode » ou « Revoir le parcours » (§ 5.2, § 9).
+// « Reprendre : épisode », « Commencer : premier épisode » ou « Revoir le parcours ».
 const buttonLabel = computed(() => {
   const current = card.progress.current
   if (!current) return ''

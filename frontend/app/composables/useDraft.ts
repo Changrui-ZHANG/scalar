@@ -34,7 +34,6 @@ export function useDraft(
   const status = ref<DraftStatus>('idle')
   const storedDraft = ref<StoredDraft | null>(null)
 
-  // Initialisation immédiate ou au montage
   function init(): void {
     draftsStore.migrateLegacy()
     const currentKey = toValue(key)

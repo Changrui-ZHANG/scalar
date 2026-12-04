@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Barre de progression : piste surface-muted, remplissage primary (specs-site.md § 3.2).
+// Barre de progression : piste surface-muted, remplissage primary.
 interface Props {
   value: number // pourcentage, de 0 à 100
   label: string // nom lu par les lecteurs d'écran
@@ -8,7 +8,6 @@ interface Props {
 
 const { value, label, tall = false } = defineProps<Props>()
 
-// On garde la valeur entre 0 et 100, même si on reçoit autre chose.
 const percent = computed(() => {
   if (value < 0) return 0
   if (value > 100) return 100

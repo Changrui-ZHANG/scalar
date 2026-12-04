@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Un niveau repliable de la vue d'ensemble (specs-site.md § 5.2) : titre, nombre de
+// Un niveau repliable de la vue d'ensemble : titre, nombre de
 // chapitres, chevron ; les lignes de chapitres arrivent par le slot.
 import type { ChapterLevel } from '@scalar/shared/enums'
 import { CHAPTER_LEVEL_LABELS } from '@scalar/shared/labels'

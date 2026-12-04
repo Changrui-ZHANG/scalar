@@ -24,7 +24,6 @@ describe('stores/progress', () => {
     expect(store.progress.lastVisited.javascript).toBeDefined()
     expect(store.startedByRecency).toEqual(['javascript'])
 
-    // Verify localStorage persistence
     const saved = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) ?? '{}')
     expect(saved.started).toContain('javascript')
   })
@@ -36,7 +35,6 @@ describe('stores/progress', () => {
     expect(newKeys).toEqual(['lesson:ch1:l1', 'exercise:ch1:e1'])
     expect(store.completedFor('javascript')).toEqual(new Set(['lesson:ch1:l1', 'exercise:ch1:e1']))
 
-    // Calling again with same keys returns empty array
     const secondCall = store.complete('javascript', ['lesson:ch1:l1'])
     expect(secondCall).toEqual([])
   })
@@ -44,7 +42,6 @@ describe('stores/progress', () => {
   it('startedByRecency sorts by lastVisited descending', () => {
     const store = useProgressStore()
     store.open('javascript')
-    // wait a tiny bit or mock dates
     store.progress = {
       started: ['javascript', 'typescript'],
       completed: {},

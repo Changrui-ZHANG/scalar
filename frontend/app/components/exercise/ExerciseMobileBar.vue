@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Barre basse de l'exercice sur mobile (specs-site.md § 7.4) : Exécuter et Vérifier,
+// Barre basse de l'exercice sur mobile : Exécuter et Vérifier,
 // remplacés par « Suivant : titre » après une réussite.
 import type { Episode } from '~/types/episode'
 import type { RunPending } from '~/types/exercise'

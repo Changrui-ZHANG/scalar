@@ -1,4 +1,4 @@
-// Adresses du sitemap (specs-site.md § 13) : accueil, liste des parcours, pages légales,
+// Adresses du sitemap : accueil, liste des parcours, pages légales,
 // puis chaque parcours, leçon et exercice publié, lus dans l'API publique.
 // API injoignable : erreur 503, aucune adresse inventée.
 import type { ApiSuccess, TrackSummary, TrackView } from '@scalar/shared/api'
