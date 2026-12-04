@@ -23,6 +23,8 @@ FROM base AS prod
 ENV NODE_ENV=production
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspace backend --include-workspace-root --omit=dev
+# Correctifs de sécurité d'Alpine ; npm ne sert qu'au build et n'a rien à faire en production.
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # Fichiers à root, lisibles : l'utilisateur node n'a rien à écrire.
 USER node
 EXPOSE 3001

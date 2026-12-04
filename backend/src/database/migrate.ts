@@ -1,10 +1,15 @@
-import { exec } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
+
+// La CLI Prisma est lancée par node, sans npx : l'image de production ne contient pas npm.
+const prismaCli = fileURLToPath(
+  new URL('../../../node_modules/prisma/build/index.js', import.meta.url),
+)
 
 export async function migrateDatabase(): Promise<void> {
   const backendDir = fileURLToPath(new URL('../../', import.meta.url))
-  await execAsync('npx prisma migrate deploy', { cwd: backendDir })
+  await execFileAsync(process.execPath, [prismaCli, 'migrate', 'deploy'], { cwd: backendDir })
 }
