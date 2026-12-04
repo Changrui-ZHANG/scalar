@@ -1,0 +1,4 @@
+# Prisma 6 (@prisma/config, CLI de migration) : corrigés seulement en Prisma 7.
+# Ces bibliothèques ne servent qu'à lire la configuration de Prisma, jamais des données des visiteurs.
+CVE-2026-40345
+CVE-2026-121707

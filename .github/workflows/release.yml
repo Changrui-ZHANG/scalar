@@ -1,0 +1,178 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Seul un commit déjà fusionné dans main, donc passé par une pull request, est publié.
+  merged:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verifier que le tag est sur main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::Le tag ${{ github.ref_name }} ne pointe pas sur un commit de main."; exit 1; }
+
+  ci:
+    needs: merged
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        app: [frontend, admin, backend]
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7.0.1
+
+      - name: Preparer Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Connexion a ghcr.io
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # ghcr.io refuse les majuscules du nom du depot.
+      - name: Nommer l'image
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.app }}:${{ github.ref_name }}" >> "$GITHUB_ENV"
+
+      - name: Publier l'image ${{ matrix.app }}
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.app }}/Dockerfile
+          target: prod
+          push: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+
+      - name: Resume
+        run: echo "- \`${{ env.IMAGE }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: https://${{ vars.DOMAIN }}
+    env:
+      SERVER: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
+      DOMAIN: ${{ vars.DOMAIN }}
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7.0.1
+
+      - name: Configurer SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Copier les fichiers de deploiement
+        run: |
+          ssh "$SERVER" 'mkdir -p scalar/deploy scalar/piston'
+          scp compose.prod.yaml "$SERVER:scalar/"
+          scp deploy/infra.yaml deploy/nginx.conf "$SERVER:scalar/deploy/"
+          scp piston/setup.sh "$SERVER:scalar/piston/"
+
+      - name: Demarrer PostgreSQL et Piston
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          ssh "$SERVER" 'docker network inspect scalar >/dev/null 2>&1 || docker network create --driver overlay --attachable scalar'
+          printf '%s' "$POSTGRES_PASSWORD" |
+            ssh "$SERVER" 'POSTGRES_PASSWORD=$(cat) docker compose -f scalar/deploy/infra.yaml up -d --wait'
+
+      # Un secret Swarm ne se modifie pas : chaque version a le sien, et un rollback retrouve l'ancien.
+      - name: Creer le secret de la version
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRICE_MONTHLY: ${{ secrets.STRIPE_PRICE_MONTHLY }}
+          STRIPE_PRICE_YEARLY: ${{ secrets.STRIPE_PRICE_YEARLY }}
+        run: |
+          # shellcheck disable=SC2029 # variables développées côté runner, volontairement
+          {
+            echo "DATABASE_URL=postgres://scalar:${POSTGRES_PASSWORD}@postgres:5432/scalar"
+            echo "JWT_SECRET=${JWT_SECRET}"
+            echo "FRONTEND_URL=https://${DOMAIN}"
+            echo "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}"
+            echo "STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}"
+            echo "STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}"
+            echo "STRIPE_PRICE_MONTHLY=${STRIPE_PRICE_MONTHLY}"
+            echo "STRIPE_PRICE_YEARLY=${STRIPE_PRICE_YEARLY}"
+          } | ssh "$SERVER" "docker secret inspect scalar_env_$VERSION >/dev/null 2>&1 || docker secret create scalar_env_$VERSION -"
+
+      - name: Deployer la stack
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh "$SERVER" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          NGINX_CONFIG=$(sha256sum deploy/nginx.conf | cut -c1-12)
+          # shellcheck disable=SC2029
+          ssh "$SERVER" "cd scalar && \
+            DOMAIN='$DOMAIN' IMAGE_TAG='$VERSION' NGINX_CONFIG='$NGINX_CONFIG' APP_ENV_SECRET='scalar_env_$VERSION' \
+            docker stack deploy --with-registry-auth --detach=false -c compose.prod.yaml scalar"
+
+      # docker stack deploy réussit même quand Swarm a dû revenir à la version précédente.
+      - name: Verifier l'absence de rollback
+        run: |
+          states=$(ssh "$SERVER" "docker service inspect scalar_frontend scalar_admin scalar_backend \
+            --format '{{.Spec.Name}} {{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}'")
+          echo "$states"
+          if echo "$states" | grep -q rollback; then
+            echo "::error::Swarm est revenu a la version precedente : $VERSION n'a pas demarre."
+            exit 1
+          fi
+
+      - name: Test de fumee
+        run: sh deploy/smoke.sh "$DOMAIN"
+
+      - name: Resume
+        if: always()
+        run: |
+          {
+            echo '## Deploiement'
+            echo "- Cible : production"
+            echo "- URL : https://${DOMAIN}"
+            echo "- Version : ${VERSION}"
+            echo "- Commit : ${{ github.sha }}"
+            echo "- Statut : ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
