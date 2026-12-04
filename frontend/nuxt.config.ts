@@ -43,6 +43,10 @@ export default defineNuxtConfig({
     '/inscription': { robots: false },
     // Un certificat porte le nom d'une personne : jamais indexé.
     '/certificats/**': { robots: false },
+    // Publique et coûteuse en processeur.
+    '/api/highlight': {
+      security: { rateLimiter: { tokensPerInterval: 150, interval: 60_000 } },
+    },
   },
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
@@ -75,7 +79,7 @@ export default defineNuxtConfig({
       strictTransportSecurity: false,
       permissionsPolicy: { camera: [], microphone: [], geolocation: [] },
     },
-    // Les limites de débit sont posées par le backend et par Traefik.
+    // Limites posées par le backend, et par route dans routeRules.
     rateLimiter: false,
     // Il refuserait les corps qui contiennent du code (POST /api/highlight).
     xssValidator: false,
