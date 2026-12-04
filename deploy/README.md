@@ -17,8 +17,8 @@ tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker s
 Ubuntu 24.04 avec Docker, ports 80 et 443 libres, un enregistrement DNS `A` du domaine vers le serveur.
 
 ```bash
-# Swarm
-docker swarm init --advertise-addr <IP-du-serveur>
+# Swarm, sur une plage d'adresses à part : celle par défaut peut déjà être prise par docker0
+docker swarm init --advertise-addr <IP-du-serveur> --default-addr-pool 10.20.0.0/16
 
 # Compte utilisé par GitHub Actions
 adduser --disabled-password --gecos '' deploy

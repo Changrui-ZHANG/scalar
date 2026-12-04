@@ -260,9 +260,10 @@ tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker s
 Une seule fois, en root, sur un Ubuntu avec Docker, ports 80 et 443 libres et
 un enregistrement DNS `A` du domaine vers le serveur :
 
-1. **Swarm et réseau partagé** :
+1. **Swarm et réseau partagé**, sur une plage d'adresses à part (la plage par
+   défaut de Swarm peut déjà être prise par les réseaux de Docker) :
    ```bash
-   docker swarm init --advertise-addr <IP>
+   docker swarm init --advertise-addr <IP> --default-addr-pool 10.20.0.0/16
    docker network create --driver overlay --attachable scalar
    ```
 2. **Compte de déploiement**, réservé à GitHub Actions (groupe `docker`, clé
