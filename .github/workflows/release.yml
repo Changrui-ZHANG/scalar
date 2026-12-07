@@ -30,9 +30,6 @@ jobs:
   ci:
     needs: merged
     uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-      security-events: write
 
   publish:
     needs: ci
@@ -71,9 +68,6 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}
           cache-from: type=gha,scope=${{ matrix.app }}
-
-      - name: Resume
-        run: echo "- \`${{ env.IMAGE }}\`" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: publish
@@ -170,7 +164,6 @@ jobs:
         run: |
           {
             echo '## Deploiement'
-            echo "- Cible : production"
             echo "- URL : https://${DOMAIN}"
             echo "- Version : ${VERSION}"
             echo "- Commit : ${{ github.sha }}"
