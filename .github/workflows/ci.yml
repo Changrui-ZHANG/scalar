@@ -48,19 +48,6 @@ jobs:
       - name: Audit des dependances (critical)
         run: npm audit --audit-level=critical
 
-      # Prisma 6 a des avis « high » corrigés seulement en Prisma 7 (migration repoussée après la soutenance).
-      - name: Audit des dependances (high, informatif)
-        continue-on-error: true
-        run: |
-          status=0
-          {
-            echo '### npm audit (high)'
-            echo '```'
-            npm audit --audit-level=high || status=$?
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit $status
-
       - name: Lint
         run: npm run lint
 
@@ -72,22 +59,9 @@ jobs:
         env:
           DATABASE_URL_TEST: postgres://scalar:scalar@localhost:5432/scalar_test
 
-      - name: Resume
-        if: always()
-        run: |
-          {
-            echo '## Qualite'
-            echo "- Statut : ${{ job.status }}"
-            echo "- Ref : ${{ github.ref_name }}"
-            echo "- Commit : ${{ github.sha }}"
-          } >> "$GITHUB_STEP_SUMMARY"
-
   docker:
     needs: quality
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -117,17 +91,18 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
-          format: sarif
-          output: trivy-${{ matrix.app }}.sarif
-          limit-severities-for-sarif: true
 
-      - name: Envoyer le rapport a l'onglet Security
-        if: always()
-        uses: github/codeql-action/upload-sarif@v4.39.5
-        with:
-          sarif_file: trivy-${{ matrix.app }}.sarif
-          category: trivy-${{ matrix.app }}
-
+  resume:
+    needs: [quality, docker]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
       - name: Resume
-        if: always()
-        run: echo "- Image ${{ matrix.app }}, ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          {
+            echo '## CI'
+            echo "- Ref : ${{ github.ref_name }}"
+            echo "- Commit : ${{ github.sha }}"
+            echo "- Qualite : ${{ needs.quality.result }}"
+            echo "- Images (frontend, admin, backend) : ${{ needs.docker.result }}"
+          } >> "$GITHUB_STEP_SUMMARY"
