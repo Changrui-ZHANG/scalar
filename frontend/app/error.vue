@@ -18,6 +18,7 @@ const isPremium = computed(() => error.statusCode === 403)
 
 const auth = useAuthStore()
 const route = useRoute()
+const notFoundCall = computed(() => `ouvrir("${route.path}")`)
 
 // En cas d'erreur, Nuxt affiche cette page à la place d'app.vue :
 // on lit donc ici aussi la session, pour l'en-tête et le bouton « Se connecter ».
@@ -40,13 +41,20 @@ function retry() {
 
 <template>
   <NuxtLayout name="default">
-    <div class="flex items-center justify-center px-4 py-24 md:py-36">
+    <div class="flex items-center justify-center px-4 py-20 md:py-32">
       <UiStatePanel
         v-if="isNotFound"
-        icon="lucide:map-pin-off"
         title="Page introuvable"
         text="Cette adresse ne mène à aucune page. Le lien est peut-être ancien, ou le contenu a été retiré."
       >
+        <template #visual>
+          <UiFailedTest
+            :call="notFoundCall"
+            received="404"
+            expected="une page"
+            received-text="rien à cette adresse"
+          />
+        </template>
         <template #actions>
           <UiButton @click="goTo('/parcours')">Voir les parcours</UiButton>
           <UiButton variant="secondary" @click="goTo('/')">Accueil</UiButton>
@@ -77,10 +85,17 @@ function retry() {
 
       <UiStatePanel
         v-else
-        icon="lucide:cloud-off"
         title="Contenu momentanément indisponible"
         text="Le serveur ne répond pas pour l’instant. Votre code et votre progression sont conservés dans ce navigateur."
       >
+        <template #visual>
+          <UiFailedTest
+            call="serveur.repondre()"
+            received="indisponible"
+            expected="une réponse"
+            received-text="aucune réponse"
+          />
+        </template>
         <template #actions>
           <UiButton icon="lucide:rotate-cw" @click="retry">Réessayer</UiButton>
           <UiButton variant="secondary" @click="goTo('/exercices')">Ouvrir le bac à sable</UiButton>
