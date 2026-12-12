@@ -162,7 +162,7 @@ function getFlatIndex(result: SearchResult): number {
       <div v-else class="flex flex-col gap-4">
         <div v-for="group in groups" :key="group.trackSlug" class="flex flex-col gap-1">
           <div
-            class="text-muted-foreground px-3 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
+            class="text-muted-foreground px-3 py-1 text-xs font-semibold"
           >
             {{ group.trackName }}
           </div>

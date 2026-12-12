@@ -58,7 +58,7 @@ function onSubmit() {
     <p
       v-if="error"
       role="alert"
-      class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+      class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
     >
       {{ error }}
     </p>

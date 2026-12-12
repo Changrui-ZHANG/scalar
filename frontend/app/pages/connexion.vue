@@ -86,7 +86,7 @@ function backToPassword() {
         <p
           v-if="error"
           role="alert"
-          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
         >
           {{ error }}
         </p>
@@ -96,7 +96,7 @@ function backToPassword() {
         </UiButton>
         <button
           type="button"
-          class="text-ui text-text-muted hover:text-text cursor-pointer self-start font-medium"
+          class="text-ui text-text-muted hover:text-text cursor-pointer self-start font-semibold"
           @click="backToPassword"
         >
           ← Revenir au mot de passe

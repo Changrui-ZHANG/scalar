@@ -46,8 +46,8 @@ const isCurrent = computed(() => {
       class="rounded-row hover:bg-surface-muted flex w-full cursor-pointer items-center gap-2.5 px-2 py-1.75 text-left text-sm"
       :class="{
         'bg-surface-muted text-text font-semibold': isCurrent,
-        'text-text font-medium': !isCurrent && isCompleted,
-        'text-text-muted font-medium': !isCurrent && !isCompleted,
+        'text-text font-semibold': !isCurrent && isCompleted,
+        'text-text-muted font-semibold': !isCurrent && !isCompleted,
       }"
       @click="open = !open"
     >

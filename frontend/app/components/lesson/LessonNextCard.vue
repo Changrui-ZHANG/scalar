@@ -29,23 +29,18 @@ const buttonLabel = computed(() => {
     <div class="flex flex-col gap-1">
       <p
         v-if="next && next.kind === 'exercise'"
-        class="text-exercise flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase"
+        class="text-exercise flex items-center gap-1.5 text-xs font-semibold"
       >
         <Icon name="lucide:code-xml" class="size-3.5" />
         Ensuite · Exercice
       </p>
-      <p
-        v-else-if="next"
-        class="text-primary flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase"
-      >
+      <p v-else-if="next" class="text-primary flex items-center gap-1.5 text-xs font-semibold">
         <Icon name="lucide:book-open" class="size-3.5" />
         Ensuite · Leçon
       </p>
-      <p v-else class="text-text-muted text-xs font-bold tracking-wide uppercase">
-        Fin du parcours
-      </p>
+      <p v-else class="text-text-muted text-xs font-semibold">Fin du parcours</p>
 
-      <h2 class="font-display text-text text-xl font-semibold">
+      <h2 class="font-display text-text text-xl font-normal">
         <template v-if="next">{{ next.title }}</template>
         <template v-else>Vous avez atteint la fin du parcours</template>
       </h2>

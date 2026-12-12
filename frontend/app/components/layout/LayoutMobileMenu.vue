@@ -35,7 +35,7 @@ async function onLogout() {
       class="relative ml-auto flex h-full w-72 flex-col bg-surface p-6 shadow-2xl border-l border-border"
     >
       <div class="flex items-center justify-between pb-6 border-b border-border">
-        <span class="font-display font-bold text-lg text-text">Menu</span>
+        <span class="font-display font-normal text-lg text-text">Menu</span>
         <button
           type="button"
           aria-label="Fermer le menu"

@@ -21,7 +21,7 @@ const visible = computed(() => props.headings.length >= 2)
     aria-label="Sommaire de la leçon"
     class="hidden xl:flex flex-col gap-3 w-55 sticky top-24 self-start text-xs"
   >
-    <span class="font-bold uppercase tracking-wider text-text-muted">
+    <span class="font-semibold text-text-muted">
       Sur cette page
     </span>
 

@@ -74,7 +74,7 @@ const tryText = computed(() => {
       <p
         v-if="tryText"
         role="status"
-        class="text-ui font-medium"
+        class="text-ui font-semibold"
         :class="tryResult?.passed ? 'text-success' : 'text-text-muted'"
       >
         {{ tryText }}

@@ -20,7 +20,7 @@ const filters: { value: TrackFilter; label: string }[] = [
       type="button"
       role="radio"
       :aria-checked="filter === item.value"
-      class="cursor-pointer rounded-full px-3.5 py-1.75 text-sm font-semibold"
+      class="rounded-chip cursor-pointer px-3.5 py-1.75 text-sm font-semibold"
       :class="
         filter === item.value
           ? 'bg-text text-bg'

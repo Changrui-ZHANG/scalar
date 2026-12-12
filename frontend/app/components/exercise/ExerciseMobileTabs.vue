@@ -46,7 +46,7 @@ const tabs: { id: MobileExerciseTab; label: string }[] = [
       {{ item.label }}
       <span
         v-if="item.id === 'result' && badge"
-        class="rounded-full px-1.5 py-px text-xs font-semibold"
+        class="rounded-tag px-1.5 py-px text-xs font-semibold"
         :class="
           badge.passed === badge.total
             ? 'bg-success-soft text-success'

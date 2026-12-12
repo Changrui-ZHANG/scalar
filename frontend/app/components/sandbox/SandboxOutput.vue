@@ -17,12 +17,12 @@ const { result, pending } = defineProps<Props>()
     <div v-if="result" class="flex items-center justify-between gap-3">
       <p
         v-if="result.status === 'OK'"
-        class="text-label text-text flex items-center gap-2 font-bold"
+        class="text-label text-text flex items-center gap-2 font-semibold"
       >
         <Icon name="lucide:circle-check" class="text-success size-4" />
         Exécution réussie
       </p>
-      <p v-else class="text-label text-text flex items-center gap-2 font-bold">
+      <p v-else class="text-label text-text flex items-center gap-2 font-semibold">
         <Icon name="lucide:circle-x" class="text-danger size-4" />
         Le script s’est arrêté sur une erreur
       </p>
@@ -30,7 +30,7 @@ const { result, pending } = defineProps<Props>()
         >{{ result.run.wall_time }} ms</span
       >
     </div>
-    <p v-else class="text-label text-text font-bold">Sortie</p>
+    <p v-else class="text-label text-text font-semibold">Sortie</p>
 
     <div
       class="rounded-row bg-code-bg flex min-h-30 flex-col gap-1.5 px-3.5 py-3 font-mono text-sm"

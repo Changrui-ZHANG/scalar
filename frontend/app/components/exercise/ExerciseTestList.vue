@@ -44,7 +44,7 @@ const count = computed(() => (verification ? caseCount(verification) : null))
 <template>
   <div class="flex flex-col gap-2.5 pt-1.5">
     <div class="flex items-center justify-between">
-      <h2 class="text-label text-text font-sans font-bold">Cas de test</h2>
+      <h2 class="text-label text-text font-sans font-semibold">Cas de test</h2>
       <span
         v-if="count"
         class="text-meta font-semibold"
