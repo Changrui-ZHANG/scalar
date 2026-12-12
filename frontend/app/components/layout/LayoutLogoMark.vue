@@ -1,37 +1,36 @@
 <script setup lang="ts">
 // Symbole du logo, dessiné dans la page plutôt que par <img> :
 // une image ne reçoit pas la couleur du texte, le SVG en ligne si (currentColor).
-// - tablet : 3 carrés emboîtés (en-tête du site)
-// - mobile : 2 carrés (barres mobiles)
+// - complete : 3 carrés emboîtés (en-tête desktop)
+// - mobile : 2 carrés (en-tête tablette et mobile, barres mobiles)
 interface Props {
-  variant?: 'tablet' | 'mobile'
+  variant?: 'complete' | 'mobile'
 }
 
-const { variant = 'tablet' } = defineProps<Props>()
+const { variant = 'mobile' } = defineProps<Props>()
 </script>
 
 <template>
   <svg viewBox="0 0 160 160" fill="none" aria-hidden="true" class="text-primary">
-    <template v-if="variant === 'tablet'">
+    <template v-if="variant === 'complete'">
       <rect
         x="25.5"
         y="25.5"
         width="109"
         height="109"
         rx="22"
-        stroke="currentColor"
+        stroke="var(--logo-large)"
         stroke-width="11"
       />
-      <rect
-        x="25.5"
-        y="61.5"
-        width="73"
-        height="73"
-        rx="16"
-        stroke="currentColor"
+      <path
+        d="M41.5 61.5H85.5A13 13 0 0 1 98.5 74.5V118.5A16 16 0 0 1 82.5 134.5H47.5A22 22 0 0 1 25.5 112.5V77.5A16 16 0 0 1 41.5 61.5Z"
+        stroke="var(--logo-medium)"
         stroke-width="11"
       />
-      <rect x="20" y="92" width="48" height="48" rx="10" fill="currentColor" />
+      <path
+        d="M30 92H58A10 10 0 0 1 68 102V130A10 10 0 0 1 58 140H44A24 24 0 0 1 20 116V102A10 10 0 0 1 30 92Z"
+        fill="var(--logo-small)"
+      />
     </template>
     <template v-else>
       <rect

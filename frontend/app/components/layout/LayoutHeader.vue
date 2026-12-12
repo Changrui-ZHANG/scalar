@@ -35,10 +35,18 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
 
         <NuxtLink
           to="/"
-          class="text-text flex items-center gap-2.5 transition-opacity hover:opacity-90"
+          class="text-text flex items-center gap-2.5 transition-opacity hover:opacity-90 xl:gap-3"
         >
-          <LayoutLogoMark variant="tablet" class="size-6.5" />
-          <span class="font-display text-text text-xl font-semibold tracking-tight">Scalar</span>
+          <LayoutLogoMark variant="complete" class="hidden size-9 xl:block" />
+          <LayoutLogoMark variant="mobile" class="size-6.5 xl:hidden" />
+          <span class="flex flex-col">
+            <span class="font-display text-text text-xl leading-tight font-semibold tracking-tight">
+              Scalar
+            </span>
+            <span class="text-text-muted hidden text-xs xl:block">
+              Une connaissance suffisante. Un rappel suffisant.
+            </span>
+          </span>
         </NuxtLink>
       </div>
 
@@ -75,7 +83,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/parcours')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-medium'
+                : 'text-text-muted hover:text-text font-semibold'
             "
           >
             Parcours
@@ -87,7 +95,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/exercices')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-medium'
+                : 'text-text-muted hover:text-text font-semibold'
             "
           >
             Bac à sable
@@ -99,7 +107,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/premium')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-medium'
+                : 'text-text-muted hover:text-text font-semibold'
             "
           >
             Premium

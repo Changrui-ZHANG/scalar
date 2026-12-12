@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none" role="img" aria-label="Scalar">
   <!-- Tablette : 3 carrés emboîtés, couleur primary -->
   <rect x="25.5" y="25.5" width="109" height="109" rx="22" stroke="currentColor" stroke-width="11" />
-  <rect x="25.5" y="61.5" width="73" height="73" rx="16" stroke="currentColor" stroke-width="11" />
-  <rect x="20" y="92" width="48" height="48" rx="10" fill="currentColor" />
+  <path d="M41.5 61.5H85.5A13 13 0 0 1 98.5 74.5V118.5A16 16 0 0 1 82.5 134.5H47.5A22 22 0 0 1 25.5 112.5V77.5A16 16 0 0 1 41.5 61.5Z" stroke="currentColor" stroke-width="11" />
+  <path d="M30 92H58A10 10 0 0 1 68 102V130A10 10 0 0 1 58 140H44A24 24 0 0 1 20 116V102A10 10 0 0 1 30 92Z" fill="currentColor" />
 </svg>
