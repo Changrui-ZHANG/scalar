@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Étiquette en pilule : Leçon, Exercice, En cours, À commencer, Terminé.
+// Étiquette : Leçon, Exercice, En cours, À commencer, Terminé.
 interface Props {
   tone: 'primary' | 'exercise' | 'muted' | 'success'
   icon?: string
@@ -18,7 +18,7 @@ const toneClasses = {
 
 <template>
   <span
-    class="text-tag inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.75 font-semibold"
+    class="text-tag rounded-tag inline-flex items-center gap-1.5 px-2 py-1 font-semibold"
     :class="toneClasses[tone]"
   >
     <Icon v-if="icon" :name="icon" class="size-3 shrink-0" />

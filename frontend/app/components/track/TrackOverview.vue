@@ -48,7 +48,7 @@ const buttonLabel = computed(() => {
 <template>
   <div class="flex flex-col gap-4">
     <span
-      class="rounded-card bg-primary-soft text-lede text-primary flex size-13 items-center justify-center font-bold"
+      class="rounded-card bg-primary-soft text-lede text-primary flex size-13 items-center justify-center font-semibold"
     >
       {{ initials(card.view.track.name) }}
     </span>

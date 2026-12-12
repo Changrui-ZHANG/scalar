@@ -21,7 +21,7 @@ const { caseCount, next, overviewPath } = defineProps<Props>()
         <Icon name="lucide:check" class="text-on-primary size-5" />
       </span>
       <div class="flex flex-col gap-0.5">
-        <p class="font-display text-success text-lg font-semibold">Exercice réussi</p>
+        <p class="font-display text-success text-lg font-normal">Exercice réussi</p>
         <p class="text-text-muted text-sm">
           {{ caseCount }} cas sur {{ caseCount }}, et le programme s’exécute sans erreur.
         </p>

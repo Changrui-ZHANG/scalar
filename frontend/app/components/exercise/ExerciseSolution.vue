@@ -41,7 +41,7 @@ async function show() {
     class="rounded-control border-border bg-surface flex flex-col gap-2.5 border px-4 py-3.5"
   >
     <div class="flex items-center justify-between gap-3">
-      <p class="text-small text-primary flex items-center gap-2 font-bold">
+      <p class="text-small text-primary flex items-center gap-2 font-semibold">
         <Icon name="lucide:file-code" class="size-4" />
         Correction
       </p>

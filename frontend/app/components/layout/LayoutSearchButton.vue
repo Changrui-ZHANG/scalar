@@ -21,7 +21,7 @@ defineEmits<{
     @click="$emit('openSearch')"
   >
     <Icon name="lucide:search" class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
-    <span class="hidden text-sm font-medium xl:inline">Rechercher</span>
+    <span class="hidden text-sm font-semibold xl:inline">Rechercher</span>
     <kbd
       v-if="shortcutLabel"
       class="border-border text-text-muted hidden rounded border px-1.5 py-0.5 font-mono text-[11px] xl:inline-flex"

@@ -35,7 +35,7 @@ const startLink = computed(() => {
       v-if="result.track"
       class="border-border bg-surface rounded-card flex flex-col gap-4 border p-6"
     >
-      <h2 class="font-display text-text text-xl font-semibold">
+      <h2 class="font-display text-text text-xl font-normal">
         Parcours conseillé : {{ result.track.name }}
       </h2>
       <p v-if="result.startChapter" class="text-body text-text-muted">

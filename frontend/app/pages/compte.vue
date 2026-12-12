@@ -100,19 +100,19 @@ async function disable() {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <Icon name="lucide:shield-check" class="text-primary size-6" />
-          <h2 id="two-factor-title" class="font-display text-text text-xl font-semibold">
+          <h2 id="two-factor-title" class="font-display text-text text-xl font-normal">
             Double authentification
           </h2>
         </div>
         <span
           v-if="auth.account.twoFactorEnabled"
-          class="bg-success-soft text-success text-small rounded-full px-3 py-1 font-semibold"
+          class="bg-success-soft text-success text-small rounded-tag px-3 py-1 font-semibold"
         >
           Active
         </span>
         <span
           v-else
-          class="bg-surface-muted text-text-muted text-small rounded-full px-3 py-1 font-semibold"
+          class="bg-surface-muted text-text-muted text-small rounded-tag px-3 py-1 font-semibold"
         >
           Inactive
         </span>
@@ -126,7 +126,7 @@ async function disable() {
       <p
         v-if="success"
         role="status"
-        class="bg-primary-soft text-primary text-ui rounded-row px-4 py-3 font-medium"
+        class="bg-primary-soft text-primary text-ui rounded-row px-4 py-3 font-semibold"
       >
         {{ success }}
       </p>
@@ -142,7 +142,7 @@ async function disable() {
         <p
           v-if="error"
           role="alert"
-          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
         >
           {{ error }}
         </p>
@@ -178,7 +178,7 @@ async function disable() {
         <p
           v-if="error"
           role="alert"
-          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
         >
           {{ error }}
         </p>
@@ -195,7 +195,7 @@ async function disable() {
         <p
           v-if="error"
           role="alert"
-          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
         >
           {{ error }}
         </p>

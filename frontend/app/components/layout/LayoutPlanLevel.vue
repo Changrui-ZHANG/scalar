@@ -17,7 +17,7 @@ const { level } = defineProps<Props>()
     <button
       type="button"
       :aria-expanded="open"
-      class="text-text-muted hover:text-text flex w-full cursor-pointer items-center justify-between px-1 pt-2 pb-0.5 text-left text-xs font-bold tracking-wide uppercase"
+      class="text-text-muted hover:text-text flex w-full cursor-pointer items-center justify-between px-1 pt-2 pb-0.5 text-left text-xs font-semibold"
       @click="open = !open"
     >
       {{ CHAPTER_LEVEL_LABELS[level] }}

@@ -141,14 +141,14 @@ watch(
     <p
       v-if="checkout === 'success' && !view?.premium"
       role="status"
-      class="bg-primary-soft text-primary text-ui rounded-row px-4 py-3 font-medium"
+      class="bg-primary-soft text-primary text-ui rounded-row px-4 py-3 font-semibold"
     >
       Paiement reçu. Votre accès Premium s’active dans quelques secondes.
     </p>
     <p
       v-else-if="checkout === 'cancel'"
       role="status"
-      class="bg-surface-muted text-text-muted text-ui rounded-row px-4 py-3 font-medium"
+      class="bg-surface-muted text-text-muted text-ui rounded-row px-4 py-3 font-semibold"
     >
       Paiement annulé : rien n’a été prélevé.
     </p>
@@ -156,7 +156,7 @@ watch(
     <p
       v-if="error"
       role="alert"
-      class="bg-danger-soft text-danger text-ui rounded-row px-4 py-3 font-medium"
+      class="bg-danger-soft text-danger text-ui rounded-row px-4 py-3 font-semibold"
     >
       {{ error }}
     </p>
@@ -168,7 +168,7 @@ watch(
       v-else-if="!auth.account"
       class="border-border bg-surface rounded-card flex flex-col gap-4 border p-6"
     >
-      <h2 class="font-display text-text text-xl font-semibold">Créez un compte pour vous abonner</h2>
+      <h2 class="font-display text-text text-xl font-normal">Créez un compte pour vous abonner</h2>
       <p class="text-body text-text-muted">
         L’abonnement est rattaché à votre compte, avec votre progression.
       </p>
@@ -185,7 +185,7 @@ watch(
     >
       <div class="flex items-center gap-2.5">
         <Icon name="lucide:badge-check" class="text-success size-6" />
-        <h2 class="font-display text-text text-xl font-semibold">Vous êtes Premium</h2>
+        <h2 class="font-display text-text text-xl font-normal">Vous êtes Premium</h2>
       </div>
       <p class="text-body text-text-muted">{{ subscriptionText }}</p>
       <div class="flex flex-wrap gap-3">
@@ -210,7 +210,7 @@ watch(
         class="border-border bg-surface rounded-card flex flex-col gap-4 border p-6"
       >
         <div class="flex flex-col gap-1">
-          <h2 class="font-display text-text text-xl font-semibold">{{ plan.name }}</h2>
+          <h2 class="font-display text-text text-xl font-normal">{{ plan.name }}</h2>
           <p class="text-ui text-text-muted">{{ plan.billing }}</p>
         </div>
         <UiButton

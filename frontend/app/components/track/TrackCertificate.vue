@@ -89,7 +89,7 @@ watch(
   >
     <div class="flex items-center gap-2.5">
       <Icon name="lucide:award" class="text-primary size-5.5" />
-      <h2 id="certificate-title" class="font-display text-text text-lg font-semibold">
+      <h2 id="certificate-title" class="font-display text-text text-lg font-normal">
         Certificat de fin de parcours
       </h2>
     </div>
@@ -124,7 +124,7 @@ watch(
         <p
           v-if="error"
           role="alert"
-          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-medium"
+          class="bg-danger-soft text-danger text-small rounded-row px-3.5 py-2.5 font-semibold"
         >
           {{ error }}
           <NuxtLink v-if="needsPremium" to="/premium" class="underline">Voir l’offre Premium</NuxtLink>

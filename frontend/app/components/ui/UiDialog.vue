@@ -97,7 +97,7 @@ function onBackdropClick(e: MouseEvent) {
         <slot name="actions" />
       </template>
       <div v-else class="flex flex-col gap-3 p-6">
-        <h2 :id="titleId" class="font-display text-text text-xl font-semibold">{{ title }}</h2>
+        <h2 :id="titleId" class="font-display text-text text-xl font-normal">{{ title }}</h2>
         <slot />
         <div class="flex justify-end gap-3 pt-3">
           <slot name="actions" />

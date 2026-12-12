@@ -30,7 +30,7 @@ const message = computed(() => {
     class="rounded-card border-border bg-surface flex flex-col items-center justify-center border border-dashed p-12 text-center"
   >
     <Icon name="lucide:search-x" class="text-text-muted mb-3 size-8" />
-    <p class="text-text-muted text-base font-medium">
+    <p class="text-text-muted text-base font-semibold">
       {{ message }}
     </p>
   </div>

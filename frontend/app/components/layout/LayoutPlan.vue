@@ -89,7 +89,7 @@ function getEpisodesForChapter(chapterSlug: string): Episode[] {
       <div class="flex items-center justify-between gap-2 pr-8 xl:pr-0">
         <NuxtLink
           :to="`/parcours/${track.track.slug}`"
-          class="font-display text-text hover:text-primary truncate text-lg font-semibold"
+          class="font-display text-text hover:text-primary truncate text-lg font-normal"
         >
           {{ track.track.name }}
         </NuxtLink>
