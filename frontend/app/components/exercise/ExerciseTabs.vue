@@ -77,7 +77,7 @@ const summary = computed(() => {
         :class="
           tab === item.id
             ? 'border-primary text-text font-semibold'
-            : 'text-text-muted hover:text-text border-transparent font-medium'
+            : 'text-text-muted hover:text-text border-transparent font-semibold'
         "
         @click="tab = item.id"
         @keydown="onTabKeydown"

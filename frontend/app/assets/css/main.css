@@ -29,6 +29,9 @@
   --code-string: #3c7854;
   --code-comment: #746d5f;
   --code-line: #726d61;
+  --logo-large: #c3cdfd;
+  --logo-medium: #7f96f9;
+  --logo-small: #3757f5;
 }
 
 [data-theme='dark'] {
@@ -54,6 +57,9 @@
   --code-string: #7ee2a0;
   --code-comment: #787f8b;
   --code-line: #7a7e89;
+  --logo-large: #2b3570;
+  --logo-medium: #5868d8;
+  --logo-small: #7c8cff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,6 +86,9 @@
     --code-string: #7ee2a0;
     --code-comment: #787f8b;
     --code-line: #7a7e89;
+    --logo-large: #2b3570;
+    --logo-medium: #5868d8;
+    --logo-small: #7c8cff;
   }
 }
 
@@ -140,34 +149,35 @@
   --font-sans: 'Source Sans 3', sans-serif;
   --font-mono: 'Fira Code', monospace;
 
-  --text-hero: 3.375rem; /* 54 */
-  --text-h1: 2.625rem; /* 42 */
-  --text-title: 1.875rem; /* 30 */
-  --text-h2: 1.625rem; /* 26 */
-  --text-lede: 1.1875rem; /* 19 */
+  --text-hero: 3.5rem; /* 56 */
+  --text-h1: 2.5rem; /* 40 */
+  --text-title: 1.75rem; /* 28 */
+  --text-h2: 1.5rem; /* 24 */
+  --text-lede: 1.125rem; /* 18 */
   --text-body: 1.0625rem; /* 17 */
-  --text-ui: 0.90625rem; /* 14,5 */
+  --text-ui: 0.875rem; /* 14 */
   --text-meta: 0.8125rem; /* 13 */
-  --text-small: 0.84375rem; /* 13,5 */
-  --text-tag: 0.78125rem; /* 12,5 : étiquettes en pilule */
+  --text-small: 0.8125rem; /* 13 */
+  --text-tag: 0.75rem; /* 12 : étiquettes */
   --text-label: 0.9375rem; /* 15 */
-  --text-card: 1.3125rem; /* 21 : titre de carte de parcours */
+  --text-card: 1.25rem; /* 20 : titre de carte de parcours */
 
   --leading-hero: 1.05;
 
   /* Voile derrière le tiroir du plan : #0F1115 à 50 % */
   --color-scrim: rgb(15 17 21 / 50%);
 
-  /* Ombre de la seule carte qui en porte une : la démonstration de l'accueil */
   --shadow-demo: 0 18px 40px rgb(34 32 27 / 8%);
+  --shadow-document: 0 12px 32px rgb(34 32 27 / 8%);
 
-  --radius-state: 20px; /* carré d'icône des pages d'erreur */
-  --radius-panel: 18px; /* grandes cartes : démonstration, Reprendre, cartes de parcours */
-  --radius-tile: 16px; /* cartes moyennes : étapes, Vos parcours, listes de chapitres */
+  --radius-panel: 14px; /* grandes cartes : démonstration, Reprendre, cartes de parcours */
+  --radius-tile: 14px; /* cartes moyennes : Vos parcours, listes de chapitres */
   --radius-card: 14px;
   --radius-control: 12px;
   --radius-row: 10px;
-  --radius-inline: 5px;
+  --radius-chip: 8px; /* filtres, segments */
+  --radius-tag: 6px; /* étiquettes */
+  --radius-inline: 4px;
 
   --spacing-55: 13.75rem; /* 220px */
   --spacing-70: 17.5rem; /* 280px */

@@ -54,7 +54,7 @@ const executionTitle = computed(() => {
     aria-live="polite"
   >
     <div class="flex items-center justify-between gap-3">
-      <p v-if="tab === 'tests'" class="text-label text-text flex items-center gap-2 font-bold">
+      <p v-if="tab === 'tests'" class="text-label text-text flex items-center gap-2 font-semibold">
         <template v-if="!count">
           <Icon name="lucide:circle-dashed" class="text-text-muted size-4.5" />
           Pas encore vérifiés
@@ -69,7 +69,7 @@ const executionTitle = computed(() => {
           {{ count.passed }} cas sur {{ count.total }} réussis
         </template>
       </p>
-      <p v-else class="text-label text-text flex items-center gap-2 font-bold">
+      <p v-else class="text-label text-text flex items-center gap-2 font-semibold">
         <template v-if="!execution">
           <Icon name="lucide:terminal" class="text-text-muted size-4.5" />
           Console

@@ -21,7 +21,7 @@ async function onLogout() {
     <NuxtLink
       v-if="!auth.account"
       :to="loginLink"
-      class="text-ui text-text-muted hover:text-text font-medium transition-colors"
+      class="text-ui text-text-muted hover:text-text font-semibold transition-colors"
     >
       Se connecter
     </NuxtLink>

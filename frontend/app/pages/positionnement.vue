@@ -41,7 +41,7 @@ const currentCode = computed({
 
     <template v-else-if="current">
       <div class="flex flex-col gap-3">
-        <span class="text-small text-text-muted font-medium">
+        <span class="text-small text-text-muted font-semibold">
           Test de positionnement · question {{ index + 1 }} sur {{ total }}
         </span>
         <UiProgressBar :value="percent" label="Avancement du test" />
@@ -75,7 +75,7 @@ const currentCode = computed({
       <p
         v-if="error"
         role="alert"
-        class="bg-danger-soft text-danger text-ui rounded-row px-4 py-3 font-medium"
+        class="bg-danger-soft text-danger text-ui rounded-row px-4 py-3 font-semibold"
       >
         {{ error }}
       </p>

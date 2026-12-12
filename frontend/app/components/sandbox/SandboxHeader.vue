@@ -37,7 +37,7 @@ const choices: { value: ProgrammingLanguage; label: string }[] = [
         :class="
           language === choice.value
             ? 'bg-surface text-text font-semibold'
-            : 'text-text-muted font-medium'
+            : 'text-text-muted font-semibold'
         "
         @click="language = choice.value"
       >

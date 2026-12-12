@@ -46,7 +46,7 @@ const emit = defineEmits<{
         class="flex flex-col gap-3 border-b border-border pb-6 last:border-b-0"
       >
         <div class="flex items-center justify-between gap-4">
-          <h3 class="font-display text-lg font-bold text-text">
+          <h3 class="font-display text-lg font-normal text-text">
             {{ lesson.title }}
           </h3>
           <NuxtLink

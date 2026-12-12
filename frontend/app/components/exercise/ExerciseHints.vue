@@ -25,7 +25,7 @@ const lastHint = computed(() => (revealed > 0 ? hints[revealed - 1] : null))
     class="rounded-control bg-primary-soft flex flex-col gap-2 px-3.5 py-3"
   >
     <div class="flex items-center justify-between">
-      <p class="text-meta text-primary flex items-center gap-1.75 font-bold">
+      <p class="text-meta text-primary flex items-center gap-1.75 font-semibold">
         <Icon name="lucide:lightbulb" class="size-4" />
         <template v-if="revealed > 0">Indice {{ revealed }} sur {{ hints.length }}</template>
         <template v-else>{{ countLabel(hints.length, 'indice', 'indices') }}</template>
@@ -53,7 +53,7 @@ const lastHint = computed(() => (revealed > 0 ? hints[revealed - 1] : null))
       :key="index"
       class="rounded-control border-border bg-surface flex flex-col gap-1.5 border px-4 py-3.5"
     >
-      <p class="text-small text-primary flex items-center gap-2 font-bold">
+      <p class="text-small text-primary flex items-center gap-2 font-semibold">
         <Icon name="lucide:lightbulb" class="size-4" />
         Indice {{ index + 1 }}
       </p>

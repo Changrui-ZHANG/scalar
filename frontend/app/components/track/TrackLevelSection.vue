@@ -23,7 +23,7 @@ const { level, chapterCount } = defineProps<Props>()
       @click="open = !open"
     >
       <span class="flex items-baseline gap-2.5">
-        <span class="font-display text-card text-text font-semibold">{{
+        <span class="font-display text-card text-text font-normal">{{
           CHAPTER_LEVEL_LABELS[level]
         }}</span>
         <span class="text-text-muted text-sm">{{
