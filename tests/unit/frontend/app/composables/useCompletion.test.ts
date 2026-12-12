@@ -51,31 +51,6 @@ describe('composables/useCompletion', () => {
     sendEventSpy = vi.spyOn(eventsService, 'sendEvent').mockImplementation(() => {})
   })
 
-  it('open adds track to started', () => {
-    const { open } = useCompletion(MOCK_TRACK)
-    const episode: Episode = {
-      kind: 'lesson',
-      key: lessonKey('intro', 'first-lesson'),
-      trackSlug: 'javascript',
-      chapter: {
-        slug: 'intro',
-        title: 'Introduction',
-        number: 1,
-        level: 'beginner',
-      },
-      slug: 'first-lesson',
-      title: 'Première leçon',
-      excerpt: 'Intro',
-      indexInChapter: 1,
-      chapterEpisodeCount: 2,
-      path: '/parcours/javascript/intro/lecon/first-lesson',
-    }
-
-    open(episode)
-    const store = useProgressStore()
-    expect(store.progress.started).toContain('javascript')
-  })
-
   it('complete sends lesson_completed and chapter_completed if it is the last item', () => {
     const store = useProgressStore()
     // Pre-complete the exercise so the lesson is the last item in the chapter

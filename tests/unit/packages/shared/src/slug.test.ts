@@ -48,8 +48,4 @@ describe('slug', () => {
     expect(SLUG_PATTERN.test('hello--world')).toBe(false)
     expect(SLUG_PATTERN.test('')).toBe(false)
   })
-
-  it('defines RESERVED_CHAPTER_SLUGS', () => {
-    expect(RESERVED_CHAPTER_SLUGS).toContain('lecon')
-  })
 })

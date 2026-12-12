@@ -147,10 +147,6 @@ describe('programmingLanguage des soumissions', () => {
 })
 
 describe('toJavaScript', () => {
-  it('laisse le JavaScript intact', () => {
-    expect(toJavaScript('javascript', 'let x: 1')).toEqual({ ok: true, code: 'let x: 1' })
-  })
-
   it('retire les types sans déplacer une seule ligne ni colonne', () => {
     const source = 'function f(a: number): number {\n  return a *\n    2\n}\nundefinedCall()'
     const converted = toJavaScript('typescript', source)

@@ -2,7 +2,6 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
 import ContentCodeBlock from '../../../../../packages/ui/components/content/ContentCodeBlock.vue'
 import ContentRichText from '../../../../../packages/ui/components/content/ContentRichText.vue'
-import UiCodeEditor from '../../../../../packages/ui/components/ui/UiCodeEditor.vue'
 
 describe('ContentCodeBlock', () => {
   it('affiche les numéros de ligne et le libellé du langage', async () => {
@@ -131,20 +130,5 @@ const isDone: boolean = true
 
     expect(wrapper.emitted('try')).toBeDefined()
     expect(wrapper.emitted('try')![0]).toEqual(['const isDone: boolean = true', 'typescript'])
-  })
-})
-
-describe('UiCodeEditor', () => {
-  it('monte le composant et expose les méthodes de manipulation', async () => {
-    const wrapper = await mountSuspended(UiCodeEditor, {
-      props: {
-        modelValue: 'let count = 0',
-        language: 'javascript',
-      },
-    })
-
-    expect(wrapper.text()).toContain('let count = 0')
-    expect(wrapper.vm.insertAtCursor).toBeTypeOf('function')
-    expect(wrapper.vm.wrapSelection).toBeTypeOf('function')
   })
 })

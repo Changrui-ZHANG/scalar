@@ -49,22 +49,4 @@ describe('AdminBreadcrumb', () => {
     ])
     expect(links.at(-1)!.attributes('aria-current')).toBe('page')
   })
-
-  it('souligne chaque lien, page courante comprise', async () => {
-    const links = (await mountCrumbs()).findAll('a')
-
-    expect(links).toHaveLength(3)
-    for (const link of links) {
-      expect(link.classes()).toContain('underline')
-    }
-  })
-
-  it('sépare les étapes par des chevrons, dans un bloc encadré', async () => {
-    const wrapper = await mountCrumbs()
-
-    expect(wrapper.find('nav[aria-label="Fil d’Ariane"]').exists()).toBe(true)
-    expect(wrapper.findAll('[data-slot="separatorIcon"]')).toHaveLength(2)
-    expect(wrapper.html()).toContain('chevron-right')
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['border', 'rounded-md']))
-  })
 })

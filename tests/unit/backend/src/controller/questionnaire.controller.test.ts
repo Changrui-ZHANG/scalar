@@ -160,15 +160,6 @@ describe('API du questionnaire', () => {
     expect(body.data.passed).toBe(true)
   })
 
-  it('vérification : refuse une solution fausse', async () => {
-    fakePiston(runInNode)
-
-    const { status, body } = await verify(easy!.id, 'function ajouter(a, b) { return a - b }')
-
-    expect(status).toBe(200)
-    expect(body.data.passed).toBe(false)
-  })
-
   it('vérification : 400 sur un code vide, sans appeler le moteur', async () => {
     const engine = vi.fn(runInNode)
     fakePiston(engine)

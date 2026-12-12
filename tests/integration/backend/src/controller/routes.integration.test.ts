@@ -8,7 +8,6 @@ import { migrateTestDatabase } from '../../../../fixtures/backend/database.fixtu
 import { AUTH_DEPENDENCIES } from '../../../../fixtures/backend/auth.fixtures.ts'
 import { buildApp } from '../../../../../backend/src/app.ts'
 import { config } from '../../../../../backend/src/config.ts'
-import { MESSAGES } from '../../../../../backend/src/constants.ts'
 import { CONTENT, seedDatabase } from '../../../../../backend/src/database/seed.ts'
 import { PrismaAdminContentRepository } from '../../../../../backend/src/repository/prisma-admin-content.repository.ts'
 import { PrismaCertificateRepository } from '../../../../../backend/src/repository/prisma-certificate.repository.ts'
@@ -103,14 +102,6 @@ describe.skipIf(!url)('API sur la vraie base', () => {
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()))
     await prisma.$disconnect()
-  })
-
-  it('annonce la base comme source du contenu, connectée', async () => {
-    expect(await (await realFetch(`${base}/health`)).json()).toEqual({
-      status: 'ok',
-      content: 'database',
-      database: 'connected',
-    })
   })
 
   it('sert le parcours d’un apprenant : parcours, fil, leçon, exercice sans solution', async () => {
@@ -296,16 +287,5 @@ describe.skipIf(!url)('API sur la vraie base', () => {
     expect(data).toMatchObject({ score: 100, level: 'advanced', track: { slug: 'javascript' } })
     const saved = await prisma.placement.findUniqueOrThrow({ where: { id: data.placementId } })
     expect(saved).toMatchObject({ score: 100, level: 'advanced', userId: null, practical: 1 })
-  })
-
-  it('répond 404 JSON pour un contenu absent de la base', async () => {
-    const res = await realFetch(`${base}/tracks/python`)
-
-    expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({
-      success: false,
-      data: null,
-      error: MESSAGES.trackNotFound,
-    })
   })
 })

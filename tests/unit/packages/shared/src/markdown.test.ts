@@ -5,7 +5,7 @@ import {
   parseMarkdown,
   readingTime,
   stripMarkdown,
-} from './markdown.ts'
+} from '../../../../../packages/shared/src/markdown.ts'
 
 describe('markdown.ts', () => {
   describe('normalizeCode', () => {
