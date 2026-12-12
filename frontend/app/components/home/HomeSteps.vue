@@ -1,43 +1,43 @@
 <script setup lang="ts">
-// Trois cartes « 1. Lire », « 2. Coder », « 3. Vérifier » de l'accueil.
+// Étapes « 1. Lire », « 2. Coder », « 3. Vérifier » de l'accueil.
 const steps = [
   {
     title: '1. Lire',
     text: 'Une leçon courte, avec du code commenté.',
     icon: 'lucide:book-open',
-    iconColor: 'text-primary',
   },
   {
     title: '2. Coder',
     text: 'L’exercice s’ouvre à côté de la leçon : plus d’allers-retours.',
     icon: 'lucide:code-xml',
-    iconColor: 'text-exercise',
   },
   {
     title: '3. Vérifier',
     text: 'De vrais tests, dont certains cachés, jugent votre solution.',
     icon: 'lucide:circle-check',
-    iconColor: 'text-success',
   },
 ]
+const lastIndex = steps.length - 1
 </script>
 
 <template>
-  <section class="grid w-full grid-cols-1 gap-4.5 md:grid-cols-3">
-    <div
-      v-for="step in steps"
-      :key="step.title"
-      class="rounded-tile border-border bg-surface flex gap-3.5 border p-5"
-    >
-      <div
-        class="rounded-control bg-surface-muted flex size-10 shrink-0 items-center justify-center"
-      >
-        <Icon :name="step.icon" class="size-5" :class="step.iconColor" />
+  <section class="border-border grid w-full grid-cols-1 gap-8 border-t pt-8 md:grid-cols-3">
+    <div v-for="(step, index) in steps" :key="step.title" class="flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <span
+          class="flex size-8 shrink-0 items-center justify-center rounded-full"
+          :class="index === lastIndex ? 'bg-success-soft' : 'border-border bg-surface border'"
+        >
+          <Icon
+            :name="step.icon"
+            class="size-4"
+            :class="index === lastIndex ? 'text-success' : 'text-text-muted'"
+          />
+        </span>
+        <span v-if="index !== lastIndex" class="bg-border hidden h-px flex-1 md:block" />
       </div>
-      <div class="flex flex-col gap-1">
-        <h2 class="font-display text-lede text-text font-semibold">{{ step.title }}</h2>
-        <p class="text-ui text-text-muted leading-snug">{{ step.text }}</p>
-      </div>
+      <h2 class="font-display text-lede text-text font-normal">{{ step.title }}</h2>
+      <p class="text-ui text-text-muted leading-snug">{{ step.text }}</p>
     </div>
   </section>
 </template>

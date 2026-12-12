@@ -9,8 +9,8 @@ const { action } = defineProps<Props>()
 </script>
 
 <template>
-  <section class="flex w-full flex-col gap-10 xl:flex-row xl:items-center xl:gap-14">
-    <div class="flex flex-1 flex-col gap-5">
+  <section class="flex w-full flex-col gap-10 xl:flex-row xl:items-center xl:gap-16">
+    <div class="flex flex-col gap-5 xl:w-125 xl:shrink-0">
       <p class="text-label text-primary font-semibold">Pour reprendre un langage, ou l’apprendre</p>
 
       <h1
