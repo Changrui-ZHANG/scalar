@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { highlightBlocks } from './highlighter'
+import { highlightBlocks } from '../../../../../../packages/ui/server/utils/highlighter'
 
 describe('highlighter', () => {
   it('colore un bloc JavaScript en jetons Shiki avec variables CSS', async () => {

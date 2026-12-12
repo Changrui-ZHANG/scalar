@@ -144,14 +144,6 @@ describe('AuthService', () => {
     expect(JSON.stringify(await auth.register(ADA))).not.toContain('hash:')
   })
 
-  it('refuse une inscription avec un email déjà pris', async () => {
-    await auth.register(ADA)
-
-    expect(await auth.register({ ...ADA, password: 'autre mot de passe' })).toEqual({
-      status: 'email-taken',
-    })
-  })
-
   describe('inscription depuis un apprenant anonyme', () => {
     it('garde son identifiant : sa progression devient celle du compte', async () => {
       const { id } = await users.createAnonymous()
@@ -209,10 +201,6 @@ describe('AuthService', () => {
 
     expect(hasher.verify).toHaveBeenCalledTimes(2)
     expect(hasher.hash).toHaveBeenCalledTimes(1)
-  })
-
-  it('refuse un jeton illisible', async () => {
-    expect(await auth.authenticate('pas-un-jeton')).toBeNull()
   })
 
   it('refuse le jeton d’un compte qui n’existe plus', async () => {

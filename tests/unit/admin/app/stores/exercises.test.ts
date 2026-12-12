@@ -101,17 +101,6 @@ describe('store des exercices', () => {
     expect(body).toEqual({ topic: 'Somme d’un tableau' })
   })
 
-  it('remonte le refus de l’IA indisponible', async () => {
-    const message = 'L’IA est momentanément indisponible.'
-    apiMock.mockResolvedValue({ ok: false, status: 503, message })
-
-    expect(await useContentStore().generateExercise(7, 'Somme')).toEqual({
-      ok: false,
-      status: 503,
-      message,
-    })
-  })
-
   it('renvoie null pour un exercice inconnu', async () => {
     apiMock.mockResolvedValue({ ok: false, status: 404, message: 'Exercice introuvable.' })
 

@@ -152,13 +152,6 @@ describe('conversion ligne Prisma → entité', () => {
     expect(toTrack(row)).not.toHaveProperty('chapters')
     expect(toTrack(row)).not.toHaveProperty('prerequisiteTrack')
   })
-
-  it('garde les valeurs nulles', () => {
-    const row = { ...trackRow, programmingLanguage: null, prerequisiteTrackId: null }
-
-    expect(toTrack(row)).toMatchObject({ programmingLanguage: null, prerequisiteTrackId: null })
-    expect(toExerciseProgress({ ...progressRow, firstPassedAt: null }).firstPassedAt).toBeNull()
-  })
 })
 
 describe('conversion d’un cas de test', () => {

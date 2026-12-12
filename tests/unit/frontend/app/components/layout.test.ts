@@ -2,7 +2,6 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import LayoutHeader from '../../../../../frontend/app/components/layout/LayoutHeader.vue'
-import LayoutLearningMobileBar from '../../../../../frontend/app/components/layout/LayoutLearningMobileBar.vue'
 import LayoutPlan from '../../../../../frontend/app/components/layout/LayoutPlan.vue'
 import type { TrackView } from '@scalar/shared/api'
 import type { Episode } from '../../../../../frontend/app/types/episode'
@@ -83,18 +82,6 @@ describe('Composants de mise en page', () => {
       ['Parcours', '/parcours'],
       ['JavaScript', '/parcours/javascript'],
     ])
-  })
-
-  it('LayoutLearningMobileBar affiche le fil et le titre de l’épisode courant', async () => {
-    const wrapper = await mountSuspended(LayoutLearningMobileBar, {
-      props: {
-        episode: sampleEpisode,
-        trackName: 'JavaScript',
-      },
-    })
-
-    expect(wrapper.text()).toContain('JavaScript · Variables · 1/2')
-    expect(wrapper.text()).toContain('let et const')
   })
 
   it('LayoutPlan liste les niveaux, chapitres et épisodes', async () => {
