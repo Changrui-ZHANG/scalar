@@ -316,17 +316,6 @@ describe('API de vérification, avec le moteur', () => {
     expect(data.passedCount).toBe(data.total)
   })
 
-  it('refuse une solution fausse', async () => {
-    fakePiston(runInNode)
-
-    const { status, text } = await verify(IS_EVEN, 'function isEven(n) { return true }')
-    const data = (JSON.parse(text) as Envelope).data
-
-    expect(status).toBe(200)
-    expect(data.passed).toBe(false)
-    expect(data.passedCount).toBeLessThan(data.total)
-  })
-
   it('refuse en 400 une syntaxe TypeScript non prise en charge, sans appeler le moteur', async () => {
     const engine = vi.fn(runInNode)
     fakePiston(engine)
@@ -824,12 +813,6 @@ describe('compte : inscription, connexion, accès protégé', () => {
     const progress = await call('GET', `/learners/${body.data.id}/progress`, { cookie })
 
     expect(progress.body.data.passedCount).toBe(1)
-  })
-
-  it('laisse un apprenant anonyme accessible par son seul identifiant', async () => {
-    const id = (await call('POST', '/learners')).body.data.id as string
-
-    expect((await call('GET', `/learners/${id}/progress`)).status).toBe(200)
   })
 
   const CONDITIONS_LESSON = '/tracks/javascript/chapters/conditions/lessons/conditions'

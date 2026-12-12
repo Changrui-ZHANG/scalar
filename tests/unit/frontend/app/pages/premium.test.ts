@@ -66,7 +66,7 @@ describe('page /premium', () => {
     expect(page.text()).toContain('Gérer mon abonnement')
   })
 
-  it('reconnaît un admin, Premium sans abonnement', async () => {
+  it('reconnaît un compte Premium sans abonnement', async () => {
     signIn({ ...account, role: 'learner' })
     vi.spyOn(billing, 'fetchSubscription').mockResolvedValue({ premium: true, subscription: null })
     const page = await mountSuspended(PremiumPage)

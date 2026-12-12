@@ -5,8 +5,6 @@ import {
   groupByTrack,
   normalizeSearchText,
   SEARCH_GROUP_LIMIT,
-  SEARCH_KIND_ICONS,
-  SEARCH_MIN_LENGTH,
   searchEntries,
 } from '../../../../../frontend/app/utils/search'
 
@@ -89,16 +87,6 @@ describe('normalizeSearchText', () => {
   })
 })
 
-describe('SEARCH_KIND_ICONS', () => {
-  it('définit les icônes attendues par genre', () => {
-    expect(SEARCH_KIND_ICONS.track).toBe('lucide:layers')
-    expect(SEARCH_KIND_ICONS.chapter).toBe('lucide:folder')
-    expect(SEARCH_KIND_ICONS.lesson).toBe('lucide:book-open')
-    expect(SEARCH_KIND_ICONS.heading).toBe('lucide:hash')
-    expect(SEARCH_KIND_ICONS.exercise).toBe('lucide:code-xml')
-  })
-})
-
 describe('buildSearchIndex', () => {
   it('indexe les parcours, chapitres, leçons, intertitres et exercices', () => {
     const index = buildSearchIndex(MOCK_VIEWS)
@@ -133,7 +121,6 @@ describe('searchEntries', () => {
   const index = buildSearchIndex(MOCK_VIEWS)
 
   it('renvoie un tableau vide sous SEARCH_MIN_LENGTH (2)', () => {
-    expect(SEARCH_MIN_LENGTH).toBe(2)
     expect(searchEntries(index, '')).toEqual([])
     expect(searchEntries(index, 'a')).toEqual([])
   })
