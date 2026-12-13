@@ -214,13 +214,13 @@ https://scalar.changrui.fr. Chaque version est un tag Git `v*` ; le workflow
 tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker stack deploy → test de fumée
 ```
 
-| Fichier             | Rôle                                                               |
-| ------------------- | ------------------------------------------------------------------ |
-| `compose.prod.yaml` | stack Swarm : Nginx, site, backoffice et backend (2 copies chacun) |
-| `deploy/infra.yaml` | PostgreSQL et Piston, hors Swarm (Piston exige `privileged`)       |
-| `deploy/nginx.conf` | `/api/v1` → backend, `/admin` → backoffice, le reste → site        |
-| `deploy/smoke.sh`   | vérifie un déploiement : `sh deploy/smoke.sh <domaine>`            |
-| `deploy/README.md`  | détail des commandes du serveur et des secrets GitHub              |
+| Fichier             | Rôle                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `compose.prod.yaml` | stack Swarm : Nginx, site, backoffice et backend (2 copies chacun)                                       |
+| `deploy/infra.yaml` | PostgreSQL, Piston, Umami et GlitchTip, hors Swarm (Piston exige `privileged`)                           |
+| `deploy/nginx.conf` | `/api/v1` → backend, `/admin` → backoffice, le reste → site ; `umami.<domaine>` et `glitchtip.<domaine>` |
+| `deploy/smoke.sh`   | vérifie un déploiement : `sh deploy/smoke.sh <domaine>`                                                  |
+| `deploy/README.md`  | détail des commandes du serveur et des secrets GitHub                                                    |
 
 ### Publier une version
 
@@ -258,7 +258,8 @@ tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker s
 ### Mettre en place un nouveau serveur
 
 Une seule fois, en root, sur un Ubuntu avec Docker, ports 80 et 443 libres et
-un enregistrement DNS `A` du domaine vers le serveur :
+des enregistrements DNS `A` du domaine, de `umami.<domaine>` et de
+`glitchtip.<domaine>` vers le serveur :
 
 1. **Swarm et réseau partagé**, sur une plage d'adresses à part (la plage par
    défaut de Swarm peut déjà être prise par les réseaux de Docker) :
@@ -278,12 +279,13 @@ un enregistrement DNS `A` du domaine vers le serveur :
 3. **Certificat HTTPS** :
    ```bash
    apt install -y certbot && mkdir -p /var/www/certbot
-   certbot certonly --standalone -d <domaine> -m <email> --agree-tos -n
+   certbot certonly --standalone -d <domaine> -d umami.<domaine> \
+     -d glitchtip.<domaine> -m <email> --agree-tos -n
    ```
 4. **GitHub** (_Settings → Environments → production_) : approbation
    obligatoire, tags `v*` seulement, variables `SSH_HOST`, `SSH_USER`,
    `DOMAIN`, secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`,
-   `JWT_SECRET` (et, facultatifs, les clés Stripe et `ANTHROPIC_API_KEY`) :
+   `JWT_SECRET`, `UMAMI_APP_SECRET`, `GLITCHTIP_SECRET_KEY` (et, facultatifs, les clés Stripe et `ANTHROPIC_API_KEY`) :
    voir `deploy/README.md`.
 5. **Premier tag**, puis, une fois le site en ligne, renouvellement du
    certificat à travers Nginx :
@@ -291,6 +293,11 @@ un enregistrement DNS `A` du domaine vers le serveur :
    certbot reconfigure --cert-name <domaine> --webroot -w /var/www/certbot \
      --deploy-hook 'docker exec $(docker ps -q -f name=scalar_nginx) nginx -s reload'
    ```
+6. **Comptes des outils** : Umami (`https://umami.<domaine>`) s'ouvre avec
+   `admin` / `umami`, à changer à la première connexion ; GlitchTip
+   (`https://glitchtip.<domaine>`) n'accepte pas d'inscription, le premier
+   compte se crée sur le serveur :
+   `docker compose -f ~/scalar/deploy/infra.yaml exec glitchtip ./manage.py createsuperuser`.
 
 ### Sur le serveur
 
