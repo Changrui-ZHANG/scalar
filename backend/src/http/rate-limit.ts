@@ -5,7 +5,11 @@ import { RATE_LIMIT_WINDOW_MS } from '../constants.ts'
 import { fail } from './envelope.ts'
 
 // Une instance = un compteur : la monter sur plusieurs routes les fait compter ensemble.
-export function perMinuteLimiter(limitPerMinute: number, message: string): RequestHandler {
+// La limite est relue à chaque requête : elle se change dans les Paramètres du backoffice.
+export function perMinuteLimiter(
+  limitPerMinute: () => Promise<number>,
+  message: string,
+): RequestHandler {
   return rateLimit({
     windowMs: RATE_LIMIT_WINDOW_MS,
     limit: limitPerMinute,

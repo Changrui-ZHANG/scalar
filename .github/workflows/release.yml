@@ -132,6 +132,7 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PRICE_MONTHLY: ${{ secrets.STRIPE_PRICE_MONTHLY }}
@@ -144,6 +145,7 @@ jobs:
             echo "JWT_SECRET=${JWT_SECRET}"
             echo "FRONTEND_URL=https://${DOMAIN}"
             echo "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}"
+            echo "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}"
             echo "STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}"
             echo "STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}"
             echo "STRIPE_PRICE_MONTHLY=${STRIPE_PRICE_MONTHLY}"

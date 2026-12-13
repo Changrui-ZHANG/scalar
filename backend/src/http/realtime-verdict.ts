@@ -36,7 +36,8 @@ export interface RealtimeDependencies {
   readonly tracks: TrackRepository
   readonly premium: PremiumService
   /** Verifications par minute et par adresse IP, comme la route HTTP, mais compteur a part. */
-  readonly executionRateLimit: number
+  /** Relue à chaque essai : la limite se change dans les Paramètres du backoffice. */
+  readonly executionRateLimit: () => Promise<number>
 }
 
 type Outgoing =
@@ -110,7 +111,7 @@ export class RealtimeVerdictGateway {
     send: (message: Outgoing) => void,
   ): Promise<void> {
     const message = this.parse(data)
-    this.countAttempt(clientIp(req))
+    await this.countAttempt(clientIp(req))
     const sessionUser = await sessionUserOf(this.deps.session, req)
     const learnerId = message.learnerId ?? sessionUser?.id
     if (learnerId !== undefined) {
@@ -174,10 +175,11 @@ export class RealtimeVerdictGateway {
     throw new Refusal(400, MESSAGES.invalidRequest)
   }
 
-  private countAttempt(ip: string): void {
+  private async countAttempt(ip: string): Promise<void> {
+    const limit = await this.deps.executionRateLimit()
     const now = Date.now()
     const recent = (this.attempts.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-    if (recent.length >= this.deps.executionRateLimit) {
+    if (recent.length >= limit) {
       this.attempts.set(ip, recent)
       throw new Refusal(429, MESSAGES.tooManyExecutions)
     }

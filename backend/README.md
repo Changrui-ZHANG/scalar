@@ -94,12 +94,15 @@ requêtes par minute et par adresse IP (30 par défaut), puis `429` avec `Retry-
 ### Exercices générés par l'IA
 
 `POST /admin/chapters/:chapterId/exercises/generate` avec `{ "topic": "…", "level"?: "…" }` :
-Claude (`AI_MODEL`, `claude-opus-5-5` par défaut) rédige consigne, code de départ, solution,
-indices et cas de test. Le backend revalide cette sortie avec les règles d'une saisie admin,
+le modèle choisi dans l'onglet **Paramètres** du backoffice (par défaut : OpenRouter,
+`meta/muse-ember-1.1:free`, gratuit ; ou Claude) rédige consigne, code de départ, solution,
+indices et cas de test. Fournisseur et modèle sont relus à chaque génération ; avant tout
+enregistrement, `AI_PROVIDER` et `AI_MODEL` donnent les valeurs par défaut. Le backend revalide cette sortie avec les règles d'une saisie admin,
 l'enregistre en **brouillon** marqué `generatedByAi`, puis vérifie aussitôt la solution avec le
 moteur (`solutionCheck`, `null` si Piston est injoignable). Rien n'est publié sans l'admin.
 
-La clé `ANTHROPIC_API_KEY` est facultative et ne quitte jamais le backend. Sans elle, hors
+Les clés `OPENROUTER_API_KEY` et `ANTHROPIC_API_KEY` sont facultatives et ne quittent jamais le
+backend ; elles ne se règlent pas depuis le backoffice. Sans celle du fournisseur choisi, hors
 production, un faux générateur rend un exercice d'exemple fixe (gratuit, hors ligne : utile pour
 essayer l'admin ou faire la démo sans réseau) ; en production, la route répond `503`. Une sortie inexploitable donne `502`.
 

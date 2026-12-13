@@ -23,9 +23,13 @@ const schema = z.object({
   AUTH_ACCOUNT_ATTEMPTS_LIMIT: z.coerce.number().int().positive().default(20),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
-  // Vide vaut absent : sans cle, seule la generation d'exercices par IA repond 503.
-  ANTHROPIC_API_KEY: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
-  AI_MODEL: z.string().default('claude-opus-5-5'),
+  // Fournisseur et modele d'IA par defaut ; le backoffice les change ensuite (onglet Parametres).
+  AI_PROVIDER: z.enum(['openrouter', 'anthropic']).default('openrouter'),
+  // Absent : le modele par defaut du fournisseur (DEFAULT_AI_MODELS).
+  AI_MODEL: optionalSecret,
+  // Sans la cle du fournisseur choisi, seule la generation d'exercices par IA repond 503.
+  OPENROUTER_API_KEY: optionalSecret,
+  ANTHROPIC_API_KEY: optionalSecret,
   // Sans l'un des quatre, le paiement Premium repond 503 ; le verrou Premium, lui, s'applique toujours.
   STRIPE_SECRET_KEY: optionalSecret,
   STRIPE_WEBHOOK_SECRET: optionalSecret,

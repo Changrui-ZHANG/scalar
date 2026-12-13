@@ -39,6 +39,14 @@ describe('admin : utilisateurs et métriques', () => {
     const res = await fetch(`${base}${path}`, { headers: cookie ? { cookie } : {} })
     return { status: res.status, body: (await res.json()) as Envelope }
   }
+  const send = async (method: string, path: string, body: unknown, cookie: string) => {
+    const res = await fetch(`${base}${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', cookie },
+      body: JSON.stringify(body),
+    })
+    return { status: res.status, body: (await res.json()) as Envelope }
+  }
   const login = async (email: string) => {
     const res = await fetch(`${base}/auth/login`, {
       method: 'POST',
@@ -153,6 +161,99 @@ describe('admin : utilisateurs et métriques', () => {
       passedExercises: 0,
       certificates: 0,
       subscriptions: { active: 1, past_due: 0, canceled: 0 },
+    })
+  })
+
+  it('crée un compte d’apprenant, qui peut ensuite se connecter', async () => {
+    const created = await send(
+      'POST',
+      '/admin/users',
+      { email: ' Neo@Example.com ', password: PASSWORD },
+      adminCookie,
+    )
+
+    expect(created.status).toBe(201)
+    expect(created.body.data).toMatchObject({ email: 'neo@example.com', role: 'learner' })
+    expect(await login('neo@example.com')).toMatch(/=/)
+  })
+
+  it('refuse un email déjà pris (409) et un mot de passe trop court (400)', async () => {
+    const taken = await send(
+      'POST',
+      '/admin/users',
+      { email: 'ada@example.com', password: PASSWORD },
+      adminCookie,
+    )
+    const short = await send(
+      'POST',
+      '/admin/users',
+      { email: 'court@example.com', password: 'abc' },
+      adminCookie,
+    )
+
+    expect(taken).toMatchObject({ status: 409, body: { error: MESSAGES.emailTaken } })
+    expect(short).toMatchObject({ status: 400, body: { error: MESSAGES.invalidPassword } })
+  })
+
+  it('réserve la création de compte à un admin', async () => {
+    const body = { email: 'intrus@example.com', password: PASSWORD }
+
+    expect((await send('POST', '/admin/users', body, '')).status).toBe(401)
+    expect((await send('POST', '/admin/users', body, learnerCookie)).status).toBe(403)
+  })
+
+  describe('paramètres', () => {
+    const SETTINGS = {
+      aiProvider: 'openrouter',
+      aiModel: 'openrouter/free',
+      executionRateLimit: 1_000,
+      learnerCreationRateLimit: 1,
+      authAttemptsLimit: 1_000,
+      authIpAttemptsLimit: 1_000,
+      authAccountAttemptsLimit: 1_000,
+    }
+
+    it('sont réservés à un admin', async () => {
+      expect((await call('/admin/settings')).status).toBe(401)
+      expect((await call('/admin/settings', learnerCookie)).status).toBe(403)
+      expect((await send('PUT', '/admin/settings', SETTINGS, learnerCookie)).status).toBe(403)
+    })
+
+    it('renvoient les valeurs par défaut, puis celles enregistrées', async () => {
+      const before = await call('/admin/settings', adminCookie)
+      expect(before.body.data.settings).toEqual(before.body.data.defaults)
+      expect(before.body.data.services).toEqual({
+        openrouter: false,
+        anthropic: false,
+        stripe: false,
+        glitchtip: false,
+      })
+
+      const saved = await send('PUT', '/admin/settings', SETTINGS, adminCookie)
+      const after = await call('/admin/settings', adminCookie)
+
+      expect(saved).toMatchObject({ status: 200, body: { data: SETTINGS } })
+      expect(after.body.data.settings).toEqual(SETTINGS)
+    })
+
+    it('appliquent aussitôt une nouvelle limite de débit', async () => {
+      await send('PUT', '/admin/settings', SETTINGS, adminCookie)
+      const create = () => fetch(`${base}/learners`, { method: 'POST' })
+
+      expect((await create()).status).toBe(201)
+      expect((await create()).status).toBe(429)
+    })
+
+    it('refusent en 400 une valeur invalide, en nommant le champ', async () => {
+      const { status, body } = await send(
+        'PUT',
+        '/admin/settings',
+        { ...SETTINGS, executionRateLimit: 0 },
+        adminCookie,
+      )
+
+      expect(status).toBe(400)
+      expect(body.error).toMatch(/^executionRateLimit/)
     })
   })
 })

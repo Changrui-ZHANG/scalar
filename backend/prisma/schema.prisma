@@ -381,3 +381,22 @@ model Placement {
   @@index([userId])
   @@map("placement")
 }
+
+/// Reglages modifiables depuis le backoffice (onglet Parametres) : une seule ligne, id = 1.
+/// Absente tant qu'aucun admin n'a enregistre : les valeurs de l'environnement s'appliquent.
+/// Jamais de secret ici (cles d'API, mots de passe) : ils restent dans l'environnement.
+model Settings {
+  id                       Int      @id @default(1)
+  /// `openrouter` ou `anthropic` (controle CHECK).
+  aiProvider               String   @map("ai_provider")
+  /// Identifiant du modele chez ce fournisseur : « meta/muse-ember-1.1:free », « claude-opus-5-5 »…
+  aiModel                  String   @map("ai_model")
+  executionRateLimit       Int      @map("execution_rate_limit")
+  learnerCreationRateLimit Int      @map("learner_creation_rate_limit")
+  authAttemptsLimit        Int      @map("auth_attempts_limit")
+  authIpAttemptsLimit      Int      @map("auth_ip_attempts_limit")
+  authAccountAttemptsLimit Int      @map("auth_account_attempts_limit")
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("settings")
+}

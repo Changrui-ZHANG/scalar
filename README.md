@@ -285,7 +285,7 @@ des enregistrements DNS `A` du domaine, de `umami.<domaine>` et de
 4. **GitHub** (_Settings → Environments → production_) : approbation
    obligatoire, tags `v*` seulement, variables `SSH_HOST`, `SSH_USER`,
    `DOMAIN`, secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `POSTGRES_PASSWORD`,
-   `JWT_SECRET`, `UMAMI_APP_SECRET`, `GLITCHTIP_SECRET_KEY` (et, facultatifs, les clés Stripe et `ANTHROPIC_API_KEY`) :
+   `JWT_SECRET`, `UMAMI_APP_SECRET`, `GLITCHTIP_SECRET_KEY` (et, facultatifs, les clés Stripe, `OPENROUTER_API_KEY` et `ANTHROPIC_API_KEY`) :
    voir `deploy/README.md`.
 5. **Premier tag**, puis, une fois le site en ligne, renouvellement du
    certificat à travers Nginx :

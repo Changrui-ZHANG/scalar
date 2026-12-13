@@ -1,6 +1,7 @@
 import { buildServer } from './app.ts'
 import { config } from './config.ts'
 import { PREMIUM_CHAPTER_LEVELS } from './constants.ts'
+import { DEFAULT_AI_MODELS } from './entity/settings.entity.ts'
 import { isDatabaseUp, prisma } from './database/client.ts'
 import { migrateDatabase } from './database/migrate.ts'
 import { isContentEmpty, seedDatabase } from './database/seed.ts'
@@ -17,20 +18,22 @@ import { PrismaExerciseRepository } from './repository/prisma-exercise.repositor
 import { PrismaLessonRepository } from './repository/prisma-lesson.repository.ts'
 import { PrismaPlacementRepository } from './repository/prisma-placement.repository.ts'
 import { PrismaProgressRepository } from './repository/prisma-progress.repository.ts'
+import { PrismaSettingsRepository } from './repository/prisma-settings.repository.ts'
 import { PrismaQuestionnaireRepository } from './repository/prisma-questionnaire.repository.ts'
 import { PrismaTrackRepository } from './repository/prisma-track.repository.ts'
 import { PrismaSubscriptionRepository } from './repository/prisma-subscription.repository.ts'
 import { PrismaUserRepository } from './repository/prisma-user.repository.ts'
 import { InMemoryProgressRepository } from './repository/progress.repository.ts'
 import { InMemoryQuestionnaireRepository } from './repository/questionnaire.repository.ts'
+import { InMemorySettingsRepository } from './repository/settings.repository.ts'
 import { InMemorySubscriptionRepository } from './repository/subscription.repository.ts'
 import { InMemoryTrackRepository } from './repository/track.repository.ts'
 import { InMemoryUserRepository } from './repository/user.repository.ts'
 import { createBillingGateway } from './service/billing-gateway.factory.ts'
 import { ensureConfiguredAdmin } from './service/configured-admin.service.ts'
 import { hasJavascriptRuntime } from './service/execution.service.ts'
-import { createExerciseGenerator } from './service/exercise-generator.factory.ts'
 import { Argon2PasswordHasher } from './service/password-hasher.service.ts'
+import { SettingsService } from './service/settings.service.ts'
 
 // Au plus tôt : une erreur du démarrage part elle aussi vers GlitchTip.
 startErrorTracking(config.GLITCHTIP_DSN, config.NODE_ENV)
@@ -68,6 +71,30 @@ const repositories =
       }
 
 const hasher = new Argon2PasswordHasher()
+
+const billingGateway = createBillingGateway(config)
+
+// Valeurs de l'environnement, tant qu'aucun admin n'a enregistré l'onglet Paramètres.
+const settings = new SettingsService(
+  config.CONTENT_SOURCE === 'mock'
+    ? new InMemorySettingsRepository()
+    : new PrismaSettingsRepository(prisma),
+  {
+    aiProvider: config.AI_PROVIDER,
+    aiModel: config.AI_MODEL ?? DEFAULT_AI_MODELS[config.AI_PROVIDER],
+    executionRateLimit: config.EXECUTION_RATE_LIMIT,
+    learnerCreationRateLimit: config.LEARNER_CREATION_RATE_LIMIT,
+    authAttemptsLimit: config.AUTH_ATTEMPTS_LIMIT,
+    authIpAttemptsLimit: config.AUTH_IP_ATTEMPTS_LIMIT,
+    authAccountAttemptsLimit: config.AUTH_ACCOUNT_ATTEMPTS_LIMIT,
+  },
+  {
+    openrouter: Boolean(config.OPENROUTER_API_KEY),
+    anthropic: Boolean(config.ANTHROPIC_API_KEY),
+    stripe: billingGateway !== null,
+    glitchtip: Boolean(config.GLITCHTIP_DSN),
+  },
+)
 
 async function prepareDatabase(): Promise<void> {
   try {
@@ -120,8 +147,10 @@ const scalar = buildServer({
   hasher,
   isDatabaseUp,
   apiDocs: config.NODE_ENV !== 'production',
-  exerciseGenerator: createExerciseGenerator(config),
-  billingGateway: createBillingGateway(config),
+  settings,
+  aiKeys: { openrouter: config.OPENROUTER_API_KEY, anthropic: config.ANTHROPIC_API_KEY },
+  nodeEnv: config.NODE_ENV,
+  billingGateway,
 })
 
 export const viteNodeApp = scalar.app

@@ -54,19 +54,19 @@ Comptes des outils, après le premier déploiement :
 
 Settings → Environments → `production` : approbation obligatoire, tags `v*` seulement.
 
-| Type                | Nom                                                                                                              | Valeur                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Variable            | `SSH_HOST`                                                                                                       | IP du serveur                                                                 |
-| Variable            | `SSH_USER`                                                                                                       | `deploy`                                                                      |
-| Variable            | `DOMAIN`                                                                                                         | domaine du site, sans `https://`                                              |
-| Secret              | `SSH_PRIVATE_KEY`                                                                                                | clé privée de déploiement                                                     |
-| Secret              | `SSH_KNOWN_HOSTS`                                                                                                | sortie de `ssh-keyscan <IP-du-serveur>`                                       |
-| Secret              | `POSTGRES_PASSWORD`                                                                                              | `openssl rand -hex 32` (hexadécimal : placé tel quel dans l'URL de connexion) |
-| Secret              | `JWT_SECRET`                                                                                                     | `openssl rand -hex 32`                                                        |
-| Secret              | `UMAMI_APP_SECRET`                                                                                               | `openssl rand -hex 32`                                                        |
-| Secret              | `GLITCHTIP_SECRET_KEY`                                                                                           | `openssl rand -hex 32`                                                        |
-| Secret (facultatif) | `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503                           |
-| Secret (facultatif) | `GLITCHTIP_DSN`                                                                                                  | DSN du projet GlitchTip du backend ; vide : erreurs seulement journalisées    |
+| Type                | Nom                                                                                                                                    | Valeur                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Variable            | `SSH_HOST`                                                                                                                             | IP du serveur                                                                 |
+| Variable            | `SSH_USER`                                                                                                                             | `deploy`                                                                      |
+| Variable            | `DOMAIN`                                                                                                                               | domaine du site, sans `https://`                                              |
+| Secret              | `SSH_PRIVATE_KEY`                                                                                                                      | clé privée de déploiement                                                     |
+| Secret              | `SSH_KNOWN_HOSTS`                                                                                                                      | sortie de `ssh-keyscan <IP-du-serveur>`                                       |
+| Secret              | `POSTGRES_PASSWORD`                                                                                                                    | `openssl rand -hex 32` (hexadécimal : placé tel quel dans l'URL de connexion) |
+| Secret              | `JWT_SECRET`                                                                                                                           | `openssl rand -hex 32`                                                        |
+| Secret              | `UMAMI_APP_SECRET`                                                                                                                     | `openssl rand -hex 32`                                                        |
+| Secret              | `GLITCHTIP_SECRET_KEY`                                                                                                                 | `openssl rand -hex 32`                                                        |
+| Secret (facultatif) | `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503                           |
+| Secret (facultatif) | `GLITCHTIP_DSN`                                                                                                                        | DSN du projet GlitchTip du backend ; vide : erreurs seulement journalisées    |
 
 Les paquets ghcr.io restent privés : le serveur s'y connecte à chaque déploiement avec le jeton du workflow.
 

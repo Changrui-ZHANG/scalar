@@ -44,7 +44,9 @@ tags:
   - name: Admin — leçons
   - name: Admin — exercices
   - name: Admin — utilisateurs et métriques
-    description: Lecture seule.
+    description: Lecture, et création de comptes d'apprenant.
+  - name: Admin — paramètres
+    description: Fournisseur et modèle d'IA, limites anti-abus, état des services configurés.
 
 paths:
   /:
@@ -1407,6 +1409,130 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/ContentUnavailable' }
+    post:
+      tags: [Admin — utilisateurs et métriques]
+      summary: Créer un compte d'apprenant
+      description: |
+        Mêmes règles d'email et de mot de passe qu'une inscription. Jamais un admin : ce rôle
+        ne se donne que par `npm run admin:promote` sur le serveur.
+      operationId: adminCreateUser
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201':
+          description: Le compte créé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data: { $ref: '#/components/schemas/AdminAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+
+  /admin/settings:
+    get:
+      tags: [Admin — paramètres]
+      summary: Les paramètres, leurs valeurs par défaut et l'état des services
+      description: |
+        Sans enregistrement, `settings` vaut `defaults` (valeurs de l'environnement).
+        `services` dit seulement si chaque service est configuré, jamais ses clés.
+      operationId: adminReadSettings
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Les paramètres.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data:
+                    type: object
+                    required: [settings, defaults, services]
+                    properties:
+                      settings: { $ref: '#/components/schemas/Settings' }
+                      defaults: { $ref: '#/components/schemas/Settings' }
+                      services:
+                        type: object
+                        required: [openrouter, anthropic, stripe, glitchtip]
+                        properties:
+                          openrouter: { type: boolean }
+                          anthropic: { type: boolean }
+                          stripe: { type: boolean }
+                          glitchtip: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+    put:
+      tags: [Admin — paramètres]
+      summary: Enregistrer les paramètres
+      description: S'applique aussitôt, aux deux copies du backend.
+      operationId: adminUpdateSettings
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+      responses:
+        '200':
+          description: Les paramètres enregistrés.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data: { $ref: '#/components/schemas/Settings' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+
+  /admin/settings/free-models:
+    get:
+      tags: [Admin — paramètres]
+      summary: Les modèles gratuits d'OpenRouter qui savent répondre en JSON
+      description: Lue en direct chez OpenRouter ; ceux à schéma JSON imposé d'abord.
+      operationId: adminFreeModels
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Les modèles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, contextLength, structuredOutputs]
+                      properties:
+                        id: { type: string, example: 'openrouter/free' }
+                        name: { type: string }
+                        contextLength: { type: integer }
+                        structuredOutputs: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/AiUnavailable' }
 
   /admin/metrics:
     get:
@@ -1576,6 +1702,26 @@ components:
 
     Id: { type: integer, minimum: 1, maximum: 2147483647 }
     LearnerId: { type: string, format: uuid }
+    Settings:
+      type: object
+      required:
+        [
+          aiProvider,
+          aiModel,
+          executionRateLimit,
+          learnerCreationRateLimit,
+          authAttemptsLimit,
+          authIpAttemptsLimit,
+          authAccountAttemptsLimit,
+        ]
+      properties:
+        aiProvider: { type: string, enum: [openrouter, anthropic] }
+        aiModel: { type: string, example: 'openrouter/free' }
+        executionRateLimit: { type: integer, minimum: 1, maximum: 10000 }
+        learnerCreationRateLimit: { type: integer, minimum: 1, maximum: 10000 }
+        authAttemptsLimit: { type: integer, minimum: 1, maximum: 10000 }
+        authIpAttemptsLimit: { type: integer, minimum: 1, maximum: 10000 }
+        authAccountAttemptsLimit: { type: integer, minimum: 1, maximum: 10000 }
     Slug:
       type: string
       pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'

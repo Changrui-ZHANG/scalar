@@ -4,7 +4,7 @@ import type { Request, Response } from 'express'
 import { z } from 'zod'
 
 import { MESSAGES } from '../constants.ts'
-import { badRequest, ok } from '../http/envelope.ts'
+import { badRequest, fail, ok } from '../http/envelope.ts'
 import { contentUnavailable } from '../http/errors.ts'
 import type { AdminUsersService } from '../service/admin-users.service.ts'
 
@@ -13,7 +13,7 @@ const filterSchema = z.object({
   subscription: z.enum([...SUBSCRIPTION_STATUSES, 'none']).optional(),
 })
 
-/** Monte sous /api/v1/admin, donc derriere requireAdmin. Lecture seule. */
+/** Monte sous /api/v1/admin, donc derriere requireAdmin. Lecture, et creation de comptes d'apprenant. */
 export class AdminUsersController {
   private readonly service: AdminUsersService
 
@@ -34,6 +34,24 @@ export class AdminUsersController {
     }
   }
 
+  async createUser(req: Request, res: Response) {
+    try {
+      const outcome = await this.service.createUser(req.body)
+      if (outcome.status === 'invalid') {
+        badRequest(res, outcome.message)
+        return
+      }
+      if (outcome.status === 'email-taken') {
+        fail(res, 409, MESSAGES.emailTaken)
+        return
+      }
+      res.status(201)
+      ok(res, outcome.account)
+    } catch (error: unknown) {
+      contentUnavailable(res, error)
+    }
+  }
+
   async metrics(_req: Request, res: Response) {
     try {
       ok(res, await this.service.metrics())
@@ -45,6 +63,7 @@ export class AdminUsersController {
   buildRouter() {
     const router = Router()
     router.get('/users', this.listUsers.bind(this))
+    router.post('/users', this.createUser.bind(this))
     router.get('/metrics', this.metrics.bind(this))
     return router
   }
