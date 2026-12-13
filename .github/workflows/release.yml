@@ -109,6 +109,14 @@ jobs:
           scp deploy/infra.yaml deploy/nginx.conf "$SERVER:scalar/deploy/"
           scp piston/setup.sh "$SERVER:scalar/piston/"
 
+      # Avant tout docker pull : une connexion restée d'un déploiement précédent porte un jeton expiré,
+      # que ghcr.io refuse même pour une image publique.
+      - name: Connexion a ghcr.io
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh "$SERVER" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+
       - name: Demarrer PostgreSQL, Piston, Umami et GlitchTip
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
@@ -145,10 +153,7 @@ jobs:
           } | ssh "$SERVER" "docker secret inspect scalar_env_$VERSION >/dev/null 2>&1 || docker secret create scalar_env_$VERSION -"
 
       - name: Deployer la stack
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          printf '%s' "$GHCR_TOKEN" | ssh "$SERVER" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           NGINX_CONFIG=$(sha256sum deploy/nginx.conf | cut -c1-12)
           # shellcheck disable=SC2029
           ssh "$SERVER" "cd scalar && \
