@@ -1,19 +1,35 @@
 import Anthropic from '@anthropic-ai/sdk'
 
-import type { Config } from '../config.ts'
+import type { Settings } from '../entity/settings.entity.ts'
 import { ClaudeExerciseGenerator } from './claude-exercise-generator.ts'
 import type { ExerciseGenerator } from './exercise-generator.ts'
 import { FakeExerciseGenerator } from './fake-exercise-generator.ts'
+import { OpenRouterExerciseGenerator } from './openrouter-exercise-generator.ts'
 
-type AiSettings = Pick<Config, 'NODE_ENV' | 'AI_MODEL'> & Partial<Pick<Config, 'ANTHROPIC_API_KEY'>>
+/** Clés lues dans l'environnement : jamais en base, jamais modifiables depuis le backoffice. */
+export interface AiKeys {
+  readonly openrouter?: string | undefined
+  readonly anthropic?: string | undefined
+}
 
-/** Jamais le faux en production : il y creerait des exercices d'exemple en silence. */
-export function createExerciseGenerator(settings: AiSettings): ExerciseGenerator | null {
-  if (settings.ANTHROPIC_API_KEY) {
-    return new ClaudeExerciseGenerator(
-      new Anthropic({ apiKey: settings.ANTHROPIC_API_KEY }),
-      settings.AI_MODEL,
-    )
+/**
+ * Le générateur du fournisseur choisi dans les Paramètres, s'il a sa clé.
+ * Sans clé : le faux hors production, null en production (la génération répond alors 503),
+ * car le faux y créerait des exercices d'exemple en silence.
+ */
+export function createExerciseGenerator(
+  settings: Pick<Settings, 'aiProvider' | 'aiModel'>,
+  keys: AiKeys,
+  nodeEnv: string,
+): ExerciseGenerator | null {
+  if (settings.aiProvider === 'openrouter' && keys.openrouter) {
+    return new OpenRouterExerciseGenerator(keys.openrouter, settings.aiModel)
   }
-  return settings.NODE_ENV === 'production' ? null : new FakeExerciseGenerator()
+  if (settings.aiProvider === 'anthropic' && keys.anthropic) {
+    return new ClaudeExerciseGenerator(new Anthropic({ apiKey: keys.anthropic }), settings.aiModel)
+  }
+  if (nodeEnv === 'production') {
+    return null
+  }
+  return new FakeExerciseGenerator()
 }

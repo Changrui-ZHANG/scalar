@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { fakeHasher } from '../../../../fixtures/backend/auth.fixtures.ts'
 import { PAST, subscription } from '../../../../fixtures/backend/premium.fixtures.ts'
 import { InMemoryCertificateRepository } from '../../../../../backend/src/repository/certificate.repository.ts'
 import { InMemoryProgressRepository } from '../../../../../backend/src/repository/progress.repository.ts'
@@ -15,7 +16,7 @@ async function setup() {
   const subscriptions = new InMemorySubscriptionRepository()
   const progress = new InMemoryProgressRepository()
   const certificates = new InMemoryCertificateRepository()
-  const service = new AdminUsersService(users, subscriptions, progress, certificates)
+  const service = new AdminUsersService(users, subscriptions, progress, certificates, fakeHasher)
   return { users, subscriptions, progress, certificates, service }
 }
 
@@ -165,5 +166,39 @@ describe('AdminUsersService.metrics', () => {
       certificates: 1,
       subscriptions: { active: 2, past_due: 1, canceled: 0 },
     })
+  })
+})
+
+describe('AdminUsersService.createUser', () => {
+  it('crée un apprenant, email en minuscules et mot de passe haché', async () => {
+    const { users, service } = await setup()
+
+    const outcome = await service.createUser({
+      email: ' Neo@Example.com ',
+      password: 'mot de passe',
+    })
+
+    expect(outcome).toMatchObject({
+      status: 'created',
+      account: { email: 'neo@example.com', role: 'learner' },
+    })
+    expect((await users.findByEmail('neo@example.com'))?.passwordHash).toBe('hash:mot de passe')
+  })
+
+  it('refuse un email pris, un email invalide et un mot de passe trop court', async () => {
+    const { users, service } = await setup()
+    await register(users, 'ada@example.com')
+
+    expect(
+      await service.createUser({ email: 'ada@example.com', password: 'mot de passe' }),
+    ).toEqual({
+      status: 'email-taken',
+    })
+    expect(
+      (await service.createUser({ email: 'pas-un-email', password: 'mot de passe' })).status,
+    ).toBe('invalid')
+    expect((await service.createUser({ email: 'neo@example.com', password: 'abc' })).status).toBe(
+      'invalid',
+    )
   })
 })

@@ -11,6 +11,7 @@ import { createExerciseGenerator } from '../../../../../backend/src/service/exer
 import type { ExerciseBrief } from '../../../../../backend/src/service/exercise-generator.ts'
 import { ExerciseGenerationService } from '../../../../../backend/src/service/exercise-generation.service.ts'
 import { FakeExerciseGenerator } from '../../../../../backend/src/service/fake-exercise-generator.ts'
+import { OpenRouterExerciseGenerator } from '../../../../../backend/src/service/openrouter-exercise-generator.ts'
 
 const BRIEF: ExerciseBrief = {
   topic: 'Somme des nombres pairs',
@@ -80,7 +81,7 @@ describe('FakeExerciseGenerator', () => {
       const service = new ExerciseGenerationService(
         repository,
         new AdminContentService(repository, () => new Date(), runInNode),
-        generator,
+        async () => generator,
       )
 
       const outcome = await service.generate(10, { topic: 'Somme des nombres pairs' })
@@ -94,19 +95,28 @@ describe('FakeExerciseGenerator', () => {
 })
 
 describe('createExerciseGenerator', () => {
-  const env = { AI_MODEL: 'claude-opus-5-5', NODE_ENV: 'development' }
+  const openrouter = { aiProvider: 'openrouter', aiModel: 'openrouter/free' } as const
+  const anthropic = { aiProvider: 'anthropic', aiModel: 'claude-opus-5-5' } as const
+  const keys = { openrouter: 'sk-or-test', anthropic: 'sk-ant-test' }
 
-  it('appelle Claude quand une clé est configurée', () => {
-    expect(createExerciseGenerator({ ...env, ANTHROPIC_API_KEY: 'sk-ant-test' })).toBeInstanceOf(
+  it('suit le fournisseur choisi dans les Paramètres', () => {
+    expect(createExerciseGenerator(openrouter, keys, 'production')).toBeInstanceOf(
+      OpenRouterExerciseGenerator,
+    )
+    expect(createExerciseGenerator(anthropic, keys, 'production')).toBeInstanceOf(
       ClaudeExerciseGenerator,
     )
   })
 
-  it('sans clé, hors production : le faux générateur, gratuit et hors ligne', () => {
-    expect(createExerciseGenerator(env)).toBeInstanceOf(FakeExerciseGenerator)
+  it('sans la clé du fournisseur choisi, hors production : le faux générateur, gratuit et hors ligne', () => {
+    expect(
+      createExerciseGenerator(openrouter, { anthropic: 'sk-ant-test' }, 'development'),
+    ).toBeInstanceOf(FakeExerciseGenerator)
   })
 
-  it('sans clé, en production : aucun générateur, la route répond 503', () => {
-    expect(createExerciseGenerator({ ...env, NODE_ENV: 'production' })).toBeNull()
+  it('sans la clé du fournisseur choisi, en production : aucun générateur, la route répond 503', () => {
+    expect(
+      createExerciseGenerator(anthropic, { openrouter: 'sk-or-test' }, 'production'),
+    ).toBeNull()
   })
 })

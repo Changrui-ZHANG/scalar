@@ -66,7 +66,7 @@ const serviceWith = (
   new ExerciseGenerationService(
     repository,
     new AdminContentService(repository, () => NOW, execute),
-    generator,
+    async () => generator,
   )
 
 beforeEach(() => {

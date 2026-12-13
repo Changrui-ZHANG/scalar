@@ -1,10 +1,13 @@
 import type { SubscriptionPlan, SubscriptionStatus, UserRole } from '@scalar/shared/enums'
 
 import type { Subscription } from '../entity/subscription.entity.ts'
+import type { User } from '../entity/user.entity.ts'
 import type { CertificateRepository } from '../repository/certificate.repository.ts'
 import type { ProgressRepository } from '../repository/progress.repository.ts'
 import type { SubscriptionRepository } from '../repository/subscription.repository.ts'
 import type { UserRepository } from '../repository/user.repository.ts'
+import { parseCredentials } from './auth.service.ts'
+import type { PasswordHasher } from './password-hasher.service.ts'
 import { opensPremium } from './premium.service.ts'
 
 // Assez pour la soutenance sans pagination ; au-dela, la recherche par email resserre la liste.
@@ -30,6 +33,11 @@ export interface AccountView {
   } | null
 }
 
+export type CreateUserOutcome =
+  | { readonly status: 'created'; readonly account: AccountView }
+  | { readonly status: 'invalid'; readonly message: string }
+  | { readonly status: 'email-taken' }
+
 export interface Metrics {
   /** Role `learner`, anonymes compris. */
   readonly learners: number
@@ -47,6 +55,7 @@ export class AdminUsersService {
   private readonly subscriptions: SubscriptionRepository
   private readonly progress: ProgressRepository
   private readonly certificates: CertificateRepository
+  private readonly hasher: PasswordHasher
   private readonly now: () => Date
 
   constructor(
@@ -54,12 +63,14 @@ export class AdminUsersService {
     subscriptions: SubscriptionRepository,
     progress: ProgressRepository,
     certificates: CertificateRepository,
+    hasher: PasswordHasher,
     now: () => Date = () => new Date(),
   ) {
     this.users = users
     this.subscriptions = subscriptions
     this.progress = progress
     this.certificates = certificates
+    this.hasher = hasher
     this.now = now
   }
 
@@ -79,22 +90,29 @@ export class AdminUsersService {
     })
     return {
       total: matching.length,
-      users: matching.slice(0, ADMIN_USERS_LIMIT).map((u) => {
-        const subscription = subscriptions.get(u.id) ?? null
-        return {
-          id: u.id,
-          email: u.email!,
-          role: u.role,
-          createdAt: u.createdAt,
-          premium: opensPremium(u.role, subscription, now),
-          subscription: subscription && {
-            status: subscription.status,
-            plan: subscription.plan,
-            currentPeriodEnd: subscription.currentPeriodEnd,
-          },
-        }
-      }),
+      users: matching
+        .slice(0, ADMIN_USERS_LIMIT)
+        .map((u) => toAccountView(u, subscriptions.get(u.id) ?? null, now)),
     }
+  }
+
+  /**
+   * Compte d'apprenant créé par un admin (mêmes règles d'email et de mot de passe qu'une inscription).
+   * Jamais un admin : ce rôle ne se donne que par `npm run admin:promote` sur le serveur.
+   */
+  async createUser(body: unknown): Promise<CreateUserOutcome> {
+    const parsed = parseCredentials(body)
+    if (!parsed.ok) {
+      return { status: 'invalid', message: parsed.error }
+    }
+    const created = await this.users.create({
+      email: parsed.credentials.email,
+      passwordHash: await this.hasher.hash(parsed.credentials.password),
+    })
+    if (!created) {
+      return { status: 'email-taken' }
+    }
+    return { status: 'created', account: toAccountView(created, null, this.now()) }
   }
 
   async metrics(): Promise<Metrics> {
@@ -122,5 +140,21 @@ export class AdminUsersService {
 
   private async subscriptionsByUser(): Promise<ReadonlyMap<string, Subscription>> {
     return new Map((await this.subscriptions.listAll()).map((s) => [s.userId, s]))
+  }
+}
+
+// Seul appel sur un compte inscrit : email n'y est jamais nul.
+function toAccountView(user: User, subscription: Subscription | null, now: Date): AccountView {
+  return {
+    id: user.id,
+    email: user.email!,
+    role: user.role,
+    createdAt: user.createdAt,
+    premium: opensPremium(user.role, subscription, now),
+    subscription: subscription && {
+      status: subscription.status,
+      plan: subscription.plan,
+      currentPeriodEnd: subscription.currentPeriodEnd,
+    },
   }
 }

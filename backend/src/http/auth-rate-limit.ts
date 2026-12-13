@@ -4,13 +4,14 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { AUTH_ATTEMPTS_WINDOW_MS, MESSAGES } from '../constants.ts'
 import { fail } from './envelope.ts'
 
+/** Relues à chaque requête : elles se changent dans les Paramètres du backoffice. */
 export interface AuthAttemptsLimits {
   /** Une IP sur un email. */
-  readonly pair: number
+  readonly pair: () => Promise<number>
   /** Une IP, tous emails confondus : contre le password spraying. */
-  readonly ip: number
+  readonly ip: () => Promise<number>
   /** Un email, toutes IP confondues : contre une attaque distribuee sur un compte. */
-  readonly account: number
+  readonly account: () => Promise<number>
 }
 
 const emailOf = (req: Request): string => {
@@ -22,7 +23,7 @@ const emailOf = (req: Request): string => {
 const ipOf = (req: Request): string => ipKeyGenerator(req.ip ?? '')
 
 function failedAttemptsLimiter(
-  limit: number,
+  limit: () => Promise<number>,
   keyGenerator: (req: Request) => string,
   skip?: (req: Request) => boolean,
 ): RequestHandler {

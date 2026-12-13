@@ -9,6 +9,7 @@ import type { Config } from './config.ts'
 import { MAX_BODY_BYTES, MESSAGES } from './constants.ts'
 import { ExecutionController } from './controller/execution.controller.ts'
 import { AdminContentController } from './controller/admin-content.controller.ts'
+import { AdminSettingsController } from './controller/admin-settings.controller.ts'
 import { AdminUsersController } from './controller/admin-users.controller.ts'
 import { AuthController } from './controller/auth.controller.ts'
 import { BillingController } from './controller/billing.controller.ts'
@@ -18,6 +19,7 @@ import { LearnerController } from './controller/learner.controller.ts'
 import { LessonController } from './controller/lesson.controller.ts'
 import { QuestionnaireController } from './controller/questionnaire.controller.ts'
 import { TrackController } from './controller/track.controller.ts'
+import { DEFAULT_AI_MODELS } from './entity/settings.entity.ts'
 import { serveApiDocs } from './http/api-docs.ts'
 import { errorHandler, routeNotFound } from './http/errors.ts'
 import { learnerAccess } from './http/learner-access.ts'
@@ -34,6 +36,7 @@ import type { LessonRepository } from './repository/lesson.repository.ts'
 import type { PlacementRepository } from './repository/placement.repository.ts'
 import type { ProgressRepository } from './repository/progress.repository.ts'
 import type { QuestionnaireRepository } from './repository/questionnaire.repository.ts'
+import { InMemorySettingsRepository } from './repository/settings.repository.ts'
 import type { SubscriptionRepository } from './repository/subscription.repository.ts'
 import type { TrackRepository } from './repository/track.repository.ts'
 import type { UserRepository } from './repository/user.repository.ts'
@@ -42,6 +45,8 @@ import { AdminUsersService } from './service/admin-users.service.ts'
 import type { BillingGateway } from './service/billing-gateway.ts'
 import { BillingService } from './service/billing.service.ts'
 import type { ExerciseGenerator } from './service/exercise-generator.ts'
+import { createExerciseGenerator } from './service/exercise-generator.factory.ts'
+import type { AiKeys } from './service/exercise-generator.factory.ts'
 import { ExerciseGenerationService } from './service/exercise-generation.service.ts'
 import { AuthService } from './service/auth.service.ts'
 import { CertificateService } from './service/certificate.service.ts'
@@ -53,6 +58,7 @@ import type { PasswordHasher } from './service/password-hasher.service.ts'
 import { PremiumService } from './service/premium.service.ts'
 import { QuestionnaireService } from './service/questionnaire.service.ts'
 import { SessionTokenService } from './service/session-token.service.ts'
+import { SettingsService } from './service/settings.service.ts'
 import { TrackService } from './service/track.service.ts'
 
 export interface AppDependencies {
@@ -70,6 +76,11 @@ export interface AppDependencies {
   /** Niveaux de chapitre reserves au Premium ; les autres sont ouverts a tous. */
   readonly premiumLevels: readonly ChapterLevel[]
   readonly contentSource: Config['CONTENT_SOURCE']
+  /**
+   * Parametres du backoffice. Absent (tests) : en memoire, avec pour defauts les limites
+   * ci-dessous ; sinon, ces limites ne servent pas (main.ts les passe en defauts du service).
+   */
+  readonly settings?: SettingsService
   /** Executions par minute et par adresse IP, toutes routes qui executent confondues. */
   readonly executionRateLimit: number
   /** Apprenants anonymes crees par minute et par adresse IP. */
@@ -84,7 +95,12 @@ export interface AppDependencies {
   readonly isDatabaseUp: () => Promise<boolean>
   /** Swagger UI sur /api/v1/docs : jamais en production, il donnerait la carte de l'API admin. */
   readonly apiDocs?: boolean
-  /** Absent sans cle d'API : la generation d'exercices repond alors 503. */
+  /**
+   * Cles d'IA de l'environnement : le generateur suit alors le fournisseur des Parametres.
+   * Absentes (tests) : `exerciseGenerator` sert tel quel, et sans lui la generation repond 503.
+   */
+  readonly aiKeys?: AiKeys
+  readonly nodeEnv?: string
   readonly exerciseGenerator?: ExerciseGenerator | null
   /** Absent sans cle Stripe : le paiement Premium repond alors 503. */
   readonly billingGateway?: BillingGateway | null
@@ -124,6 +140,39 @@ export function buildServer(deps: AppDependencies): ScalarServer {
     new BillingService(users, deps.subscriptions, premium, deps.billingGateway ?? null),
     session,
   )
+  const settings =
+    deps.settings ??
+    new SettingsService(
+      new InMemorySettingsRepository(),
+      {
+        aiProvider: 'openrouter',
+        aiModel: DEFAULT_AI_MODELS.openrouter,
+        executionRateLimit: deps.executionRateLimit,
+        learnerCreationRateLimit: deps.learnerCreationRateLimit,
+        authAttemptsLimit: deps.authAttemptsLimit,
+        authIpAttemptsLimit: deps.authIpAttemptsLimit,
+        authAccountAttemptsLimit: deps.authAccountAttemptsLimit,
+      },
+      {
+        openrouter: false,
+        anthropic: false,
+        stripe: Boolean(deps.billingGateway),
+        glitchtip: false,
+      },
+    )
+  // Relues a chaque requete : un changement dans les Parametres s'applique aussitot.
+  const executionRateLimit = async () => (await settings.current()).executionRateLimit
+  const learnerCreationRateLimit = async () => (await settings.current()).learnerCreationRateLimit
+  async function exerciseGeneratorFor(): Promise<ExerciseGenerator | null> {
+    if (deps.aiKeys === undefined) {
+      return deps.exerciseGenerator ?? null
+    }
+    return createExerciseGenerator(
+      await settings.current(),
+      deps.aiKeys,
+      deps.nodeEnv ?? 'production',
+    )
+  }
   const exerciseService = new ExerciseService(tracks, exercises)
   const realtime = new RealtimeVerdictGateway({
     session,
@@ -131,7 +180,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
     exercises: exerciseService,
     tracks,
     premium,
-    executionRateLimit: deps.executionRateLimit,
+    executionRateLimit,
   })
   const app = express()
   secure(app)
@@ -148,12 +197,9 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/admin/exercises/:exerciseId/verifications',
       '/api/v1/admin/chapters/:chapterId/exercises/generate',
     ],
-    perMinuteLimiter(deps.executionRateLimit, MESSAGES.tooManyExecutions),
+    perMinuteLimiter(executionRateLimit, MESSAGES.tooManyExecutions),
   )
-  app.post(
-    '/api/v1/learners',
-    perMinuteLimiter(deps.learnerCreationRateLimit, MESSAGES.tooManyLearners),
-  )
+  app.post('/api/v1/learners', perMinuteLimiter(learnerCreationRateLimit, MESSAGES.tooManyLearners))
   // Apres les limites de debit : un flot de requetes n'interroge pas la base pour chacune.
   app.use(
     ['/api/v1/learners/:learnerId/progress', '/api/v1/learners/:learnerId/certificates'],
@@ -198,21 +244,22 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   const generation = new ExerciseGenerationService(
     deps.adminContent,
     adminContent,
-    deps.exerciseGenerator ?? null,
+    exerciseGeneratorFor,
   )
   app.use('/api/v1/admin', new AdminContentController(adminContent, generation).buildRouter())
   app.use(
     '/api/v1/admin',
     new AdminUsersController(
-      new AdminUsersService(users, deps.subscriptions, progress, deps.certificates),
+      new AdminUsersService(users, deps.subscriptions, progress, deps.certificates, deps.hasher),
     ).buildRouter(),
   )
+  app.use('/api/v1/admin', new AdminSettingsController(settings).buildRouter())
   app.use(
     '/api/v1',
     new AuthController(session, learners, {
-      pair: deps.authAttemptsLimit,
-      ip: deps.authIpAttemptsLimit,
-      account: deps.authAccountAttemptsLimit,
+      pair: async () => (await settings.current()).authAttemptsLimit,
+      ip: async () => (await settings.current()).authIpAttemptsLimit,
+      account: async () => (await settings.current()).authAccountAttemptsLimit,
     }).buildRouter(),
   )
   app.use('/api/v1', billing.buildRouter())

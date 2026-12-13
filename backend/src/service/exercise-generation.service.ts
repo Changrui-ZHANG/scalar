@@ -33,16 +33,17 @@ function freeSlug(wanted: string, taken: ReadonlySet<string>): string {
 export class ExerciseGenerationService {
   private readonly content: AdminContentRepository
   private readonly admin: AdminContentService
-  private readonly generator: ExerciseGenerator | null
+  /** Relu à chaque génération : le fournisseur et le modèle se changent dans les Paramètres. */
+  private readonly generatorFor: () => Promise<ExerciseGenerator | null>
 
   constructor(
     content: AdminContentRepository,
     admin: AdminContentService,
-    generator: ExerciseGenerator | null,
+    generatorFor: () => Promise<ExerciseGenerator | null>,
   ) {
     this.content = content
     this.admin = admin
-    this.generator = generator
+    this.generatorFor = generatorFor
   }
 
   async generate(chapterId: number, body: unknown): Promise<AdminOutcome<GeneratedDraft>> {
@@ -58,12 +59,13 @@ export class ExerciseGenerationService {
     if (!track?.programmingLanguage) {
       return { status: 'no-language' }
     }
-    if (!this.generator) {
+    const generator = await this.generatorFor()
+    if (!generator) {
       return { status: 'ai-unavailable' }
     }
     const existing = await this.content.listExercises(chapterId)
     const takenSlugs = existing.map((e) => e.slug)
-    const output = await this.generator.generate({
+    const output = await generator.generate({
       topic: parsed.data.topic,
       level: parsed.data.level ?? chapter.level,
       language: track.programmingLanguage,
