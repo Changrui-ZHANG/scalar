@@ -7,14 +7,14 @@ tag v1.2.0 → CI → images ghcr.io:v1.2.0 → approbation → SSH → docker s
 | Fichier | Rôle |
 |---|---|
 | `compose.prod.yaml` | stack Swarm : Nginx, site, backoffice, backend (2 copies chacun, rolling update, rollback automatique) |
-| `deploy/infra.yaml` | hors Swarm : PostgreSQL et Piston (Piston exige `privileged`, que Swarm ignore) |
-| `deploy/nginx.conf` | reverse proxy : `/api/v1` → backend, `/admin` → backoffice, le reste → site |
+| `deploy/infra.yaml` | hors Swarm : PostgreSQL et Piston (Piston exige `privileged`, que Swarm ignore), Umami et GlitchTip |
+| `deploy/nginx.conf` | reverse proxy : `/api/v1` → backend, `/admin` → backoffice, le reste → site ; `umami.<domaine>` et `glitchtip.<domaine>` |
 | `deploy/smoke.sh` | vérifie un déploiement : `sh deploy/smoke.sh <domaine>` |
 | `.github/workflows/release.yml` | publie et déploie à chaque tag `v*` |
 
 ## 1. Préparer le serveur (une seule fois)
 
-Ubuntu 24.04 avec Docker, ports 80 et 443 libres, un enregistrement DNS `A` du domaine vers le serveur.
+Ubuntu 24.04 avec Docker, ports 80 et 443 libres, des enregistrements DNS `A` du domaine, de `umami.<domaine>` et de `glitchtip.<domaine>` vers le serveur.
 
 ```bash
 # Swarm
@@ -30,7 +30,7 @@ chown -R deploy:deploy /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
 # Certificat HTTPS (Nginx ne le demande pas lui-même)
 apt install -y certbot
 mkdir -p /var/www/certbot
-certbot certonly --standalone -d <domaine> -m <email> --agree-tos -n
+certbot certonly --standalone -d <domaine> -d umami.<domaine> -d glitchtip.<domaine> -m <email> --agree-tos -n
 ```
 
 Après le premier déploiement, faire renouveler le certificat à travers Nginx, sans l'arrêter :
@@ -39,6 +39,16 @@ Après le premier déploiement, faire renouveler le certificat à travers Nginx,
 certbot reconfigure --cert-name <domaine> --webroot -w /var/www/certbot \
   --deploy-hook 'docker exec $(docker ps -q -f name=scalar_nginx) nginx -s reload'
 ```
+
+Un certificat déjà émis pour le seul domaine s'étend aux sous-domaines à travers Nginx, sans l'arrêter :
+`certbot certonly --webroot -w /var/www/certbot --expand --cert-name <domaine> -d <domaine> -d umami.<domaine> -d glitchtip.<domaine>`.
+Nginx ne démarre pas tant que le certificat ne couvre pas les trois noms.
+
+Comptes des outils, après le premier déploiement :
+
+- Umami (`https://umami.<domaine>`) : `admin` / `umami`, mot de passe à changer à la première connexion.
+- GlitchTip (`https://glitchtip.<domaine>`) : inscription fermée, premier compte créé sur le serveur :
+  `docker compose -f ~/scalar/deploy/infra.yaml exec glitchtip ./manage.py createsuperuser`
 
 ## 2. Configurer GitHub
 
@@ -53,6 +63,8 @@ Settings → Environments → `production` : approbation obligatoire, tags `v*` 
 | Secret | `SSH_KNOWN_HOSTS` | sortie de `ssh-keyscan <IP-du-serveur>` |
 | Secret | `POSTGRES_PASSWORD` | `openssl rand -hex 32` (hexadécimal : placé tel quel dans l'URL de connexion) |
 | Secret | `JWT_SECRET` | `openssl rand -hex 32` |
+| Secret | `UMAMI_APP_SECRET` | `openssl rand -hex 32` |
+| Secret | `GLITCHTIP_SECRET_KEY` | `openssl rand -hex 32` |
 | Secret (facultatif) | `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503 |
 
 Les paquets ghcr.io restent privés : le serveur s'y connecte à chaque déploiement avec le jeton du workflow.
