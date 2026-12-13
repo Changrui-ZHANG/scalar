@@ -124,13 +124,31 @@ describe('page de création d’un exercice', () => {
       expect(generateButton(wrapper).attributes('disabled')).toBeDefined()
     })
 
-    it('génère un brouillon à partir du titre, puis l’ouvre pour le relire', async () => {
+    it('est placé juste au-dessus du titre', async () => {
+      const html = (await mountPage()).html()
+
+      expect(html.indexOf('Générer avec l’IA')).toBeGreaterThan(-1)
+      expect(html.indexOf('Générer avec l’IA')).toBeLessThan(html.indexOf('>Titre'))
+    })
+
+    it('remplit le formulaire avec l’exercice proposé par l’IA, sans rien enregistrer', async () => {
       const wrapper = await mountPage()
-      await typeTitle(wrapper, 'Somme d’un tableau')
+      await typeTitle(wrapper, 'Aire d’un rectangle')
       apiMock.mockResolvedValue({
         ok: true,
         data: {
-          exercise: { ...EXERCISE, generatedByAi: true },
+          exercise: {
+            slug: 'aire-rectangle',
+            title: 'Titre reformulé par l’IA',
+            instructions: 'Écris `aire(longueur, largeur)`.',
+            functionName: 'aire',
+            starterCode: 'function aire(longueur, largeur) {}',
+            solutionCode: 'function aire(longueur, largeur) { return longueur * largeur }',
+            hints: ['Multiplie.'],
+            testCases: [
+              { arguments: [5, 4], expectedResult: 20, description: null, isHidden: false },
+            ],
+          },
           solutionCheck: { passed: true, checks: [], stderr: '' },
         },
       })
@@ -139,9 +157,49 @@ describe('page de création d’un exercice', () => {
       await flushPromises()
 
       const [path, options] = apiMock.mock.lastCall as [string, { method: string; body: unknown }]
-      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/generate'])
-      expect(options.body).toEqual({ topic: 'Somme d’un tableau' })
-      await vi.waitFor(() => expect(currentPath()).toBe(EXERCISE_URL))
+      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/draft'])
+      expect(options.body).toEqual({ topic: 'Aire d’un rectangle' })
+      expect(currentPath()).toBe(`${CHAPTER_URL}/exercices/nouveau`)
+      const value = (selector: string) => (wrapper.find(selector).element as HTMLInputElement).value
+      expect(value('input[placeholder="Aire d’un rectangle"]')).toBe('Aire d’un rectangle')
+      expect(value('input[placeholder="area"]')).toBe('aire')
+      const code = wrapper.findAllComponents(CodeField).map((c) => c.props('modelValue'))
+      expect(code).toContain('function aire(longueur, largeur) { return longueur * largeur }')
+      expect(code).toContain('Écris `aire(longueur, largeur)`.')
+      expect(wrapper.html()).toContain('[5,4]')
+    })
+
+    it('crée ensuite l’exercice avec la marque de l’IA', async () => {
+      const wrapper = await mountPage()
+      await typeTitle(wrapper, 'Aire d’un rectangle')
+      apiMock.mockResolvedValue({
+        ok: true,
+        data: {
+          exercise: {
+            slug: 'aire-rectangle',
+            title: 'Aire',
+            instructions: 'Écris `aire`.',
+            functionName: 'aire',
+            starterCode: 'function aire(a, b) {}',
+            solutionCode: 'function aire(a, b) { return a * b }',
+            hints: [],
+            testCases: [
+              { arguments: [5, 4], expectedResult: 20, description: null, isHidden: false },
+            ],
+          },
+          solutionCheck: { passed: true, checks: [], stderr: '' },
+        },
+      })
+      await generateButton(wrapper).trigger('click')
+      await flushPromises()
+      apiMock.mockResolvedValue({ ok: true, data: EXERCISE })
+
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+
+      const [path, options] = apiMock.mock.lastCall as [string, { body: Record<string, unknown> }]
+      expect(path).toBe('/admin/chapters/2/exercises')
+      expect(options.body).toMatchObject({ functionName: 'aire', generatedByAi: true })
     })
 
     it('reste sur la page, titre conservé, si l’IA est indisponible', async () => {

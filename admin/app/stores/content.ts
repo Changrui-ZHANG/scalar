@@ -123,7 +123,10 @@ export const useContentStore = defineStore('content', () => {
     )
   }
 
-  async function updateExercise(id: number, input: ExerciseInput): Promise<SaveResult<Exercise>> {
+  async function updateExercise(
+    id: number,
+    { generatedByAi: _, ...input }: ExerciseInput,
+  ): Promise<SaveResult<Exercise>> {
     return toSaveResult(
       await api<Exercise>(`/admin/exercises/${id}`, {
         method: 'PATCH',
@@ -146,6 +149,15 @@ export const useContentStore = defineStore('content', () => {
 
   const generateExercise = (chapterId: number, topic: string): Promise<ApiResult<GeneratedDraft>> =>
     api<GeneratedDraft>(`/admin/chapters/${chapterId}/exercises/generate`, {
+      method: 'POST',
+      body: { topic },
+    })
+
+  const proposeExercise = (
+    chapterId: number,
+    topic: string,
+  ): Promise<ApiResult<ExerciseProposal>> =>
+    api<ExerciseProposal>(`/admin/chapters/${chapterId}/exercises/draft`, {
       method: 'POST',
       body: { topic },
     })
@@ -176,6 +188,7 @@ export const useContentStore = defineStore('content', () => {
     setExerciseStatus,
     checkSolution,
     generateExercise,
+    proposeExercise,
   }
 })
 

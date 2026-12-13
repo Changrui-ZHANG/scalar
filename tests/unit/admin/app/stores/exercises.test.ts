@@ -101,6 +101,16 @@ describe('store des exercices', () => {
     expect(body).toEqual({ topic: 'Somme d’un tableau' })
   })
 
+  it('demande à l’IA de quoi remplir le formulaire, sans rien créer', async () => {
+    apiMock.mockResolvedValue({ ok: true, data: { exercise: {}, solutionCheck: null } })
+
+    await useContentStore().proposeExercise(7, 'Aire d’un rectangle')
+
+    const { path, method, body } = lastCall()
+    expect([method, path]).toEqual(['POST', '/admin/chapters/7/exercises/draft'])
+    expect(body).toEqual({ topic: 'Aire d’un rectangle' })
+  })
+
   it('renvoie null pour un exercice inconnu', async () => {
     apiMock.mockResolvedValue({ ok: false, status: 404, message: 'Exercice introuvable.' })
 

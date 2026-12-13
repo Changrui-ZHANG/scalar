@@ -196,6 +196,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/admin/exercises/:exerciseId/solution-check',
       '/api/v1/admin/exercises/:exerciseId/verifications',
       '/api/v1/admin/chapters/:chapterId/exercises/generate',
+      '/api/v1/admin/chapters/:chapterId/exercises/draft',
     ],
     perMinuteLimiter(executionRateLimit, MESSAGES.tooManyExecutions),
   )

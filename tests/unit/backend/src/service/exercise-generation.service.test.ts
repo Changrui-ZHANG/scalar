@@ -220,3 +220,60 @@ describe('ExerciseGenerationService : brouillon généré par l’IA', () => {
     expect(await repository.listExercises(JS_CHAPTER)).toHaveLength(1)
   })
 })
+
+describe('ExerciseGenerationService : proposition pour remplir le formulaire', () => {
+  it('renvoie l’exercice rédigé et le verdict de sa solution, sans rien enregistrer', async () => {
+    const proposal = saved(await serviceWith().propose(JS_CHAPTER, { topic: 'somme' }))
+
+    expect(proposal.exercise).toMatchObject({ slug: 'somme-tableau', functionName: 'somme' })
+    expect(proposal.exercise.testCases).toHaveLength(2)
+    expect(proposal.solutionCheck).toMatchObject({ passed: true })
+    expect(await repository.listExercises(JS_CHAPTER)).toHaveLength(1)
+  })
+
+  it('donne à l’IA le titre tapé par l’admin comme sujet', async () => {
+    await serviceWith().propose(JS_CHAPTER, { topic: 'Aire d’un rectangle' })
+
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({ topic: 'Aire d’un rectangle' }))
+  })
+
+  it('signale une solution de l’IA qui échoue à ses propres cas', async () => {
+    generate.mockResolvedValue({ ...AI_EXERCISE, solutionCode: 'function somme() { return 1 }' })
+
+    const proposal = saved(await serviceWith().propose(JS_CHAPTER, { topic: 'somme' }))
+
+    expect(proposal.solutionCheck).toMatchObject({ passed: false })
+  })
+
+  it('propose un slug libre dans le chapitre', async () => {
+    generate.mockResolvedValue({ ...AI_EXERCISE, slug: 'deja-la' })
+
+    const proposal = saved(await serviceWith().propose(JS_CHAPTER, { topic: 'somme' }))
+
+    expect(proposal.exercise.slug).toBe('deja-la-2')
+  })
+
+  it('verdict null si le moteur est en panne : la proposition reste', async () => {
+    const down = async (): Promise<ExecutionResult> => {
+      throw new EngineUnavailableError(new Error('panne'))
+    }
+
+    const proposal = saved(await serviceWith(down).propose(JS_CHAPTER, { topic: 'somme' }))
+
+    expect(proposal).toMatchObject({ exercise: { slug: 'somme-tableau' }, solutionCheck: null })
+  })
+
+  it('rejette une sortie de l’IA inutilisable', async () => {
+    generate.mockResolvedValue(null)
+
+    expect(await serviceWith().propose(JS_CHAPTER, { topic: 'somme' })).toEqual({
+      status: 'ai-output-invalid',
+    })
+  })
+
+  it('répond « IA indisponible » sans clé', async () => {
+    expect(await serviceWith(runInNode, null).propose(JS_CHAPTER, { topic: 'somme' })).toEqual({
+      status: 'ai-unavailable',
+    })
+  })
+})

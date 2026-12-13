@@ -1306,6 +1306,53 @@ paths:
         '502': { $ref: '#/components/responses/AiOutputInvalid' }
         '503': { $ref: '#/components/responses/AiUnavailable' }
 
+  /admin/chapters/{chapterId}/exercises/draft:
+    post:
+      tags: [Admin — exercices]
+      summary: Proposer un exercice rédigé par l'IA à partir d'un titre, sans l'enregistrer
+      description: >-
+        L'IA (fournisseur choisi dans les Paramètres, OpenRouter par défaut) rédige la consigne,
+        le code de départ, la solution, les indices et les cas de test ; le moteur vérifie aussitôt
+        la solution sur ces cas. Rien n'est enregistré : le backoffice remplit son formulaire.
+      operationId: adminProposeExercise
+      parameters:
+        - $ref: '#/components/parameters/ChapterId'
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [topic]
+              properties:
+                topic:
+                  type: string
+                  maxLength: 500
+                  examples: ['Aire d’un rectangle']
+                level:
+                  $ref: '#/components/schemas/ChapterLevel'
+                  description: Par défaut, le niveau du chapitre.
+      responses:
+        '200':
+          description: Proposition ; `solutionCheck` dit si la solution de l'IA passe ses cas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+                properties:
+                  data: { $ref: '#/components/schemas/ExerciseProposal' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/ContentUnavailable' }
+        '502': { $ref: '#/components/responses/AiOutputInvalid' }
+        '503': { $ref: '#/components/responses/AiUnavailable' }
+
   /admin/exercises/{exerciseId}/solution-check:
     post:
       tags: [Admin — exercices]
@@ -2541,6 +2588,10 @@ components:
           default: []
           description: Remplace tous les cas existants.
           items: { $ref: '#/components/schemas/TestCase' }
+        generatedByAi:
+          type: boolean
+          default: false
+          description: Vrai pour un exercice repris d'une proposition de l'IA.
     ExerciseChanges:
       type: object
       additionalProperties: false
@@ -2581,6 +2632,25 @@ components:
         exercise: { $ref: '#/components/schemas/AdminExercise' }
         solutionCheck:
           description: Vérification de la solution de l'IA ; null si le moteur était injoignable.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [passed, checks, stderr]
+              properties:
+                passed: { type: boolean }
+                checks:
+                  type: array
+                  items: { $ref: '#/components/schemas/VerificationCheck' }
+                stderr: { type: string }
+    ExerciseProposal:
+      type: object
+      required: [exercise, solutionCheck]
+      properties:
+        exercise:
+          description: Prêt à créer tel quel ; rien n'est encore enregistré.
+          allOf: [{ $ref: '#/components/schemas/NewExercise' }]
+        solutionCheck:
+          description: Verdict de la solution de l'IA sur ses cas ; null si le moteur était injoignable.
           oneOf:
             - type: 'null'
             - type: object
