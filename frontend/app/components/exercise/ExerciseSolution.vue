@@ -3,6 +3,7 @@
 // Sans compte : l'offre Premium d'emblée. Connecté : « Afficher » la demande au serveur,
 // seul juge de l'abonnement (403 : l'offre à la place).
 import type { PublicExercise } from '@scalar/shared/api'
+import { trackEvent } from '~/services/analytics'
 import { fetchSolution } from '~/services/tracks'
 import { useAuthStore } from '~/stores/auth'
 
@@ -28,6 +29,10 @@ async function show() {
   try {
     code.value = await fetchSolution(exercise)
     status.value = 'shown'
+    trackEvent('solution-affichee', {
+      parcours: exercise.track.slug,
+      exercice: `${exercise.chapter.slug}/${exercise.slug}`,
+    })
   } catch (error: unknown) {
     const httpStatus = apiErrorStatus(error)
     status.value = httpStatus === 401 || httpStatus === 403 ? 'denied' : 'error'

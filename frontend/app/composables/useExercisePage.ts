@@ -2,6 +2,7 @@ import { computed, onMounted, ref, toValue, watch } from 'vue'
 import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import type { LessonDetail, PublicExercise, TrackView } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
+import { trackEvent } from '~/services/analytics'
 import { fetchExercise, fetchLesson, fetchTrack } from '~/services/tracks'
 import { useCompletion } from './useCompletion'
 import { usePreferencesStore } from '~/stores/preferences'
@@ -82,6 +83,10 @@ export async function useExercisePage(): Promise<ExercisePage> {
   function revealHint(): void {
     const hintsCount = exercise.value.hints?.length ?? 0
     preferencesStore.revealHint(key.value, hintsCount)
+    trackEvent('indice-affiche', {
+      parcours: trackSlug,
+      exercice: `${chapterSlug}/${exerciseSlug}`,
+    })
   }
 
   const lessons = ref<readonly LessonDetail[] | null>(null)

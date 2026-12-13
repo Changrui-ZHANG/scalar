@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Account, Credentials } from '~/types/account'
+import { trackEvent } from '~/services/analytics'
 import * as authService from '~/services/auth'
 import { forgetLearnerId, readLearnerId, saveLearnerId } from '~/services/learnerId'
 import { createLearner, fetchLearnerProgress } from '~/services/learners'
@@ -30,6 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(credentials: Credentials): Promise<void> {
     account.value = await authService.login(credentials, readLearnerId())
     forgetLearnerId()
+    trackEvent('connexion')
     await syncServerProgress()
   }
 
@@ -37,6 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function register(credentials: Credentials): Promise<void> {
     account.value = await authService.register(credentials, readLearnerId())
     forgetLearnerId()
+    trackEvent('inscription')
     await syncServerProgress()
   }
 

@@ -5,6 +5,7 @@ import type { ProgrammingLanguage } from '@scalar/shared/enums'
 import type { SandboxSeed } from '~/types/storage'
 import { SANDBOX_SEED_STORAGE_KEY } from '~/utils/storage'
 import { usePreferencesStore } from '~/stores/preferences'
+import { trackEvent } from '~/services/analytics'
 import { executeCode } from '~/services/executions'
 import { isCodeTooLarge, CODE_TOO_LARGE_MESSAGE, runErrorMessage } from '~/utils/execution'
 
@@ -93,6 +94,7 @@ export function useSandbox(): SandboxRunState {
         programmingLanguage: language.value,
       })
       result.value = res
+      trackEvent('bac-a-sable-execute', { langage: language.value })
     } catch (err) {
       error.value = runErrorMessage(err as Record<string, unknown>, 'run')
     } finally {
