@@ -83,9 +83,9 @@ defineExpose({ saveNow })
     <div v-if="generate" class="flex flex-wrap items-center gap-3">
       <UButton
         icon="i-lucide-sparkles"
-        :label="generatedByAi ? 'Généré par l’IA : à relire' : 'Générer avec l’IA'"
+        :label="generatedByAi ? 'Générer par l’IA' : 'Générer avec l’IA'"
         :color="generatedByAi ? 'warning' : 'neutral'"
-        :variant="generatedByAi ? 'subtle' : 'outline'"
+        :variant="generatedByAi ? 'solid' : 'outline'"
         :loading="generating"
         :disabled="!state.title.trim() || generating"
         @click="onGenerate"

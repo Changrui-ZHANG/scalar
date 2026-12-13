@@ -392,12 +392,12 @@ describe('page d’édition d’un exercice', () => {
   it('signale un brouillon généré par l’IA, à relire', async () => {
     serve({ ...EXERCISE, generatedByAi: true })
 
-    expect((await mountPage()).text()).toContain('Généré par l’IA')
+    expect((await mountPage()).text()).toContain('Générer par l’IA')
   })
 
-  describe('« Généré par l’IA : à relire »', () => {
+  describe('« Générer par l’IA »', () => {
     const aiButton = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
-      wrapper.findAll('button').find((b) => b.text().includes('Généré par l’IA : à relire'))
+      wrapper.findAll('button').find((b) => b.text().includes('Générer par l’IA'))
 
     it('est un bouton placé juste au-dessus du bloc de l’exercice, plus dans la barre du haut', async () => {
       serve({ ...EXERCISE, generatedByAi: true })
@@ -406,9 +406,18 @@ describe('page d’édition d’un exercice', () => {
       expect(aiButton(wrapper)).toBeDefined()
       const form = wrapper.find('form')
       const html = form.html()
-      expect(html).toContain('Généré par l’IA : à relire')
-      expect(html.indexOf('Généré par l’IA : à relire')).toBeLessThan(html.indexOf('>Titre'))
-      expect(wrapper.text().split('Généré par l’IA').length - 1).toBe(1)
+      expect(html).toContain('Générer par l’IA')
+      expect(html.indexOf('Générer par l’IA')).toBeLessThan(html.indexOf('>Titre'))
+      expect(wrapper.text().split('Générer par l’IA').length - 1).toBe(1)
+    })
+
+    it('est actif dès l’ouverture de la page, en vrai bouton plein', async () => {
+      serve({ ...EXERCISE, generatedByAi: true })
+      const button = aiButton(await mountPage())!
+
+      expect(button.attributes('disabled')).toBeUndefined()
+      expect(button.attributes('type')).toBe('button')
+      expect(button.classes()).toContain('bg-warning')
     })
 
     it('remplace « Générer avec l’IA » : un seul bouton d’IA', async () => {
@@ -456,7 +465,7 @@ describe('page d’édition d’un exercice', () => {
   })
 
   it('ne signale rien pour un exercice écrit à la main', async () => {
-    expect((await mountPage()).text()).not.toContain('Généré par l’IA')
+    expect((await mountPage()).text()).not.toContain('Générer par l’IA')
   })
 
   it('hors démo : pas de retour à la démo', async () => {
