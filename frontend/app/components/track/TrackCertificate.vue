@@ -3,6 +3,7 @@
 // exercices du parcours réussis. Le serveur revérifie tout avant de le délivrer.
 import type { TrackView } from '@scalar/shared/api'
 import type { Certificate } from '~/types/certificate'
+import { trackEvent } from '~/services/analytics'
 import { issueCertificate } from '~/services/certificates'
 import { readLearnerId } from '~/services/learnerId'
 import { fetchLearnerProgress } from '~/services/learners'
@@ -64,6 +65,7 @@ async function onSubmit() {
   loading.value = true
   try {
     certificate.value = await issueCertificate(id, track.track.slug, holderName.value.trim())
+    trackEvent('certificat-delivre', { parcours: track.track.slug })
   } catch (err) {
     error.value = apiErrorMessage(err, 'Le certificat n’a pas pu être délivré. Réessayez.')
     needsPremium.value = apiErrorStatus(err) === 403 && /Premium/.test(error.value)

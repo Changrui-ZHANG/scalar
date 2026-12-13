@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { VerificationResult } from '@scalar/shared/api'
 import type { PublicQuestion, QuestionnaireResult } from '~/types/questionnaire'
+import { trackEvent } from '~/services/analytics'
 import { submitQuestionnaire, tryQuestionCode } from '~/services/questionnaire'
 import { useAuthStore } from '~/stores/auth'
 import { apiErrorMessage } from '~/utils/apiError'
@@ -78,6 +79,10 @@ export function useQuestionnaire(questions: Ref<readonly PublicQuestion[]>) {
       // Rattaché au compte, ou à l'apprenant anonyme de ce navigateur.
       const headers = await useAuthStore().learnerHeaders()
       result.value = await submitQuestionnaire({ choices: choiceList, submissions }, headers)
+      trackEvent('positionnement-termine', {
+        niveau: result.value.level,
+        score: result.value.score,
+      })
     } catch (err) {
       error.value = apiErrorMessage(err, 'Le résultat n’a pas pu être calculé. Réessayez.')
     } finally {

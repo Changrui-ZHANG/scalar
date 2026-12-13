@@ -15,6 +15,7 @@ import type {
   ResultTab,
   RunPending,
 } from '~/types/exercise'
+import { trackEvent } from '~/services/analytics'
 import { executeCode } from '~/services/executions'
 import { verifyExercise } from '~/services/tracks'
 import { forgetLearnerId } from '~/services/learnerId'
@@ -143,6 +144,12 @@ export function useExerciseRun(
       const res = await verifyAndRecord()
       verification.value = res
       execution.value = res.execution
+      // Chaque essai, réussi ou non : le nombre d'essais avant réussite mesure la difficulté.
+      trackEvent('exercice-verifie', {
+        parcours: tr.value.track.slug,
+        exercice: `${ex.value.chapter.slug}/${ex.value.slug}`,
+        reussi: res.passed,
+      })
 
       if (res.passed) {
         const episodes = listEpisodes(tr.value)

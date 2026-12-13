@@ -1,6 +1,7 @@
 import { toValue, type MaybeRefOrGetter } from 'vue'
 import type { TrackView } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
+import { trackEvent } from '~/services/analytics'
 import { sendEvent } from '~/services/events'
 import { forgetLearnerId } from '~/services/learnerId'
 import { completeLesson } from '~/services/learners'
@@ -90,6 +91,7 @@ export function useCompletion(track: MaybeRefOrGetter<TrackView>): CompletionAct
           track: episode.trackSlug,
           chapter: chapterSlug,
         })
+        trackEvent('chapitre-termine', { parcours: episode.trackSlug, chapitre: chapterSlug })
       }
     }
   }

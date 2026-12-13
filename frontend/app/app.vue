@@ -14,6 +14,21 @@ useHead({
   ],
 })
 
+// Mesure d'audience Umami, en production seulement. Le script reçoit le nonce de la page
+// (nuxt-security), seule façon de passer la CSP ; il suit ensuite seul les changements de page.
+const { umamiScriptUrl, umamiWebsiteId } = useRuntimeConfig().public
+if (umamiScriptUrl && umamiWebsiteId) {
+  useHead({
+    script: [
+      {
+        src: umamiScriptUrl,
+        defer: true,
+        'data-website-id': umamiWebsiteId,
+      },
+    ],
+  })
+}
+
 // Données structurées communes à tout le site.
 useSchemaOrg([
   defineWebSite({ name: 'Scalar' }),

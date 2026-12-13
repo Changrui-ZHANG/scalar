@@ -3,6 +3,7 @@
 // Stripe renvoie ici après le paiement : /premium?checkout=success (ou cancel).
 import type { SubscriptionPlan, SubscriptionView } from '~/types/billing'
 import { usePageSeo } from '~/composables/usePageSeo'
+import { trackEvent } from '~/services/analytics'
 import { fetchSubscription, openBillingPortal, startCheckout } from '~/services/billing'
 import { useAuthStore } from '~/stores/auth'
 import { apiErrorMessage } from '~/utils/apiError'
@@ -78,7 +79,10 @@ async function choose(plan: SubscriptionPlan) {
   error.value = null
   pending.value = plan
   try {
-    window.location.assign(await startCheckout(plan))
+    const checkoutUrl = await startCheckout(plan)
+    // Avant de quitter le site pour la page de paiement Stripe.
+    trackEvent('premium-paiement', { formule: plan })
+    window.location.assign(checkoutUrl)
   } catch (err) {
     error.value = apiErrorMessage(err, 'Le paiement n’a pas pu commencer. Réessayez.')
     pending.value = null

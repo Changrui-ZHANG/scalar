@@ -43,6 +43,9 @@ services:
       NUXT_API_INTERNAL_BASE: http://backend:3001/api/v1
       NUXT_SITE_URL: https://${DOMAIN}
       NUXT_SITE_ENV: production
+      # Mesure d'audience ; l'identifiant vient du site déclaré dans Umami.
+      NUXT_PUBLIC_UMAMI_SCRIPT_URL: https://umami.${DOMAIN}/script.js
+      NUXT_PUBLIC_UMAMI_WEBSITE_ID: 653ca40e-f7fc-4465-9745-c36adcf6f4ec
     networks: [scalar]
     deploy:
       replicas: 2

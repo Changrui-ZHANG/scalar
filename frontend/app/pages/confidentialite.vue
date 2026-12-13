@@ -12,7 +12,7 @@ usePageSeo({
 
 <template>
   <div class="px-4 md:px-6">
-    <LegalArticle title="Politique de confidentialité" updated-at="2026-10-21T00:00:00Z">
+    <LegalArticle title="Politique de confidentialité" updated-at="2026-12-13T00:00:00Z">
       <h2>1. Principe fondamental : aucun compte requis</h2>
       <p>
         Scalar a été conçu dans le respect strict de la vie privée. L'accès aux cours,
@@ -42,6 +42,17 @@ usePageSeo({
       <p>
         Scalar n'utilise <strong>aucun cookie publicitaire</strong> ni aucun outil de pistage
         commercial tiers.
+      </p>
+      <p>
+        La fréquentation est mesurée avec Umami, hébergé sur nos propres serveurs : pages vues,
+        provenance, type d'appareil et quelques actions (exercice vérifié, indice affiché,
+        inscription…). Umami ne dépose aucun cookie, ne conserve pas votre adresse IP et ne
+        permet pas de vous identifier : les statistiques restent anonymes et ne quittent pas
+        nos serveurs.
+      </p>
+      <p>
+        Les erreurs du serveur sont envoyées à GlitchTip, lui aussi hébergé chez nous, pour être
+        corrigées. Ces rapports ne contiennent ni le contenu de vos requêtes, ni vos cookies.
       </p>
 
       <h2>5. Exécution de code et sécurité</h2>

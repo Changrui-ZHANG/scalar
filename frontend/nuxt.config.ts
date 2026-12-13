@@ -89,7 +89,8 @@ export default defineNuxtConfig({
     security: {
       headers: {
         contentSecurityPolicy: {
-          'connect-src': ["'self'"],
+          // Umami reçoit les événements sur son propre domaine.
+          'connect-src': ["'self'", 'https://umami.scalar.changrui.fr'],
           'upgrade-insecure-requests': true,
         },
         strictTransportSecurity: { maxAge: 31536000, includeSubdomains: true },
@@ -116,6 +117,10 @@ export default defineNuxtConfig({
     public: {
       // Un chemin, jamais un hôte : le navigateur reste sur l'origine unique.
       apiBase: '/api/v1',
+      // Mesure d'audience : vides, le script Umami n'est pas chargé (développement, tests).
+      // NUXT_PUBLIC_UMAMI_SCRIPT_URL et NUXT_PUBLIC_UMAMI_WEBSITE_ID en production.
+      umamiScriptUrl: '',
+      umamiWebsiteId: '',
     },
   },
   // Pont du serveur de développement Nitro, uniquement : quand le frontend
