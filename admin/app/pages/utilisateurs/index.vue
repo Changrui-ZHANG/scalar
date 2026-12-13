@@ -37,7 +37,11 @@ const columns: TableColumn<AdminAccount>[] = [
 <template>
   <UDashboardPanel id="utilisateurs">
     <template #header>
-      <UDashboardNavbar title="Utilisateurs" />
+      <UDashboardNavbar title="Utilisateurs">
+        <template #right>
+          <CreateUserModal @created="store.loadUsers(query)" />
+        </template>
+      </UDashboardNavbar>
     </template>
 
     <template #body>

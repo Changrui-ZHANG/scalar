@@ -1,4 +1,4 @@
-/** Comptes et metriques : lecture seule, rechargees a chaque visite. */
+/** Comptes et metriques, recharges a chaque visite ; creation de comptes d'apprenant. */
 
 function required<T>(result: ApiResult<T>): T {
   if (!result.ok) {
@@ -27,7 +27,11 @@ export const useAccountsStore = defineStore('accounts', () => {
     metrics.value = required(await api<Metrics>('/admin/metrics'))
   }
 
-  return { users, total, metrics, loadUsers, loadMetrics }
+  async function createUser(input: UserInput): Promise<ApiResult<AdminAccount>> {
+    return api<AdminAccount>('/admin/users', { method: 'POST', body: { ...input } })
+  }
+
+  return { users, total, metrics, loadUsers, loadMetrics, createUser }
 })
 
 if (import.meta.hot) {

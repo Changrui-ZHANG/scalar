@@ -107,12 +107,40 @@ export const exerciseInputSchema = z.object({
   status,
 })
 
+const limit = z
+  .number('Un nombre.')
+  .int('Un nombre entier.')
+  .min(1, 'Au moins 1.')
+  .max(10_000, '10 000 au plus.')
+
+export const settingsInputSchema = z.object({
+  aiProvider: z.enum(['openrouter', 'anthropic']),
+  aiModel: z.string().trim().min(1, 'Modèle obligatoire.').max(200, '200 caractères au plus.'),
+  executionRateLimit: limit,
+  learnerCreationRateLimit: limit,
+  authAttemptsLimit: limit,
+  authIpAttemptsLimit: limit,
+  authAccountAttemptsLimit: limit,
+})
+
+// Mêmes règles qu'une inscription sur le site (8 à 128 caractères).
+export const userInputSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Adresse email invalide.').max(254, '254 caractères au plus.')),
+  password: z.string().min(8, '8 caractères au moins.').max(128, '128 caractères au plus.'),
+})
+
 export type LoginInput = z.infer<typeof loginInputSchema>
 export type TrackInput = z.infer<typeof trackInputSchema>
 export type ChapterInput = z.infer<typeof chapterInputSchema>
 export type LessonInput = z.infer<typeof lessonInputSchema>
 export type TestCaseInput = z.infer<typeof testCaseInputSchema>
 export type ExerciseInput = z.infer<typeof exerciseInputSchema>
+export type SettingsInput = z.infer<typeof settingsInputSchema>
+export type UserInput = z.infer<typeof userInputSchema>
 
 export const toLessonInput = (lesson: Lesson): LessonInput => ({
   title: lesson.title,
