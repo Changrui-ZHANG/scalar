@@ -6,6 +6,7 @@ const NAVIGATION: NavigationMenuItem[] = [
   { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: '/', exact: true },
   { label: 'Parcours', icon: 'i-lucide-route', to: '/parcours' },
   { label: 'Utilisateurs', icon: 'i-lucide-users', to: '/utilisateurs' },
+  { label: 'Paramètres', icon: 'i-lucide-settings', to: '/parametres' },
 ]
 
 const auth = useAuthStore()

@@ -1,5 +1,5 @@
 interface ApiOptions {
-  readonly method?: 'GET' | 'POST' | 'PATCH'
+  readonly method?: 'GET' | 'POST' | 'PATCH' | 'PUT'
   readonly body?: Record<string, unknown>
 }
 
