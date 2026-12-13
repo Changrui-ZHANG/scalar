@@ -440,8 +440,37 @@ describe('exercices', () => {
       })
     })
 
+    it('200 : une proposition rédigée et vérifiée, sans rien créer', async () => {
+      nextGeneration = async () => ({ ...GENERATED, slug: 'double-propose' })
+      fakePiston(runInNode)
+      const before = (await admin('GET', '/chapters/1/exercises')).body!.data.length
+
+      const res = await admin('POST', '/chapters/1/exercises/draft', { topic: 'doubler' })
+
+      expect(res).toMatchObject({
+        status: 200,
+        body: {
+          success: true,
+          data: { exercise: { slug: 'double-propose' }, solutionCheck: { passed: true } },
+        },
+      })
+      expect(res.body!.data.exercise.id).toBeUndefined()
+      expect((await admin('GET', '/chapters/1/exercises')).body!.data).toHaveLength(before)
+    })
+
+    it('garde la marque IA quand l’admin crée l’exercice proposé', async () => {
+      const res = await admin('POST', '/chapters/1/exercises', {
+        ...GENERATED,
+        slug: 'double-cree',
+        generatedByAi: true,
+      })
+
+      expect(res.body!.data.generatedByAi).toBe(true)
+    })
+
     it.each([
       ['400 sans sujet', '/chapters/1/exercises/generate', {}, 400],
+      ['400 sans sujet (proposition)', '/chapters/1/exercises/draft', {}, 400],
       ['404 sur un chapitre inconnu', '/chapters/999/exercises/generate', { topic: 'x' }, 404],
       ['404 sur un id mal formé', '/chapters/abc/exercises/generate', { topic: 'x' }, 404],
     ])('%s', async (_name, path, body, expected) => {

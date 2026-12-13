@@ -124,13 +124,31 @@ describe('page de création d’un exercice', () => {
       expect(generateButton(wrapper).attributes('disabled')).toBeDefined()
     })
 
-    it('génère un brouillon à partir du titre, puis l’ouvre pour le relire', async () => {
+    it('est placé juste au-dessus du titre', async () => {
+      const html = (await mountPage()).html()
+
+      expect(html.indexOf('Générer avec l’IA')).toBeGreaterThan(-1)
+      expect(html.indexOf('Générer avec l’IA')).toBeLessThan(html.indexOf('>Titre'))
+    })
+
+    it('remplit le formulaire avec l’exercice proposé par l’IA, sans rien enregistrer', async () => {
       const wrapper = await mountPage()
-      await typeTitle(wrapper, 'Somme d’un tableau')
+      await typeTitle(wrapper, 'Aire d’un rectangle')
       apiMock.mockResolvedValue({
         ok: true,
         data: {
-          exercise: { ...EXERCISE, generatedByAi: true },
+          exercise: {
+            slug: 'aire-rectangle',
+            title: 'Titre reformulé par l’IA',
+            instructions: 'Écris `aire(longueur, largeur)`.',
+            functionName: 'aire',
+            starterCode: 'function aire(longueur, largeur) {}',
+            solutionCode: 'function aire(longueur, largeur) { return longueur * largeur }',
+            hints: ['Multiplie.'],
+            testCases: [
+              { arguments: [5, 4], expectedResult: 20, description: null, isHidden: false },
+            ],
+          },
           solutionCheck: { passed: true, checks: [], stderr: '' },
         },
       })
@@ -139,9 +157,49 @@ describe('page de création d’un exercice', () => {
       await flushPromises()
 
       const [path, options] = apiMock.mock.lastCall as [string, { method: string; body: unknown }]
-      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/generate'])
-      expect(options.body).toEqual({ topic: 'Somme d’un tableau' })
-      await vi.waitFor(() => expect(currentPath()).toBe(EXERCISE_URL))
+      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/draft'])
+      expect(options.body).toEqual({ topic: 'Aire d’un rectangle' })
+      expect(currentPath()).toBe(`${CHAPTER_URL}/exercices/nouveau`)
+      const value = (selector: string) => (wrapper.find(selector).element as HTMLInputElement).value
+      expect(value('input[placeholder="Aire d’un rectangle"]')).toBe('Aire d’un rectangle')
+      expect(value('input[placeholder="area"]')).toBe('aire')
+      const code = wrapper.findAllComponents(CodeField).map((c) => c.props('modelValue'))
+      expect(code).toContain('function aire(longueur, largeur) { return longueur * largeur }')
+      expect(code).toContain('Écris `aire(longueur, largeur)`.')
+      expect(wrapper.html()).toContain('[5,4]')
+    })
+
+    it('crée ensuite l’exercice avec la marque de l’IA', async () => {
+      const wrapper = await mountPage()
+      await typeTitle(wrapper, 'Aire d’un rectangle')
+      apiMock.mockResolvedValue({
+        ok: true,
+        data: {
+          exercise: {
+            slug: 'aire-rectangle',
+            title: 'Aire',
+            instructions: 'Écris `aire`.',
+            functionName: 'aire',
+            starterCode: 'function aire(a, b) {}',
+            solutionCode: 'function aire(a, b) { return a * b }',
+            hints: [],
+            testCases: [
+              { arguments: [5, 4], expectedResult: 20, description: null, isHidden: false },
+            ],
+          },
+          solutionCheck: { passed: true, checks: [], stderr: '' },
+        },
+      })
+      await generateButton(wrapper).trigger('click')
+      await flushPromises()
+      apiMock.mockResolvedValue({ ok: true, data: EXERCISE })
+
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+
+      const [path, options] = apiMock.mock.lastCall as [string, { body: Record<string, unknown> }]
+      expect(path).toBe('/admin/chapters/2/exercises')
+      expect(options.body).toMatchObject({ functionName: 'aire', generatedByAi: true })
     })
 
     it('reste sur la page, titre conservé, si l’IA est indisponible', async () => {
@@ -184,6 +242,76 @@ describe('page d’édition d’un exercice', () => {
 
     expect(currentPath()).toBe(EXERCISE_URL)
     expect(wrapper.text()).toContain('Non vérifiée')
+  })
+
+  describe('« Générer avec l’IA » sur un exercice existant', () => {
+    const generateButton = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
+      wrapper.findAll('button').find((b) => b.text().includes('Générer avec l’IA'))
+    const field = (wrapper: Awaited<ReturnType<typeof mountPage>>, label: string) =>
+      wrapper.findAllComponents(CodeField).find((f) => f.props('label') === label)!
+    const PROPOSAL = {
+      exercise: {
+        slug: 'somme-ia',
+        title: 'Autre titre',
+        instructions: '## Somme\n\nÉcris `somme(a, b)` qui renvoie `a + b`.',
+        functionName: 'somme',
+        starterCode: 'function somme(a, b) {}',
+        solutionCode: 'function somme(a, b) { return a + b }',
+        hints: ['Utilise +.'],
+        testCases: [{ arguments: [2, 3], expectedResult: 5, description: null, isHidden: false }],
+      },
+      solutionCheck: { passed: true, checks: [], stderr: '' },
+    }
+
+    it('est placé juste au-dessus du titre', async () => {
+      const wrapper = await mountPage()
+      const html = wrapper.html()
+
+      expect(generateButton(wrapper)).toBeDefined()
+      expect(html.indexOf('Générer avec l’IA')).toBeLessThan(html.indexOf('>Titre'))
+    })
+
+    it('rédige l’énoncé et la solution à partir du titre, sans rien enregistrer', async () => {
+      const wrapper = await mountPage()
+      apiMock.mockResolvedValue({ ok: true, data: PROPOSAL })
+
+      await generateButton(wrapper)!.trigger('click')
+      await flushPromises()
+
+      const [path, options] = apiMock.mock.lastCall as [string, { method: string; body: unknown }]
+      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/draft'])
+      expect(options.body).toEqual({ topic: 'Somme', functionName: 'somme' })
+      expect(field(wrapper, 'Énoncé, en Markdown').props('modelValue')).toBe(
+        PROPOSAL.exercise.instructions,
+      )
+      expect(field(wrapper, 'Solution').props('modelValue')).toBe(PROPOSAL.exercise.solutionCode)
+      expect(currentPath()).toBe(EXERCISE_URL)
+    })
+
+    it('ne touche qu’à l’énoncé et à la solution : titre, fonction, code de départ et cas restent', async () => {
+      const wrapper = await mountPage()
+      apiMock.mockResolvedValue({ ok: true, data: PROPOSAL })
+
+      await generateButton(wrapper)!.trigger('click')
+      await flushPromises()
+
+      const value = (selector: string) => (wrapper.find(selector).element as HTMLInputElement).value
+      expect(value('input[placeholder="Aire d’un rectangle"]')).toBe('Somme')
+      expect(value('input[placeholder="area"]')).toBe('somme')
+      expect(field(wrapper, 'Code de départ').props('modelValue')).toBe(EXERCISE.starterCode)
+      expect(wrapper.html()).not.toContain('[2,3]')
+    })
+
+    it('garde l’énoncé actuel si l’IA est indisponible', async () => {
+      const wrapper = await mountPage()
+      apiMock.mockResolvedValue({ ok: false, status: 503, message: 'L’IA est indisponible.' })
+
+      await generateButton(wrapper)!.trigger('click')
+      await flushPromises()
+
+      expect(field(wrapper, 'Énoncé, en Markdown').props('modelValue')).toBe('Additionnez.')
+      expect(field(wrapper, 'Solution').props('modelValue')).toBe(EXERCISE.solutionCode)
+    })
   })
 
   async function typeSolution(wrapper: Awaited<ReturnType<typeof mountPage>>, code: string) {
@@ -264,11 +392,80 @@ describe('page d’édition d’un exercice', () => {
   it('signale un brouillon généré par l’IA, à relire', async () => {
     serve({ ...EXERCISE, generatedByAi: true })
 
-    expect((await mountPage()).text()).toContain('Généré par l’IA')
+    expect((await mountPage()).text()).toContain('Générer par l’IA')
+  })
+
+  describe('« Générer par l’IA »', () => {
+    const aiButton = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
+      wrapper.findAll('button').find((b) => b.text().includes('Générer par l’IA'))
+
+    it('est un bouton placé juste au-dessus du bloc de l’exercice, plus dans la barre du haut', async () => {
+      serve({ ...EXERCISE, generatedByAi: true })
+      const wrapper = await mountPage()
+
+      expect(aiButton(wrapper)).toBeDefined()
+      const form = wrapper.find('form')
+      const html = form.html()
+      expect(html).toContain('Générer par l’IA')
+      expect(html.indexOf('Générer par l’IA')).toBeLessThan(html.indexOf('>Titre'))
+      expect(wrapper.text().split('Générer par l’IA').length - 1).toBe(1)
+    })
+
+    it('est actif dès l’ouverture de la page, en vrai bouton plein', async () => {
+      serve({ ...EXERCISE, generatedByAi: true })
+      const button = aiButton(await mountPage())!
+
+      expect(button.attributes('disabled')).toBeUndefined()
+      expect(button.attributes('type')).toBe('button')
+      expect(button.classes()).toContain('bg-warning')
+    })
+
+    it('remplace « Générer avec l’IA » : un seul bouton d’IA', async () => {
+      serve({ ...EXERCISE, generatedByAi: true })
+      const wrapper = await mountPage()
+
+      expect(
+        wrapper.findAll('button').filter((b) => b.text().includes('Générer avec l’IA')),
+      ).toEqual([])
+    })
+
+    it('au clic, lit le titre et réécrit l’énoncé et la solution', async () => {
+      serve({ ...EXERCISE, generatedByAi: true })
+      const wrapper = await mountPage()
+      apiMock.mockResolvedValue({
+        ok: true,
+        data: {
+          exercise: {
+            slug: 'somme',
+            title: 'Somme',
+            instructions: 'Écris `somme()` qui renvoie 5.',
+            functionName: 'somme',
+            starterCode: 'function somme() {}',
+            solutionCode: 'function somme() { return 2 + 3 }',
+            hints: [],
+            testCases: [{ arguments: [], expectedResult: 5, description: null, isHidden: false }],
+          },
+          solutionCheck: { passed: true, checks: [], stderr: '' },
+        },
+      })
+
+      await aiButton(wrapper)!.trigger('click')
+      await flushPromises()
+
+      const [path, options] = apiMock.mock.lastCall as [string, { method: string; body: unknown }]
+      expect([options.method, path]).toEqual(['POST', '/admin/chapters/2/exercises/draft'])
+      expect(options.body).toEqual({ topic: 'Somme', functionName: 'somme' })
+      const code = wrapper.findAllComponents(CodeField)
+      const valueOf = (label: string) =>
+        code.find((f) => f.props('label') === label)!.props('modelValue')
+      expect(valueOf('Énoncé, en Markdown')).toBe('Écris `somme()` qui renvoie 5.')
+      expect(valueOf('Solution')).toBe('function somme() { return 2 + 3 }')
+      expect(currentPath()).toBe(EXERCISE_URL)
+    })
   })
 
   it('ne signale rien pour un exercice écrit à la main', async () => {
-    expect((await mountPage()).text()).not.toContain('Généré par l’IA')
+    expect((await mountPage()).text()).not.toContain('Générer par l’IA')
   })
 
   it('hors démo : pas de retour à la démo', async () => {

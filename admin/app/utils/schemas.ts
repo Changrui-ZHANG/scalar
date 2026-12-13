@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 
-import type { Exercise, Lesson } from './content'
+import type { Exercise, ExerciseProposal, Lesson } from './content'
 
 const slug = z
   .string()
@@ -105,6 +105,8 @@ export const exerciseInputSchema = z.object({
     .min(1, 'Au moins un cas de test.')
     .max(20, '20 cas de test au plus.'),
   status,
+  /** Formulaire rempli par l'IA : l'exercice cree garde la marque. */
+  generatedByAi: z.boolean().optional(),
 })
 
 const limit = z
@@ -163,8 +165,19 @@ export const toExerciseData = ({ statement, ...input }: ExerciseInput) => ({
   })),
 })
 
+/** Proposition de l'IA -> formulaire de creation : le titre tape par l'admin reste. */
+export const proposalToExerciseInput = (
+  { exercise }: ExerciseProposal,
+  title: string,
+): ExerciseInput => ({
+  ...toExerciseInput({ ...exercise, title, status: 'draft' }),
+  generatedByAi: true,
+})
+
 /** Exercice de l'API -> formulaire d'edition : l'inverse de `toExerciseData`. */
-export const toExerciseInput = (exercise: Exercise): ExerciseInput => ({
+export const toExerciseInput = (
+  exercise: ExerciseProposal['exercise'] & Pick<Exercise, 'status'>,
+): ExerciseInput => ({
   title: exercise.title,
   slug: exercise.slug,
   statement: exercise.instructions,
