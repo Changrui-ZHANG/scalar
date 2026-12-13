@@ -1,11 +1,13 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express'
 
 import { MESSAGES } from '../constants.ts'
+import { reportError } from '../error-tracking.ts'
 import { logger } from '../logger.ts'
 import { fail } from './envelope.ts'
 
 export function contentUnavailable(res: Response, error: unknown): void {
   logger.error({ err: error }, 'Lecture du contenu impossible')
+  reportError(error)
   fail(res, 500, MESSAGES.contentUnavailable)
 }
 
@@ -35,5 +37,6 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     return
   }
   logger.error({ err: error }, 'Erreur non gérée')
+  reportError(error)
   fail(res, 500, MESSAGES.internalError)
 }

@@ -66,6 +66,7 @@ Settings → Environments → `production` : approbation obligatoire, tags `v*` 
 | Secret              | `UMAMI_APP_SECRET`                                                                                               | `openssl rand -hex 32`                                                        |
 | Secret              | `GLITCHTIP_SECRET_KEY`                                                                                           | `openssl rand -hex 32`                                                        |
 | Secret (facultatif) | `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | vides : génération par IA et paiement répondent 503                           |
+| Secret (facultatif) | `GLITCHTIP_DSN`                                                                                                  | DSN du projet GlitchTip du backend ; vide : erreurs seulement journalisées    |
 
 Les paquets ghcr.io restent privés : le serveur s'y connecte à chaque déploiement avec le jeton du workflow.
 
