@@ -52,7 +52,7 @@ describe('FakeExerciseGenerator', () => {
     const exercise = await generator.generate(BRIEF)
 
     expect(exercise!.instructions).toMatch(/exemple/i)
-    expect(exercise!.instructions).toContain('ANTHROPIC_API_KEY')
+    expect(exercise!.instructions).toContain('OPENROUTER_API_KEY')
   })
 
   it('donne un slug valide même pour un titre sans lettre, ou très long', async () => {
