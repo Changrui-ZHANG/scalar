@@ -90,6 +90,22 @@ export interface GeneratedDraft {
   readonly solutionCheck: Omit<SolutionCheck, 'exercise'> | null
 }
 
+/** Exercice redige par l'IA, pas encore enregistre : de quoi remplir le formulaire. */
+export interface ExerciseProposal {
+  readonly exercise: Pick<
+    Exercise,
+    | 'slug'
+    | 'title'
+    | 'instructions'
+    | 'functionName'
+    | 'starterCode'
+    | 'solutionCode'
+    | 'hints'
+    | 'testCases'
+  >
+  readonly solutionCheck: Omit<SolutionCheck, 'exercise'> | null
+}
+
 /** Verdict d'un essai comme un apprenant : cas caches masques. */
 export interface Verification {
   readonly passed: boolean

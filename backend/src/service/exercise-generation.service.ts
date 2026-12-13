@@ -1,8 +1,12 @@
 import { CHAPTER_LEVELS } from '@scalar/shared/enums'
+import type { ProgrammingLanguage } from '@scalar/shared/enums'
 import { z } from 'zod'
 
 import type { AdminExercise } from '../entity/admin-exercise.entity.ts'
-import type { AdminContentRepository } from '../repository/admin-content.repository.ts'
+import type {
+  AdminContentRepository,
+  ExerciseInput,
+} from '../repository/admin-content.repository.ts'
 import type { AdminContentService, AdminOutcome, SolutionCheck } from './admin-content.service.ts'
 import { newExercise, parse, text } from './admin-content.service.ts'
 import { EngineUnavailableError } from './execution.service.ts'
@@ -14,9 +18,17 @@ export interface GeneratedDraft {
   readonly solutionCheck: Omit<SolutionCheck, 'exercise'> | null
 }
 
+/** Rien d'enregistre : le backoffice remplit son formulaire, l'admin relit puis cree. */
+export interface ExerciseProposal {
+  readonly exercise: ExerciseInput
+  /** Null si le moteur etait indisponible. */
+  readonly solutionCheck: Omit<SolutionCheck, 'exercise'> | null
+}
+
 const request = z.strictObject({
   topic: text(500),
   level: z.enum(CHAPTER_LEVELS).optional(),
+  functionName: newExercise.shape.functionName.optional(),
 })
 
 const aiExercise = newExercise.refine((exercise) => exercise.testCases.length > 0)
@@ -47,6 +59,41 @@ export class ExerciseGenerationService {
   }
 
   async generate(chapterId: number, body: unknown): Promise<AdminOutcome<GeneratedDraft>> {
+    const written = await this.write(chapterId, body)
+    if (written.status !== 'saved') {
+      return written
+    }
+    const created = await this.content.createExercise(chapterId, {
+      ...written.item.exercise,
+      generatedByAi: true,
+    })
+    if (created.status !== 'saved') {
+      return created
+    }
+    return { status: 'saved', item: await this.check(created.item) }
+  }
+
+  async propose(chapterId: number, body: unknown): Promise<AdminOutcome<ExerciseProposal>> {
+    const written = await this.write(chapterId, body)
+    if (written.status !== 'saved') {
+      return written
+    }
+    const { exercise, language } = written.item
+    try {
+      const solutionCheck = await this.admin.checkDraft(exercise, language)
+      return { status: 'saved', item: { exercise, solutionCheck } }
+    } catch (error: unknown) {
+      if (error instanceof EngineUnavailableError) {
+        return { status: 'saved', item: { exercise, solutionCheck: null } }
+      }
+      throw error
+    }
+  }
+
+  private async write(
+    chapterId: number,
+    body: unknown,
+  ): Promise<AdminOutcome<{ exercise: ExerciseInput; language: ProgrammingLanguage }>> {
     const parsed = parse(request, body)
     if (!parsed.ok) {
       return parsed.outcome
@@ -72,20 +119,21 @@ export class ExerciseGenerationService {
       chapterTitle: chapter.title,
       chapterSummary: chapter.summary,
       takenSlugs,
+      ...(parsed.data.functionName && { functionName: parsed.data.functionName }),
     })
     const valid = aiExercise.safeParse(output)
-    if (!valid.success) {
+    const wanted = parsed.data.functionName
+    if (!valid.success || (wanted && valid.data.functionName !== wanted)) {
       return { status: 'ai-output-invalid' }
     }
-    const created = await this.content.createExercise(chapterId, {
-      ...valid.data,
-      slug: freeSlug(valid.data.slug, new Set(takenSlugs)),
-      generatedByAi: true,
-    })
-    if (created.status !== 'saved') {
-      return created
+    const { generatedByAi: _, ...exercise } = valid.data
+    return {
+      status: 'saved',
+      item: {
+        exercise: { ...exercise, slug: freeSlug(exercise.slug, new Set(takenSlugs)) },
+        language: track.programmingLanguage,
+      },
     }
-    return { status: 'saved', item: await this.check(created.item) }
   }
 
   private async check(exercise: AdminExercise): Promise<GeneratedDraft> {

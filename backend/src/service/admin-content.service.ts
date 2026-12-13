@@ -51,6 +51,8 @@ export type Refusal =
   | 'ai-unavailable'
   | 'ai-output-invalid'
 
+type SolutionSource = Pick<ExerciseInput, 'solutionCode' | 'functionName' | 'testCases'>
+
 export interface SolutionCheck {
   readonly exercise: AdminExercise
   readonly passed: boolean
@@ -133,6 +135,8 @@ export const newExercise = z.strictObject({
   ...exerciseFields,
   hints: exerciseFields.hints.default([]),
   testCases: exerciseFields.testCases.default([]),
+  // Un formulaire rempli par l'IA garde sa marque une fois cree par l'admin.
+  generatedByAi: z.boolean().optional(),
 })
 const exerciseChanges = z
   .strictObject(exerciseFields)
@@ -453,8 +457,13 @@ export class AdminContentService {
     return track?.programmingLanguage ?? null
   }
 
+  /** La solution d'un exercice pas encore enregistre, jugee sur ses propres cas. */
+  checkDraft(exercise: SolutionSource, language: ProgrammingLanguage) {
+    return this.runSolution(exercise, language)
+  }
+
   private async runSolution(
-    exercise: AdminExercise,
+    exercise: SolutionSource,
     language: ProgrammingLanguage,
   ): Promise<Omit<SolutionCheck, 'exercise'>> {
     const converted = toJavaScript(language, exercise.solutionCode)

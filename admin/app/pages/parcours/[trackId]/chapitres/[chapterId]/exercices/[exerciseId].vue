@@ -24,6 +24,7 @@ const demoUrl =
     : null
 
 const exerciseForm = useTemplateRef('exerciseForm')
+const { proposeStatement } = useExerciseGeneration(chapter.id)
 
 async function saveBeforeCheck(): Promise<Exercise | null> {
   const saved = (await exerciseForm.value?.saveNow()) ?? null
@@ -56,13 +57,6 @@ function onSaved(saved: Exercise) {
           />
         </template>
         <template #right>
-          <UBadge
-            v-if="exercise.generatedByAi"
-            icon="i-lucide-sparkles"
-            label="Généré par l’IA : à relire"
-            color="warning"
-            variant="subtle"
-          />
           <StatusBadge :status="exercise.status" />
           <UButton
             v-if="demoUrl"
@@ -89,6 +83,8 @@ function onSaved(saved: Exercise) {
         submit-label="Enregistrer"
         :cancel-to="back"
         :code-language="track.programmingLanguage ?? 'javascript'"
+        :generate="proposeStatement"
+        :generated-by-ai="exercise.generatedByAi"
         editing
         @saved="onSaved"
       />

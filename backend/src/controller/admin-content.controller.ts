@@ -161,6 +161,13 @@ export class AdminContentController {
         ),
       ),
     )
+    router.post('/chapters/:chapterId/exercises/draft', (req: Request<Params>, res) =>
+      this.withIds(req, res, MESSAGES.chapterNotFound, ([chapterId]) =>
+        this.write(res, MESSAGES.chapterNotFound, () =>
+          this.generation.propose(chapterId, req.body),
+        ),
+      ),
+    )
     router.get('/exercises/:exerciseId', (req: Request<Params>, res) =>
       this.withIds(req, res, MESSAGES.exerciseNotFound, ([id]) =>
         this.read(res, MESSAGES.exerciseNotFound, () => this.service.findExercise(id)),

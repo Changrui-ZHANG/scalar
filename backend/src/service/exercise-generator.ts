@@ -9,6 +9,8 @@ export interface ExerciseBrief {
   readonly chapterTitle: string
   readonly chapterSummary: string
   readonly takenSlugs: readonly string[]
+  /** Exercice existant : son enonce et sa solution doivent garder le nom que ses cas appellent. */
+  readonly functionName?: string
 }
 
 /** Non fiable : le service la revalide avec les memes regles qu'une saisie de l'admin. */

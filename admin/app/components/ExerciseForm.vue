@@ -10,8 +10,10 @@ const props = defineProps<{
   /** Coloration du code de depart et de la solution : celle du parcours. */
   codeLanguage: 'javascript' | 'typescript'
   editing?: boolean
-  /** Creation seulement : l'IA redige un brouillon a partir du titre. */
-  generate?: (title: string) => Promise<Exercise | null>
+  /** L'IA remplit tout ou partie du formulaire a partir du titre, sans rien enregistrer. */
+  generate?: (title: string, functionName: string) => Promise<Partial<ExerciseInput> | null>
+  /** Exercice deja redige par l'IA : le bouton le signale, et relance la redaction. */
+  generatedByAi?: boolean
 }>()
 const emit = defineEmits<{ saved: [exercise: Exercise] }>()
 
@@ -57,9 +59,10 @@ const generating = ref(false)
 async function onGenerate() {
   generating.value = true
   try {
-    const draft = await props.generate?.(state.title.trim())
-    if (draft) {
-      emit('saved', draft)
+    const proposal = await props.generate?.(state.title.trim(), state.functionName.trim())
+    if (proposal) {
+      Object.assign(state, proposal)
+      form.value?.clear()
     }
   } finally {
     generating.value = false
@@ -77,27 +80,28 @@ defineExpose({ saveNow })
     class="grid max-w-5xl gap-5"
     @submit="onSubmit"
   >
+    <div v-if="generate" class="flex flex-wrap items-center gap-3">
+      <UButton
+        icon="i-lucide-sparkles"
+        :label="generatedByAi ? 'Générer par l’IA' : 'Générer avec l’IA'"
+        :color="generatedByAi ? 'warning' : 'neutral'"
+        :variant="generatedByAi ? 'solid' : 'outline'"
+        :loading="generating"
+        :disabled="!state.title.trim() || generating"
+        @click="onGenerate"
+      />
+      <p v-if="editing" class="text-muted text-sm">
+        L’IA lit le titre et rédige l’énoncé et la solution de « {{ state.functionName }} ». Rien
+        n’est enregistré avant « {{ submitLabel }} ».
+      </p>
+      <p v-else class="text-muted text-sm">
+        Tapez un titre : l’IA remplit la consigne, le code et les cas de test. Rien n’est enregistré
+        avant « {{ submitLabel }} ».
+      </p>
+    </div>
     <div class="grid gap-5 sm:grid-cols-2">
-      <UFormField
-        label="Titre"
-        name="title"
-        required
-        :help="generate ? 'Ou tapez un titre et laissez l’IA rédiger un brouillon.' : undefined"
-      >
-        <div class="flex gap-2">
-          <UInput v-model="state.title" placeholder="Aire d’un rectangle" class="w-full" />
-          <UButton
-            v-if="generate"
-            icon="i-lucide-sparkles"
-            label="Générer avec l’IA"
-            color="neutral"
-            variant="outline"
-            class="shrink-0"
-            :loading="generating"
-            :disabled="!state.title.trim() || generating"
-            @click="onGenerate"
-          />
-        </div>
+      <UFormField label="Titre" name="title" required>
+        <UInput v-model="state.title" placeholder="Aire d’un rectangle" class="w-full" />
       </UFormField>
       <UFormField label="Slug" name="slug" required>
         <UInput
