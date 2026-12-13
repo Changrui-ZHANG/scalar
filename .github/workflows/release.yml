@@ -125,9 +125,12 @@ jobs:
         run: |
           ssh "$SERVER" 'docker network inspect scalar >/dev/null 2>&1 || docker network create --driver overlay --attachable scalar'
           # Secrets passés par l'entrée standard : absents de la ligne de commande du serveur.
+          # --wait compte comme un échec un conteneur qui s'arrête : piston-setup tourne donc à part.
           printf 'POSTGRES_PASSWORD=%s\nUMAMI_APP_SECRET=%s\nGLITCHTIP_SECRET_KEY=%s\nDOMAIN=%s\n' \
             "$POSTGRES_PASSWORD" "$UMAMI_APP_SECRET" "$GLITCHTIP_SECRET_KEY" "$DOMAIN" |
-            ssh "$SERVER" 'set -a && . /dev/stdin && set +a && docker compose -f scalar/deploy/infra.yaml up -d --wait'
+            ssh "$SERVER" 'set -a && . /dev/stdin && set +a &&
+              docker compose -f scalar/deploy/infra.yaml up -d --wait postgres piston umami glitchtip &&
+              docker compose -f scalar/deploy/infra.yaml run --rm piston-setup'
 
       # Un secret Swarm ne se modifie pas : chaque version a le sien, et un rollback retrouve l'ancien.
       - name: Creer le secret de la version
