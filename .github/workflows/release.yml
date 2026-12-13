@@ -142,6 +142,7 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PRICE_MONTHLY: ${{ secrets.STRIPE_PRICE_MONTHLY }}
           STRIPE_PRICE_YEARLY: ${{ secrets.STRIPE_PRICE_YEARLY }}
+          GLITCHTIP_DSN: ${{ secrets.GLITCHTIP_DSN }}
         run: |
           # shellcheck disable=SC2029 # variables développées côté runner, volontairement
           {
@@ -153,6 +154,7 @@ jobs:
             echo "STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}"
             echo "STRIPE_PRICE_MONTHLY=${STRIPE_PRICE_MONTHLY}"
             echo "STRIPE_PRICE_YEARLY=${STRIPE_PRICE_YEARLY}"
+            echo "GLITCHTIP_DSN=${GLITCHTIP_DSN}"
           } | ssh "$SERVER" "docker secret inspect scalar_env_$VERSION >/dev/null 2>&1 || docker secret create scalar_env_$VERSION -"
 
       - name: Deployer la stack

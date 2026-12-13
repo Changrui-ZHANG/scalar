@@ -4,6 +4,7 @@ import { PREMIUM_CHAPTER_LEVELS } from './constants.ts'
 import { isDatabaseUp, prisma } from './database/client.ts'
 import { migrateDatabase } from './database/migrate.ts'
 import { isContentEmpty, seedDatabase } from './database/seed.ts'
+import { reportError, startErrorTracking } from './error-tracking.ts'
 import { logger } from './logger.ts'
 import { InMemoryAdminContentRepository } from './repository/admin-content.repository.ts'
 import { InMemoryCertificateRepository } from './repository/certificate.repository.ts'
@@ -30,6 +31,9 @@ import { ensureConfiguredAdmin } from './service/configured-admin.service.ts'
 import { hasJavascriptRuntime } from './service/execution.service.ts'
 import { createExerciseGenerator } from './service/exercise-generator.factory.ts'
 import { Argon2PasswordHasher } from './service/password-hasher.service.ts'
+
+// Au plus tôt : une erreur du démarrage part elle aussi vers GlitchTip.
+startErrorTracking(config.GLITCHTIP_DSN, config.NODE_ENV)
 
 if (config.CONTENT_SOURCE === 'database' && !config.DATABASE_URL) {
   throw new Error('DATABASE_URL est obligatoire quand CONTENT_SOURCE=database.')
@@ -82,6 +86,7 @@ async function prepareDatabase(): Promise<void> {
     })
   } catch (err: unknown) {
     logger.error({ err }, 'Connexion, migration ou chargement du contenu PostgreSQL échoué')
+    reportError(err)
   }
 }
 

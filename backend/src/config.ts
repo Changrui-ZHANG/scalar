@@ -31,6 +31,8 @@ const schema = z.object({
   STRIPE_WEBHOOK_SECRET: optionalSecret,
   STRIPE_PRICE_MONTHLY: optionalSecret,
   STRIPE_PRICE_YEARLY: optionalSecret,
+  // Adresse du projet GlitchTip ; sans elle, les erreurs ne sont que journalisees.
+  GLITCHTIP_DSN: optionalSecret,
   // Stripe y renvoie l'apprenant apres le paiement ou le portail.
   FRONTEND_URL: z.url().default('http://localhost:3000'),
 })
