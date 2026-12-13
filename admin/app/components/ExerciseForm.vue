@@ -10,8 +10,10 @@ const props = defineProps<{
   /** Coloration du code de depart et de la solution : celle du parcours. */
   codeLanguage: 'javascript' | 'typescript'
   editing?: boolean
-  /** Creation seulement : l'IA remplit le formulaire a partir du titre, sans rien enregistrer. */
-  generate?: (title: string) => Promise<ExerciseInput | null>
+  /** L'IA remplit tout ou partie du formulaire a partir du titre, sans rien enregistrer. */
+  generate?: (title: string, functionName: string) => Promise<Partial<ExerciseInput> | null>
+  /** Exercice deja redige par l'IA : le bouton le signale, et relance la redaction. */
+  generatedByAi?: boolean
 }>()
 const emit = defineEmits<{ saved: [exercise: Exercise] }>()
 
@@ -57,7 +59,7 @@ const generating = ref(false)
 async function onGenerate() {
   generating.value = true
   try {
-    const proposal = await props.generate?.(state.title.trim())
+    const proposal = await props.generate?.(state.title.trim(), state.functionName.trim())
     if (proposal) {
       Object.assign(state, proposal)
       form.value?.clear()
@@ -81,16 +83,20 @@ defineExpose({ saveNow })
     <div v-if="generate" class="flex flex-wrap items-center gap-3">
       <UButton
         icon="i-lucide-sparkles"
-        label="Générer avec l’IA"
-        color="neutral"
-        variant="outline"
+        :label="generatedByAi ? 'Généré par l’IA : à relire' : 'Générer avec l’IA'"
+        :color="generatedByAi ? 'warning' : 'neutral'"
+        :variant="generatedByAi ? 'subtle' : 'outline'"
         :loading="generating"
         :disabled="!state.title.trim() || generating"
         @click="onGenerate"
       />
-      <p class="text-muted text-sm">
+      <p v-if="editing" class="text-muted text-sm">
+        L’IA lit le titre et rédige l’énoncé et la solution de « {{ state.functionName }} ». Rien
+        n’est enregistré avant « {{ submitLabel }} ».
+      </p>
+      <p v-else class="text-muted text-sm">
         Tapez un titre : l’IA remplit la consigne, le code et les cas de test. Rien n’est enregistré
-        avant « Créer l’exercice ».
+        avant « {{ submitLabel }} ».
       </p>
     </div>
     <div class="grid gap-5 sm:grid-cols-2">

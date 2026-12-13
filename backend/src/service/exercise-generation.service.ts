@@ -28,6 +28,7 @@ export interface ExerciseProposal {
 const request = z.strictObject({
   topic: text(500),
   level: z.enum(CHAPTER_LEVELS).optional(),
+  functionName: newExercise.shape.functionName.optional(),
 })
 
 const aiExercise = newExercise.refine((exercise) => exercise.testCases.length > 0)
@@ -118,9 +119,11 @@ export class ExerciseGenerationService {
       chapterTitle: chapter.title,
       chapterSummary: chapter.summary,
       takenSlugs,
+      ...(parsed.data.functionName && { functionName: parsed.data.functionName }),
     })
     const valid = aiExercise.safeParse(output)
-    if (!valid.success) {
+    const wanted = parsed.data.functionName
+    if (!valid.success || (wanted && valid.data.functionName !== wanted)) {
       return { status: 'ai-output-invalid' }
     }
     const { generatedByAi: _, ...exercise } = valid.data

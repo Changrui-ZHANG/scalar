@@ -58,5 +58,32 @@ export function useExerciseGeneration(chapterId: number) {
     }
   }
 
-  return { generate, propose, generating }
+  /**
+   * Exercice existant : seuls l'enonce et la solution sont repris, ecrits pour sa fonction ;
+   * le reste ne bouge pas.
+   */
+  async function proposeStatement(
+    title: string,
+    functionName: string,
+  ): Promise<Pick<ExerciseInput, 'statement' | 'solutionCode'> | null> {
+    generating.value = true
+    try {
+      const result = await store.proposeExercise(chapterId, title.trim(), functionName)
+      if (!result.ok) {
+        toast.add({ title: result.message, color: 'error' })
+        return null
+      }
+      toast.add({
+        title:
+          'Énoncé et solution rédigés par l’IA : relisez, enregistrez, puis vérifiez la solution.',
+        color: 'success',
+      })
+      const { instructions, solutionCode } = result.data.exercise
+      return { statement: instructions, solutionCode }
+    } finally {
+      generating.value = false
+    }
+  }
+
+  return { generate, propose, proposeStatement, generating }
 }

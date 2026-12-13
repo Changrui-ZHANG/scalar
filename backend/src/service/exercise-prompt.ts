@@ -49,6 +49,11 @@ export function userPrompt(brief: ExerciseBrief): string {
     `Langage : ${brief.language}`,
     `Chapitre : ${brief.chapterTitle} (${brief.chapterSummary})`,
     `Slugs déjà pris dans le chapitre : ${brief.takenSlugs.join(', ') || 'aucun'}`,
+    ...(brief.functionName
+      ? [
+          `Nom de fonction imposé : ${brief.functionName} (functionName, consigne et code l'utilisent)`,
+        ]
+      : []),
   ].join('\n')
 }
 

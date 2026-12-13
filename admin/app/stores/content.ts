@@ -153,13 +153,15 @@ export const useContentStore = defineStore('content', () => {
       body: { topic },
     })
 
+  /** `functionName` : celui d'un exercice existant, que la proposition doit reprendre. */
   const proposeExercise = (
     chapterId: number,
     topic: string,
+    functionName?: string,
   ): Promise<ApiResult<ExerciseProposal>> =>
     api<ExerciseProposal>(`/admin/chapters/${chapterId}/exercises/draft`, {
       method: 'POST',
-      body: { topic },
+      body: functionName ? { topic, functionName } : { topic },
     })
 
   return {

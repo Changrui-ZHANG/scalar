@@ -1334,6 +1334,13 @@ paths:
                 level:
                   $ref: '#/components/schemas/ChapterLevel'
                   description: Par défaut, le niveau du chapitre.
+                functionName:
+                  type: string
+                  pattern: '^[A-Za-z_$][\w$]*$'
+                  maxLength: 60
+                  description: >-
+                    Exercice existant : nom que la consigne et la solution doivent reprendre, celui
+                    que ses cas de test appellent. Une proposition qui l'ignore répond 502.
       responses:
         '200':
           description: Proposition ; `solutionCheck` dit si la solution de l'IA passe ses cas.

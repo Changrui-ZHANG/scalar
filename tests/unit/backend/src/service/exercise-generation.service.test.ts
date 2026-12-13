@@ -237,6 +237,25 @@ describe('ExerciseGenerationService : proposition pour remplir le formulaire', (
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({ topic: 'Aire d’un rectangle' }))
   })
 
+  it('impose à l’IA le nom de fonction demandé, pour un exercice existant', async () => {
+    await serviceWith().propose(JS_CHAPTER, { topic: 'Somme', functionName: 'somme' })
+
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({ functionName: 'somme' }))
+  })
+
+  it('refuse une sortie de l’IA qui ignore le nom de fonction imposé', async () => {
+    expect(
+      await serviceWith().propose(JS_CHAPTER, { topic: 'Somme', functionName: 'additionner' }),
+    ).toEqual({ status: 'ai-output-invalid' })
+  })
+
+  it('refuse un nom de fonction imposé invalide, sans appeler l’IA', async () => {
+    expect(
+      await serviceWith().propose(JS_CHAPTER, { topic: 'Somme', functionName: 'a; evil()' }),
+    ).toMatchObject({ status: 'invalid' })
+    expect(generate).not.toHaveBeenCalled()
+  })
+
   it('signale une solution de l’IA qui échoue à ses propres cas', async () => {
     generate.mockResolvedValue({ ...AI_EXERCISE, solutionCode: 'function somme() { return 1 }' })
 
