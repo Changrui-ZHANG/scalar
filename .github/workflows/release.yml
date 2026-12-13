@@ -109,13 +109,17 @@ jobs:
           scp deploy/infra.yaml deploy/nginx.conf "$SERVER:scalar/deploy/"
           scp piston/setup.sh "$SERVER:scalar/piston/"
 
-      - name: Demarrer PostgreSQL et Piston
+      - name: Demarrer PostgreSQL, Piston, Umami et GlitchTip
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          UMAMI_APP_SECRET: ${{ secrets.UMAMI_APP_SECRET }}
+          GLITCHTIP_SECRET_KEY: ${{ secrets.GLITCHTIP_SECRET_KEY }}
         run: |
           ssh "$SERVER" 'docker network inspect scalar >/dev/null 2>&1 || docker network create --driver overlay --attachable scalar'
-          printf '%s' "$POSTGRES_PASSWORD" |
-            ssh "$SERVER" 'POSTGRES_PASSWORD=$(cat) docker compose -f scalar/deploy/infra.yaml up -d --wait'
+          # Secrets passés par l'entrée standard : absents de la ligne de commande du serveur.
+          printf 'POSTGRES_PASSWORD=%s\nUMAMI_APP_SECRET=%s\nGLITCHTIP_SECRET_KEY=%s\nDOMAIN=%s\n' \
+            "$POSTGRES_PASSWORD" "$UMAMI_APP_SECRET" "$GLITCHTIP_SECRET_KEY" "$DOMAIN" |
+            ssh "$SERVER" 'set -a && . /dev/stdin && set +a && docker compose -f scalar/deploy/infra.yaml up -d --wait'
 
       # Un secret Swarm ne se modifie pas : chaque version a le sien, et un rollback retrouve l'ancien.
       - name: Creer le secret de la version

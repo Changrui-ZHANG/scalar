@@ -1,4 +1,5 @@
 # Services hors Swarm : Piston exige privileged, que docker stack deploy ignore.
+# Umami (umami.<domaine>) et GlitchTip (glitchtip.<domaine>) sont servis par le Nginx de la stack.
 # docker compose -f deploy/infra.yaml up -d
 
 name: scalar-infra
@@ -6,6 +7,8 @@ name: scalar-infra
 services:
   postgres:
     image: postgres:18.6-alpine
+    # Exigé par GlitchTip.
+    command: -c max_locks_per_transaction=512
     restart: unless-stopped
     environment:
       POSTGRES_USER: scalar
@@ -52,6 +55,63 @@ services:
     depends_on:
       - piston
 
+  # Une base par outil dans le même PostgreSQL, créée si absente.
+  postgres-setup:
+    image: postgres:18.6-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: scalar
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: scalar
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        for db in umami glitchtip; do
+          psql -tAc "SELECT 1 FROM pg_database WHERE datname = '$$db'" | grep -q 1 || psql -c "CREATE DATABASE $$db"
+        done
+    networks: [scalar]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  umami:
+    image: ghcr.io/umami-software/umami:latest
+    init: true
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://scalar:${POSTGRES_PASSWORD}@postgres:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?}
+    networks: [scalar]
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000/api/heartbeat']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      postgres-setup:
+        condition: service_completed_successfully
+
+  glitchtip:
+    image: glitchtip/glitchtip:6
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://scalar:${POSTGRES_PASSWORD}@postgres:5432/glitchtip
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?}
+      GLITCHTIP_DOMAIN: https://glitchtip.${DOMAIN:?}
+      DEFAULT_FROM_EMAIL: noreply@${DOMAIN}
+      # Courriels écrits dans les journaux ; smtp://… pour en envoyer vraiment.
+      EMAIL_URL: consolemail://
+      # Sans Valkey : PostgreSQL sert de file de tâches et de cache.
+      VALKEY_URL: ''
+      SERVER_ROLE: all_in_one
+      ENABLE_USER_REGISTRATION: 'false'
+    volumes:
+      - glitchtip-uploads:/code/uploads
+    networks: [scalar]
+    depends_on:
+      postgres-setup:
+        condition: service_completed_successfully
+
 networks:
   scalar:
     external: true
@@ -59,3 +119,4 @@ networks:
 volumes:
   postgres-data:
   piston-packages:
+  glitchtip-uploads:
