@@ -29,8 +29,9 @@ export class FakeExerciseGenerator implements ExerciseGenerator {
       slug,
       title: brief.topic.slice(0, MAX_EXERCISE_TITLE_LENGTH).trim(),
       instructions: [
-        '> **Exercice d’exemple**, créé sans IA : ajoutez `ANTHROPIC_API_KEY` dans `.env.local`',
-        '> pour que Claude rédige un exercice sur ce titre.',
+        '> **Exercice d’exemple**, créé sans IA : ajoutez `OPENROUTER_API_KEY` (ou `ANTHROPIC_API_KEY`',
+        '> selon le fournisseur choisi dans Paramètres) dans `.env.local` pour qu’une IA rédige un',
+        '> exercice sur ce titre.',
         '',
         'Écris une fonction `sommePairs(nombres)` qui renvoie la somme des nombres **pairs** du',
         'tableau `nombres`.',
