@@ -29,6 +29,7 @@ test.describe('Test de positionnement', () => {
     await expect(page.getByText('Test de positionnement · question 6 sur 8')).toBeVisible()
     await expect(page.getByText('Somme de deux nombres').first()).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Code de la fonction ajouter' })).toBeVisible()
+    await expect(page.getByText('D’autres cas, cachés, comptent aussi dans le résultat.')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Essayer' })).toBeVisible()
     await expect(
       page.getByText('Vous pouvez laisser cet exercice de côté : il comptera simplement comme non réussi.'),
