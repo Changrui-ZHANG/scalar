@@ -2,9 +2,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrackView } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
-import * as eventsService from '~/services/events'
+import * as analytics from '~/services/analytics'
 import { useProgressStore } from '~/stores/progress'
-import { exerciseKey, lessonKey } from '~/utils/track'
+import { chapterKey, exerciseKey, lessonKey } from '~/utils/track'
 import { useCompletion } from '../../../../../frontend/app/composables/useCompletion'
 
 const MOCK_TRACK: TrackView = {
@@ -43,19 +43,19 @@ const MOCK_TRACK: TrackView = {
 }
 
 describe('composables/useCompletion', () => {
-  let sendEventSpy: ReturnType<typeof vi.spyOn>
+  let trackEventSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {
     setActivePinia(createPinia())
     localStorage.clear()
-    sendEventSpy = vi.spyOn(eventsService, 'sendEvent').mockImplementation(() => {})
+    trackEventSpy = vi.spyOn(analytics, 'trackEvent').mockImplementation(() => {})
+    trackEventSpy.mockClear()
   })
 
-  it('complete sends lesson_completed and chapter_completed if it is the last item', () => {
+  it('termine le chapitre et le signale quand la leçon en est le dernier épisode', () => {
     const store = useProgressStore()
     // Pre-complete the exercise so the lesson is the last item in the chapter
     store.complete('javascript', [exerciseKey('intro', 'first-exercise')])
-    sendEventSpy.mockClear()
 
     const { complete } = useCompletion(MOCK_TRACK)
     const episode: Episode = {
@@ -78,24 +78,17 @@ describe('composables/useCompletion', () => {
 
     complete(episode)
 
-    expect(sendEventSpy).toHaveBeenCalledTimes(2)
-    expect(sendEventSpy).toHaveBeenCalledWith({
-      type: 'lesson_completed',
-      track: 'javascript',
-      chapter: 'intro',
-      slug: 'first-lesson',
-    })
-    expect(sendEventSpy).toHaveBeenCalledWith({
-      type: 'chapter_completed',
-      track: 'javascript',
-      chapter: 'intro',
+    expect(store.completedFor('javascript').has(chapterKey('intro'))).toBe(true)
+    expect(trackEventSpy).toHaveBeenCalledOnce()
+    expect(trackEventSpy).toHaveBeenCalledWith('chapitre-termine', {
+      parcours: 'javascript',
+      chapitre: 'intro',
     })
   })
 
-  it('does not resend event if episode was already completed', () => {
+  it('ne signale rien quand la leçon était déjà terminée', () => {
     const store = useProgressStore()
     store.complete('javascript', [lessonKey('intro', 'first-lesson')])
-    sendEventSpy.mockClear()
 
     const { complete } = useCompletion(MOCK_TRACK)
     const episode: Episode = {
@@ -117,6 +110,6 @@ describe('composables/useCompletion', () => {
     }
 
     complete(episode)
-    expect(sendEventSpy).not.toHaveBeenCalled()
+    expect(trackEventSpy).not.toHaveBeenCalled()
   })
 })

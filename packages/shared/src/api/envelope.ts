@@ -4,7 +4,7 @@ export type JsonValue = string | number | boolean | null | readonly JsonValue[] 
 
 export interface ApiSuccess<T> {
   readonly success: true
-  readonly data: T // null pour une suppression et POST /events
+  readonly data: T // null pour une suppression
   readonly error: null
 }
 
