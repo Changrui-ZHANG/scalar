@@ -20,6 +20,15 @@ const loading = ref(false)
 
 const redirect = computed(() => safeRedirect(route.query.redirect))
 
+// Déjà connecté (session lue au montage, ou ouverte par ce formulaire) : rien à faire ici.
+watch(
+  () => auth.account,
+  (account) => {
+    if (account) navigateTo(redirect.value, { replace: true })
+  },
+  { immediate: true },
+)
+
 async function onSubmit(credentials: Credentials) {
   error.value = null
   loading.value = true
