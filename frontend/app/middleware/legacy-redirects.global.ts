@@ -36,8 +36,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
         return
       }
     }
-    // toute autre adresse sous /connaissance -> /parcours
-    return navigateTo('/parcours', { redirectCode: 301 })
+    // Aucune ancienne adresse n'avait plus de deux segments sous /connaissance.
+    showError(createError({ statusCode: 404, statusMessage: 'Page introuvable', fatal: true }))
+    return
   }
 
   // 3. /parcours/:track/lecon/:lesson -> /parcours/:track/:chapter/lecon/:lesson
@@ -65,9 +66,18 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
     // 4. /parcours/:track/:chapter -> /parcours/:track#:chapter (uniquement si exactement 2 segments sous /parcours et 2ème ≠ lecon)
     if (parts.length === 3 && parts[2] !== 'index') {
-      const trackSlug = parts[1]
-      const chapterSlug = parts[2]
-      return navigateTo(`/parcours/${trackSlug}#${chapterSlug}`, { redirectCode: 301 })
+      const trackSlug = parts[1] ?? ''
+      const chapterSlug = parts[2] ?? ''
+      try {
+        const trackView = await fetchTrack(trackSlug)
+        if (trackView.chapters.some((c) => c.slug === chapterSlug)) {
+          return navigateTo(`/parcours/${trackSlug}#${chapterSlug}`, { redirectCode: 301 })
+        }
+        throw createError({ statusCode: 404, statusMessage: 'Chapitre introuvable', fatal: true })
+      } catch (err) {
+        showError(toPageError(err))
+        return
+      }
     }
   }
 })
