@@ -26,7 +26,8 @@ function onSubmit() {
 </script>
 
 <template>
-  <form class="flex flex-col gap-5" novalidate @submit.prevent="onSubmit">
+  <!-- method="post" : soumis avant l'hydratation, le formulaire ne met pas le mot de passe dans l'URL -->
+  <form method="post" class="flex flex-col gap-5" novalidate @submit.prevent="onSubmit">
     <label class="flex flex-col gap-1.5">
       <span class="text-ui text-text font-semibold">Adresse email</span>
       <input
