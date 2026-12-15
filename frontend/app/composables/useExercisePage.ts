@@ -3,8 +3,9 @@ import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import type { LessonDetail, PublicExercise, TrackView } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
 import { trackEvent } from '~/services/analytics'
-import { fetchExercise, fetchLesson, fetchTrack } from '~/services/tracks'
+import { fetchExercise, fetchLesson } from '~/services/tracks'
 import { useCompletion } from './useCompletion'
+import { useTrackData } from './useTrackData'
 import { usePreferencesStore } from '~/stores/preferences'
 import { exerciseKey, listEpisodes } from '~/utils/track'
 import { apiErrorStatus } from '~/utils/apiError'
@@ -33,9 +34,10 @@ export async function useExercisePage(): Promise<ExercisePage> {
 
   const preferencesStore = usePreferencesStore()
 
-  const { data: trackData, error: trackError } = await useAsyncData<TrackView>(`track:${trackSlug}`, () =>
-    fetchTrack(trackSlug),
-  )
+  // Enregistré avant le premier await : ensuite, Vue n'a plus d'instance active.
+  onMounted(() => openEpisode())
+
+  const { data: trackData, error: trackError } = await useTrackData(trackSlug)
 
   const { data: exerciseData, error: exerciseError } = await useAsyncData<PublicExercise>(
     `exercise:${trackSlug}:${chapterSlug}:${exerciseSlug}`,
@@ -128,13 +130,13 @@ export async function useExercisePage(): Promise<ExercisePage> {
     )
   }
 
-  onMounted(() => {
+  function openEpisode(): void {
     // Un exercice verrouillé n'est pas « ouvert » : il ne devient pas l'épisode en cours.
     if (!locked && track.value && episode.value) {
       const completion = useCompletion(track.value)
       completion.open(episode.value)
     }
-  })
+  }
 
   const hasLessons = computed(() => {
     for (const chapter of track.value.chapters) {
