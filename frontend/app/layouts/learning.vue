@@ -46,6 +46,7 @@ const { episodes, progress, completed, displayed } = useEpisodes(track, displaye
     <div class="hidden md:block shrink-0">
       <LayoutHeader
         :track="track.track"
+        :chapter="displayed?.chapter ?? null"
         :plan-toggle="true"
         @toggle-plan="drawerOpen = !drawerOpen"
         @open-search="openSearch"

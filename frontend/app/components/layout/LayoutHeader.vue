@@ -3,6 +3,8 @@ import type { TrackRef } from '@scalar/shared/api'
 
 interface Props {
   track?: TrackRef | null
+  // Chapitre de la leçon ou de l'exercice affiché, ajouté au fil d'Ariane.
+  chapter?: { slug: string; title: string } | null
   planToggle?: boolean
 }
 
@@ -70,6 +72,19 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
         >
           {{ track.name }}
         </NuxtLink>
+        <template v-if="chapter">
+          <Icon
+            name="lucide:chevron-right"
+            class="text-text-muted size-3.5 shrink-0"
+            aria-hidden="true"
+          />
+          <NuxtLink
+            :to="`/parcours/${track.slug}#${chapter.slug}`"
+            class="text-text-muted hover:text-text truncate text-sm transition-colors"
+          >
+            {{ chapter.title }}
+          </NuxtLink>
+        </template>
       </nav>
 
       <div class="flex items-center gap-2 md:gap-4">
