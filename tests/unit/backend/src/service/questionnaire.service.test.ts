@@ -97,6 +97,22 @@ describe('QuestionnaireService.submitResults', () => {
     })
   })
 
+  it('un exercice resté au code de départ compte comme non soumis, sans appeler le moteur', async () => {
+    const outcome = await submit({
+      submissions: [
+        { questionId: code!.id, code: `\n${code!.starterCode!}  `, programmingLanguage: 'javascript' },
+      ],
+    })
+
+    expect(outcome.ok && outcome.result.exercises[0]).toEqual({
+      questionId: code!.id,
+      title: code!.title,
+      passedCases: 0,
+      totalCases: 4,
+      passed: false,
+    })
+  })
+
   it('renvoie un débutant qui choisit TypeScript vers JavaScript', async () => {
     const outcome = await submit({ choices: [languageChoice('typescript')] })
 
