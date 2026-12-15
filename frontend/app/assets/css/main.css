@@ -145,6 +145,9 @@
 }
 
 @theme {
+  /* Mise en page bureau dès 1200 px (et non 1280 px, le seuil par défaut) */
+  --breakpoint-xl: 75rem;
+
   --font-display: 'Fraunces', serif;
   --font-sans: 'Source Sans 3', sans-serif;
   --font-mono: 'Fira Code', monospace;

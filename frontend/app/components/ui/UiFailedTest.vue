@@ -19,6 +19,7 @@ const { call, received, expected, receivedText } = defineProps<Props>()
       0 cas sur 1 réussi
     </p>
     <p class="text-text flex min-w-0 items-center gap-2 font-mono text-sm">
+      <Icon name="lucide:x" class="text-danger size-3.5 shrink-0" />
       <span class="truncate">{{ call }}</span>
       <Icon name="lucide:arrow-right" class="text-text-muted size-3 shrink-0" />
       <span class="text-danger shrink-0">{{ received }}</span>

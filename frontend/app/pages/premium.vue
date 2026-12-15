@@ -115,7 +115,7 @@ watch(
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-14 md:py-20">
+  <div class="mx-auto flex max-w-200 flex-col gap-10 px-4 py-14 md:py-20">
     <div class="flex flex-col gap-3">
       <span class="text-small text-primary font-semibold">Scalar Premium</span>
       <h1 class="font-display text-title text-text font-semibold md:text-4xl">

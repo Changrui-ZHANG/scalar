@@ -63,3 +63,13 @@
   line-height: 1.6;
   margin-bottom: 1rem;
 }
+
+/* Variante en ligne : titre ou réponse d'une question, dans la police du parent */
+.content-prose-inline {
+  font: inherit;
+  color: inherit;
+}
+
+.content-prose-inline p {
+  margin-bottom: 0;
+}
