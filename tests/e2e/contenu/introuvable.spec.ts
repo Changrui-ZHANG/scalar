@@ -19,6 +19,7 @@ test.describe('Adresses anciennes et introuvables', () => {
       const response = await page.goto(adresse, { waitUntil: 'networkidle' })
       expect(response?.status(), adresse).toBe(404)
       await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' }), adresse).toBeVisible()
+      await expect(page, adresse).toHaveTitle(/^Page introuvable/)
       await expect(page.getByText('Cette adresse ne mène à aucune page.'), adresse).toBeVisible()
       const main = page.getByRole('main')
       await expect(main.getByRole('link', { name: 'Voir les parcours' }), adresse).toHaveAttribute('href', '/parcours')
