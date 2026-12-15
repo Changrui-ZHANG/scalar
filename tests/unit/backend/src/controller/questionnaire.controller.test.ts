@@ -89,7 +89,7 @@ const codeQuestions = QUESTIONNAIRE_QUESTIONS.filter((q) => q.kind === 'code')
 const [easy] = codeQuestions
 const knowledge = QUESTIONNAIRE_QUESTIONS.find((q) => q.kind === 'knowledge')!
 const bestChoices = QUESTIONNAIRE_QUESTIONS.filter((q) =>
-  ['experience', 'knowledge'].includes(q.kind),
+  ['experience', 'language', 'knowledge'].includes(q.kind),
 ).map((q) => ({
   questionId: q.id,
   optionId: QUESTIONNAIRE_OPTIONS.filter((o) => o.questionId === q.id).reduce((a, b) =>
@@ -268,6 +268,7 @@ describe('API du questionnaire', () => {
     fakePiston(() => Promise.reject(new TypeError('fetch failed: piston:2000')))
 
     const { status, body } = await post('/questionnaire/results', {
+      choices: bestChoices,
       submissions: [{ questionId: easy!.id, code: 'function ajouter() {}' }],
     })
 

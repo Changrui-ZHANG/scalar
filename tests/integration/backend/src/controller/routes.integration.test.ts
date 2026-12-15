@@ -164,10 +164,18 @@ describe.skipIf(!url)('API sur la vraie base', () => {
     expect(await prisma.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ email: null })
 
     // Question 2 : choix du langage, option 5 : JavaScript (ids fixes du contenu).
+    const questions = (await get('/questionnaire')).data as {
+      id: number
+      kind: string
+      options: { id: number }[]
+    }[]
+    const choices = questions
+      .filter((q) => q.kind !== 'code')
+      .map((q) => ({ questionId: q.id, optionId: q.id === 2 ? 5 : q.options[0]!.id }))
     const results = await realFetch(`${base}/questionnaire/results`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-learner-id': id },
-      body: JSON.stringify({ choices: [{ questionId: 2, optionId: 5 }] }),
+      body: JSON.stringify({ choices }),
     })
     const { placementId } = ((await results.json()) as { data: { placementId: number } }).data
     expect(await prisma.placement.findUniqueOrThrow({ where: { id: placementId } })).toMatchObject({
