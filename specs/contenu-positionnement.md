@@ -29,14 +29,14 @@ Conventions pour tous les scénarios :
 6. **Corrigé : cas de test cachés non annoncés.** Le questionnaire précise maintenant « D’autres cas, cachés, comptent aussi dans le résultat. ». Constat initial : L'exercice « Somme de deux nombres » montre 3 cas, et le résultat dit « 0 cas sur 4 ». Il en va de même pour Palindrome (4 affichés, 6 au total) et Factorielle (3 affichés, 4 au total). La page d'exercice du parcours dit bien « visibles et cachés », le questionnaire non.
 7. **Contenu périmé juste après « Terminer la leçon et continuer ».** L'URL passe tout de suite à la leçon suivante, mais le titre de niveau 1 reste l'ancien pendant le chargement (observé avec `waitForURL` suivi de la lecture du h1). Un test qui n'attend que l'URL lirait la mauvaise leçon.
 8. **Fil d’Ariane court.** Sur une leçon, il ne contient que « Parcours › JavaScript » : ni chapitre, ni leçon. Sur la page du parcours, il affiche « Parcours › JavaScript ».
-9. **/parcours/:track/:chapitre-inconnu ne donne pas 404.** La règle legacy `/parcours/:track/:chapter` → `/parcours/:track#:chapter` (301) s'applique à tout segment, même inexistant : /parcours/javascript/inexistant donne 301 puis 200 sur le parcours. À l'inverse, /parcours/javascript/variables/inexistant (exercice inconnu) donne bien 404.
+9. **Corrigé : /parcours/:track/:chapitre-inconnu ne donnait pas 404.** La redirection vérifie maintenant que le chapitre existe. Constat initial : La règle legacy `/parcours/:track/:chapter` → `/parcours/:track#:chapter` (301) s'applique à tout segment, même inexistant : /parcours/javascript/inexistant donne 301 puis 200 sur le parcours. À l'inverse, /parcours/javascript/variables/inexistant (exercice inconnu) donne bien 404.
 10. **Redirections legacy /connaissance/** :
     - /connaissance et /connaissance/ donnent 301 vers /parcours ;
     - /connaissance/javascript donne 301 vers /parcours/javascript ;
     - /connaissance/javascript/syntaxe-et-nommage donne 301 vers la leçon dans son chapitre ;
     - /connaissance/javascript/inexistante donne 404 sans redirection ;
     - /connaissance/inconnu donne 301 puis 404 ;
-    - /connaissance/a/b/c (quatre segments ou plus) donne 301 vers /parcours, ce qui masque une adresse fausse.
+    - /connaissance/a/b/c (quatre segments ou plus) donnait 301 vers /parcours ; corrigé, elle donne 404.
     - /parcours/javascript/lecon/syntaxe-et-nommage (ancien format sans chapitre) donne aussi 301 vers la bonne leçon.
 11. **Corrigé : la page 404 n'avait pas de titre** (`document.title` vide). Elle affiche un bloc ludique « 0 cas sur 1 réussi · ouvrir("/…") 404 », puis « Page introuvable », « Voir les parcours » et « Accueil ».
 12. **L'ancre de chapitre ne fait pas défiler.** /parcours/javascript#prototypes déplie bien le groupe « Avancé », mais `scrollY` reste à 0. Le lien « Commencer JavaScript » du résultat (`#syntaxe-et-nommage`) n'emmène donc pas visiblement au chapitre.

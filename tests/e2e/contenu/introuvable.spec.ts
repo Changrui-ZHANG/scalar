@@ -10,6 +10,9 @@ const ADRESSES_INTROUVABLES: ReadonlyArray<string> = [
   '/parcours/javascript/variables/lecon/syntaxe-et-nommage',
   '/parcours/javascript/variables/inexistant',
   '/connaissance/javascript/inexistante',
+  '/parcours/javascript/inexistant',
+  '/parcours/inconnu/variables',
+  '/connaissance/a/b/c',
 ]
 
 test.describe('Adresses anciennes et introuvables', () => {
