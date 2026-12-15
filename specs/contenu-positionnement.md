@@ -8,7 +8,7 @@ Contenu observé :
 - /parcours liste trois parcours : JavaScript (13 chapitres, 13 leçons, 6 exercices, soit « 19 épisodes »), TypeScript (5 chapitres, 6 leçons, 4 exercices, « Conseillé après JavaScript ») et Conception (1 chapitre, 2 leçons, badge « Leçons seulement »). Chaque carte a un lien « Commencer » vers la première leçon. Un groupe radio « Filtrer les parcours » propose Tous, En cours, Non commencés et Terminés.
 - La page d'un parcours affiche une barre « Progression du parcours … », un texte « N épisodes sur M · P % », un lien « Commencer : <leçon> » (ou « Reprendre : … », puis « Revoir le parcours ») et des groupes de niveau repliables (boutons « Débutant 7 chapitres », « Intermédiaire … », « Avancé … », « Écosystème … »).
 - Les niveaux Avancé et Écosystème sont Premium. Leurs leçons répondent 403 avec « Chapitre réservé aux abonnés Premium ».
-- Une leçon est à `/parcours/:track/:chapter/lecon/:lesson`, un exercice à `/parcours/:track/:chapter/:exercise`. En bas de leçon : « Ensuite · Leçon » (ou Exercice), le titre suivant et le bouton « Terminer la leçon et continuer ». Ce bouton devient « Continuer » si la leçon est déjà terminée, et « Terminer le parcours » sous le titre « Vous avez atteint la fin du parcours » pour le dernier épisode.
+- Une leçon est à `/parcours/:track/:chapter/lecon/:lesson`, un exercice à `/parcours/:track/:chapter/:exercise`. En bas de leçon : « Ensuite · Leçon » (ou Exercice), le titre suivant et le bouton « Terminer la leçon et continuer » (« Terminer la leçon et pratiquer » quand la suite est un exercice). Ce bouton devient « Continuer » si la leçon est déjà terminée, et « Terminer le parcours » sous le titre « Vous avez atteint la fin du parcours » pour le dernier épisode.
 - La progression vit dans localStorage (`scalar:progress:v4`). Terminer une leçon crée au besoin un apprenant anonyme (POST /api/v1/learners, `scalar:learner:v1`) et envoie POST …/lessons/:lesson/completions.
 - /positionnement : 8 questions, une par écran (« Test de positionnement · question i sur 8 »). Il y a cinq choix uniques (expérience, langage, trois questions de connaissance) puis trois exercices de code (ajouter, estPalindrome, factorielle) avec un bouton « Essayer ». « Suivant » est désactivé tant qu'une question à choix n'a pas de réponse ; un exercice peut être laissé de côté. Le dernier bouton s'appelle « Voir mon résultat ». Le résultat affiche « Niveau … », « Score : N sur 100. », « Parcours conseillé : … », un lien « Commencer <parcours> » vers `/parcours/<slug>#<chapitre>`, des remarques, la liste des exercices (« k cas sur n ») et « Recommencer le test ».
 
@@ -125,7 +125,7 @@ Conventions pour tous les scénarios :
 **File:** `tests/e2e/contenu/lecon-vers-exercice.spec.ts`
 
 **Steps:**
-  1. Ouvrir /parcours/javascript/variables/lecon/variables-et-types-primitifs et cliquer « Terminer la leçon et continuer »
+  1. Ouvrir /parcours/javascript/variables/lecon/variables-et-types-primitifs et cliquer « Terminer la leçon et pratiquer »
     - expect: L'URL devient /parcours/javascript/variables/echanger-valeurs
     - expect: Le titre « Échanger deux valeurs » et « Exercice Chapitre 2 · épisode 2 sur 3 » sont visibles, avec les onglets « Consigne », « Leçon » et « Indices · 0/2 »
 
