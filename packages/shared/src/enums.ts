@@ -47,8 +47,5 @@ export const INBOX_KINDS = [
 ] as const // ordre de gravité
 export type InboxKind = (typeof INBOX_KINDS)[number]
 
-export const EVENT_TYPES = ['exercise_completed', 'lesson_completed', 'chapter_completed'] as const // POST /events
-export type EventType = (typeof EVENT_TYPES)[number]
-
 export const EXECUTION_STATUSES = ['OK', 'TO', 'OL', 'EL', 'RE', 'SG', 'XX'] as const
 export type ExecutionStatus = (typeof EXECUTION_STATUSES)[number]
