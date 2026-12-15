@@ -21,6 +21,10 @@ test.describe('Leçons, enchaînement et complétion', () => {
       'href',
       '/parcours/javascript',
     )
+    await expect(breadcrumb.getByRole('link', { name: 'Syntaxe et nommage' })).toHaveAttribute(
+      'href',
+      '/parcours/javascript#syntaxe-et-nommage',
+    )
 
     await expect(page.getByText('Ensuite · Leçon')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Variables et types primitifs', level: 2 })).toBeVisible()
