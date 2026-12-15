@@ -20,7 +20,7 @@ const reviewedDate = computed(() => formatLongDate(props.lesson.lastReviewedAt))
 <template>
   <header class="border-border mb-8 flex flex-col gap-4 border-b pb-8">
     <div class="flex flex-wrap items-center gap-3">
-      <UiTag tone="primary"> Leçon </UiTag>
+      <UiTag tone="primary" icon="lucide:book-open">Leçon</UiTag>
       <span class="text-small text-text-muted">
         Chapitre {{ episode.chapter.number }} · {{ episode.chapter.title }} · épisode
         {{ episode.indexInChapter }} sur {{ episode.chapterEpisodeCount }}
