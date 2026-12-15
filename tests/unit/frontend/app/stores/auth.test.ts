@@ -4,7 +4,10 @@ import * as authService from '../../../../../frontend/app/services/auth'
 import * as learnersService from '../../../../../frontend/app/services/learners'
 import { useAuthStore } from '../../../../../frontend/app/stores/auth'
 import { useProgressStore } from '../../../../../frontend/app/stores/progress'
-import { LEARNER_STORAGE_KEY } from '../../../../../frontend/app/utils/storage'
+import {
+  LEARNER_STORAGE_KEY,
+  PROGRESS_STORAGE_KEY,
+} from '../../../../../frontend/app/utils/storage'
 
 const account = {
   id: 'a1',
@@ -54,6 +57,28 @@ describe('stores/auth', () => {
 
     await store.logout()
     expect(store.account).toBeNull()
+  })
+
+  it('efface la progression du navigateur à la déconnexion', async () => {
+    vi.spyOn(authService, 'logout').mockResolvedValueOnce()
+    const progress = useProgressStore()
+    progress.complete('javascript', ['lesson:syntaxe-et-nommage/syntaxe-et-nommage'])
+    const store = useAuthStore()
+
+    await store.logout()
+
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull()
+    expect(progress.completedFor('javascript').size).toBe(0)
+  })
+
+  it('efface la progression même quand la déconnexion échoue côté serveur', async () => {
+    vi.spyOn(authService, 'logout').mockRejectedValueOnce(new Error('réseau'))
+    useProgressStore().complete('javascript', ['lesson:a/b'])
+    const store = useAuthStore()
+
+    await expect(store.logout()).rejects.toThrow('réseau')
+
+    expect(localStorage.getItem(PROGRESS_STORAGE_KEY)).toBeNull()
   })
 
   it('ne garde pas de compte quand la connexion est refusée', async () => {
