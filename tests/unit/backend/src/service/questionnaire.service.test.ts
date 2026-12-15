@@ -27,10 +27,11 @@ const languageChoice = (slug: string) => ({
   questionId: language.id,
   optionId: optionsOf(language.id).find((o) => o.trackSlug === slug)!.id,
 })
+const allChoices = (slug = 'javascript') => [...bestChoices(), languageChoice(slug)]
 const [knowledge] = byKind('knowledge')
 const [code] = byKind('code')
 const submit = (input: Partial<ResultsInput>) =>
-  service.submitResults({ choices: [], submissions: [], ...input })
+  service.submitResults({ choices: allChoices(), submissions: [], ...input })
 
 describe('QuestionnaireService.getQuestionnaire', () => {
   it('sert les questions sans score, sans solution ni cas cachés', async () => {
@@ -50,7 +51,7 @@ describe('QuestionnaireService.getQuestionnaire', () => {
 
 describe('QuestionnaireService.submitResults', () => {
   it('sans exercice soumis : débutant, premier chapitre débutant du parcours JavaScript', async () => {
-    const outcome = await submit({ choices: bestChoices() })
+    const outcome = await submit({})
 
     expect(outcome.ok).toBe(true)
     expect(outcome.ok && outcome.result).toMatchObject({
@@ -65,7 +66,7 @@ describe('QuestionnaireService.submitResults', () => {
   })
 
   it('enregistre le résultat, anonyme, avec les sous-scores entre 0 et 1', async () => {
-    const outcome = await submit({ choices: bestChoices() })
+    const outcome = await submit({})
     const result = outcome.ok ? outcome.result : null
     const javascript = await tracks.findTrackBySlug('javascript')
 
@@ -114,7 +115,7 @@ describe('QuestionnaireService.submitResults', () => {
   })
 
   it('renvoie un débutant qui choisit TypeScript vers JavaScript', async () => {
-    const outcome = await submit({ choices: [languageChoice('typescript')] })
+    const outcome = await submit({ choices: allChoices('typescript') })
 
     expect(outcome.ok && outcome.result.track?.slug).toBe('javascript')
   })
@@ -138,6 +139,7 @@ describe('QuestionnaireService.submitResults', () => {
     [
       'du code pour une question à choix',
       () => ({
+        choices: [],
         submissions: [
           { questionId: knowledge!.id, code: 'x', programmingLanguage: 'javascript' as const },
         ],
@@ -148,6 +150,12 @@ describe('QuestionnaireService.submitResults', () => {
       'deux réponses à la même question',
       () => ({ choices: [languageChoice('javascript'), languageChoice('typescript')] }),
       /plusieurs réponses/,
+    ],
+    ['un questionnaire vide', () => ({ choices: [] }), /n’a pas de réponse/],
+    [
+      'une question à choix sans réponse',
+      () => ({ choices: bestChoices() }),
+      new RegExp(`La question ${language.id} n’a pas de réponse`),
     ],
   ])('refuse %s', async (_cas, input, message) => {
     const outcome = await submit(input())

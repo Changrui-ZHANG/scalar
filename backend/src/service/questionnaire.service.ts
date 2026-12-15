@@ -245,6 +245,13 @@ export class QuestionnaireService {
         return `La question ${submission.questionId} n’attend pas de code.`
       }
     }
+    // Les exercices peuvent être laissés de côté, pas les questions à choix.
+    const unanswered = questions.find(
+      (q) => q.kind !== 'code' && !input.choices.some((c) => c.questionId === q.id),
+    )
+    if (unanswered) {
+      return `La question ${unanswered.id} n’a pas de réponse.`
+    }
     return null
   }
 
