@@ -1,9 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Ports propres aux E2E : les serveurs de développement (3000-3002) peuvent tourner à côté.
-const SITE_PORT = 4000
-const API_PORT = 4001
-const ADMIN_PORT = 4002
+// Surchargeables pour faire tourner deux suites E2E en parallèle sur la même machine.
+const SITE_PORT = Number(process.env.E2E_SITE_PORT ?? 4000)
+const API_PORT = Number(process.env.E2E_API_PORT ?? 4001)
+const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 4002)
+const E2E_DATABASE = process.env.E2E_DATABASE ?? 'scalar_e2e'
 
 const API_BASE = `http://127.0.0.1:${API_PORT}/api/v1`
 const BASE_URL = `http://127.0.0.1:${SITE_PORT}`
@@ -15,7 +17,7 @@ export const ADMIN_STATE = 'tests/e2e/.auth/admin.json'
 
 const backendEnv = {
   PORT: String(API_PORT),
-  DATABASE_URL: 'postgres://scalar:scalar@localhost:5433/scalar_e2e',
+  DATABASE_URL: `postgres://scalar:scalar@localhost:5433/${E2E_DATABASE}`,
   CONTENT_SOURCE: 'database',
   SEED_ON_EMPTY: 'true',
   // Piston est simulé dans le navigateur (page.route) ; cette adresse ne répond pas.
