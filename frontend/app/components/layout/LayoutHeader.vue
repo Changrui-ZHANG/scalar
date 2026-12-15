@@ -98,7 +98,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/parcours')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-semibold'
+                : 'text-text-muted hover:text-text font-normal'
             "
           >
             Parcours
@@ -110,7 +110,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/exercices')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-semibold'
+                : 'text-text-muted hover:text-text font-normal'
             "
           >
             Bac à sable
@@ -122,7 +122,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
             :class="
               isActive('/premium')
                 ? 'text-text font-semibold'
-                : 'text-text-muted hover:text-text font-semibold'
+                : 'text-text-muted hover:text-text font-normal'
             "
           >
             Premium

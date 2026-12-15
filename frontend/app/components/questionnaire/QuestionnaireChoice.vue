@@ -20,7 +20,7 @@ const emit = defineEmits<{
     <label
       v-for="option in question.options"
       :key="option.id"
-      class="rounded-control flex cursor-pointer items-center gap-3 border px-4 py-3.5 transition-colors"
+      class="rounded-control text-text flex cursor-pointer items-center gap-3 border p-4 text-base transition-colors"
       :class="
         selected === option.id
           ? 'border-primary bg-primary-soft'
@@ -32,10 +32,10 @@ const emit = defineEmits<{
         :name="`question-${question.id}`"
         :value="option.id"
         :checked="selected === option.id"
-        class="accent-primary size-4 shrink-0"
+        class="border-border bg-surface checked:border-primary size-4 shrink-0 appearance-none rounded-full border checked:border-5"
         @change="emit('choose', option.id)"
       >
-      <ContentRichText :source="option.label" :language="null" variant="compact" />
+      <ContentRichText :source="option.label" :language="null" variant="inline" />
     </label>
   </fieldset>
 </template>

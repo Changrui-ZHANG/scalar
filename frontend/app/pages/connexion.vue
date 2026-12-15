@@ -70,7 +70,7 @@ function backToPassword() {
     <div class="flex w-full max-w-sm flex-col gap-8">
       <div class="flex flex-col gap-2">
         <h1 class="font-display text-title text-text font-semibold">Connexion</h1>
-        <p class="text-body text-text-muted">
+        <p class="text-text-muted text-base">
           Retrouvez votre progression et vos chapitres Premium.
         </p>
       </div>

@@ -10,7 +10,7 @@ interface Props {
   source: string
   language: ProgrammingLanguage | null
   tryable?: boolean
-  variant?: 'page' | 'compact'
+  variant?: 'page' | 'compact' | 'inline' // inline : reprend la police du parent (titres, réponses)
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -53,7 +53,7 @@ function onTry(block: Extract<MarkdownBlock, { type: 'code' }>) {
 <template>
   <div
     class="content-prose"
-    :class="{ 'content-prose-compact': variant === 'compact' }"
+    :class="{ 'content-prose-compact': variant === 'compact', 'content-prose-inline': variant === 'inline' }"
   >
     <template v-for="(block, index) in blocks" :key="index">
       <h2 v-if="block.type === 'heading'" :id="block.id">

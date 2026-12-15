@@ -48,13 +48,12 @@ export const codeEditorBaseTheme = EditorView.theme({
     backgroundColor: 'var(--scalar-ui-code-bg)',
     color: 'var(--scalar-ui-code-line)',
     border: 'none',
-    borderRight: '1px solid var(--scalar-ui-code-border)',
   },
   '.cm-gutterElement': {
     fontFamily: "'Fira Code', monospace",
-    fontSize: '13px',
-    paddingLeft: '8px',
-    paddingRight: '12px',
+    fontSize: '14px',
+    paddingLeft: '16px',
+    paddingRight: '10px',
   },
   '.cm-activeLine': {
     backgroundColor: 'transparent',

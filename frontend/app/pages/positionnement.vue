@@ -36,7 +36,7 @@ const currentCode = computed({
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 md:py-16">
+  <div class="mx-auto flex max-w-176 flex-col gap-8 px-4 py-12 md:py-16">
     <QuestionnaireResult v-if="result" :result="result" @restart="quiz.restart()" />
 
     <template v-else-if="current">
@@ -50,9 +50,9 @@ const currentCode = computed({
       <div
         role="heading"
         aria-level="1"
-        class="font-display text-text text-2xl font-semibold md:text-3xl"
+        class="font-display text-title text-text font-semibold"
       >
-        <ContentRichText :source="current.title" :language="null" variant="compact" />
+        <ContentRichText :source="current.title" :language="null" variant="inline" />
       </div>
 
       <QuestionnaireCode
