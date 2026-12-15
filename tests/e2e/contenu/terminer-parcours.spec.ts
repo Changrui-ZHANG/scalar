@@ -1,4 +1,3 @@
-// spec: specs/contenu-positionnement.md
 // seed: tests/e2e/seed.spec.ts
 
 import { test, expect } from '@playwright/test'

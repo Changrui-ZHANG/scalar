@@ -1,4 +1,3 @@
-// spec: specs/inscription-connexion.md (Observations, 9)
 // seed: tests/e2e/seed.spec.ts
 
 import { test, expect } from '@playwright/test'
