@@ -4,13 +4,13 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Test de positionnement', () => {
-  test('sans moteur d\'exécution, le résultat échoue avec un message', async ({ page }) => {
-    // Aucune interception : Piston est injoignable en E2E, l'API répond réellement 503 (Observation 1).
+  test('sans moteur d\'exécution, « Essayer » échoue mais le résultat reste accessible', async ({ page }) => {
+    // Piston est injoignable en E2E : la vérification répond 503, les exercices non modifiés ne sont pas corrigés.
     const unavailable = page.getByRole('alert').filter({
       hasText: 'Le moteur d’exécution est momentanément indisponible.',
     })
 
-    // 1. Sans interception, répondre aux cinq questions à choix, arriver à la question 6 et cliquer « Essayer »
+    // 1. Répondre aux cinq questions à choix, arriver à la question 6 et cliquer « Essayer »
     await page.goto('/positionnement', { waitUntil: 'networkidle' })
 
     const next = page.getByRole('button', { name: 'Suivant' })
@@ -48,11 +48,10 @@ test.describe('Test de positionnement', () => {
     await page.getByRole('button', { name: 'Voir mon résultat' }).click()
 
     const response = await results
-    expect(response.status()).toBe(503)
+    expect(response.status()).toBe(200)
     expect(await response.request().headerValue('x-learner-id')).toBeTruthy()
 
-    await expect(unavailable).toBeVisible()
-    await expect(page.getByText('Test de positionnement · question 8 sur 8')).toBeVisible()
-    await expect(page.getByText('Votre résultat')).toHaveCount(0)
+    await expect(page.getByText('Votre résultat')).toBeVisible()
+    await expect(page.getByText('0 cas sur 4').first()).toBeVisible()
   })
 })

@@ -16,12 +16,12 @@ Conventions pour tous les scénarios :
 - Chaque scénario part d'un contexte vierge (pas de cookies, localStorage vide).
 - Ouvrir les pages avec `waitUntil: 'networkidle'` avant de cliquer, pour que l'hydratation soit finie.
 - Après « Terminer la leçon et continuer », attendre le nouveau titre de niveau 1 et non seulement l'URL : l'URL change avant le contenu (voir Observations).
-- Piston est injoignable dans la config E2E (`PISTON_URL` sur le port 9). Le site envoie toujours le code des trois exercices, et POST /api/v1/questionnaire/results répond alors 503 (voir Observations). Pour atteindre le résultat, intercepter cette requête avec `page.route` et la relayer par `route.fetch` en vidant `submissions`. Le serveur calcule alors un vrai résultat, avec les exercices comptés comme non réussis.
+- Piston est injoignable dans la config E2E (`PISTON_URL` sur le port 9). « Essayer » répond donc 503. Le résultat reste accessible sans interception : un exercice resté au code de départ n'est pas corrigé et compte comme non réussi.
 - Les statuts HTTP (301, 403, 404) se vérifient sur la réponse de `page.goto` ou par `request.get(url, { maxRedirects: 0 })`. Le site rend en SSR, donc le statut vient du serveur.
 
 ## Observations (comportements surprenants, bugs possibles)
 
-1. **Le test de positionnement est impossible sans moteur d'exécution.** Pour chaque exercice, même laissé de côté, le site envoie le code de départ dans `submissions`. Le serveur le recorrige par Piston et, si Piston ne répond pas, toute la requête échoue en 503 « Le moteur d’exécution est momentanément indisponible. ». Aucun résultat n'est alors possible, même avec les cinq choix remplis. La consigne « il comptera simplement comme non réussi » n'est donc pas tenue. Correctif possible : ne pas envoyer un code identique au code de départ, ou compter l'exercice comme échoué quand Piston est absent. Les E2E en dépendent : sans ce correctif, il faut intercepter la requête.
+1. **Corrigé : le test de positionnement était impossible sans moteur d'exécution.** Pour chaque exercice, même laissé de côté, le site envoie le code de départ dans `submissions`. Le serveur le recorrige par Piston et, si Piston ne répond pas, toute la requête échoue en 503 « Le moteur d’exécution est momentanément indisponible. ». Aucun résultat n'est alors possible, même avec les cinq choix remplis. La consigne « il comptera simplement comme non réussi » n'est donc pas tenue. Le serveur ne corrige plus un code identique au code de départ : l'exercice compte comme non réussi sans appeler Piston. Un code modifié reste corrigé, et répond toujours 503 si Piston est absent.
 2. **Rechargement en cours de test : tout est perdu.** L'état ne vit qu'en mémoire (useQuestionnaire). Après F5 à la question 3, le test repart à « question 1 sur 8 » sans aucune réponse. De même, le retour arrière du navigateur ne revient pas à la question précédente : il quitte /positionnement, car les questions ne sont pas dans l'URL. Seul le bouton « Précédent » de la page garde les réponses.
 3. **Le résultat n'est jamais relu.** Il est enregistré côté serveur (`placementId` dans la réponse), mais /positionnement ne le recharge pas : une nouvelle visite ou un rechargement relance le test à la question 1.
 4. **L'API accepte un questionnaire vide.** POST /questionnaire/results avec `{"choices":[],"submissions":[]}` répond 200 et enregistre un résultat (score 0, niveau débutant). L'interface l'empêche par « Suivant » désactivé, l'API non. Les erreurs sont en revanche claires : « L’option 9 n’appartient pas à la question 1. », « La question 1 a plusieurs réponses. ».
@@ -203,7 +203,7 @@ Conventions pour tous les scénarios :
     - expect: À la question 6, le titre est « Somme de deux nombres », avec l'éditeur « Code de la fonction ajouter », le bouton « Essayer » et « Vous pouvez laisser cet exercice de côté… »
     - expect: « Suivant » est actif sans rien écrire
   3. Cliquer Suivant deux fois, puis « Voir mon résultat »
-    - expect: La requête interceptée contient les 5 choix et 3 soumissions de code
+    - expect: La requête envoyée contient les 5 choix et 3 soumissions de code
     - expect: « Votre résultat », « Niveau débutant » et « Score : 40 sur 100. » sont visibles
     - expect: « Parcours conseillé : JavaScript » et « Commencez au chapitre « Syntaxe et nommage ». » sont visibles
     - expect: Les exercices sont listés : « Somme de deux nombres 0 cas sur 4 », « Palindrome 0 cas sur 6 », « Factorielle 0 cas sur 4 »
@@ -215,7 +215,7 @@ Conventions pour tous les scénarios :
 **File:** `tests/e2e/positionnement/recommencer.spec.ts`
 
 **Steps:**
-  1. Avec l'interception de 4.1, répondre « Je n’ai jamais programmé », « JavaScript », « 2 », « Elle affiche 2 », « "null" », passer les exercices et cliquer « Voir mon résultat »
+  1. Répondre « Je n’ai jamais programmé », « JavaScript », « 2 », « Elle affiche 2 », « "null" », passer les exercices et cliquer « Voir mon résultat »
     - expect: « Niveau débutant » et « Score : 0 sur 100. » sont visibles, parcours conseillé JavaScript
   2. Cliquer « Recommencer le test »
     - expect: « question 1 sur 8 » est affiché, aucun radio n'est coché, « Suivant » est désactivé
@@ -252,17 +252,17 @@ Conventions pour tous les scénarios :
   2. Recharger la page
     - expect: « question 1 sur 8 » est affiché, aucun radio n'est coché, « Suivant » est désactivé (comportement actuel : voir Observation 2)
 
-#### 4.6. sans moteur d'exécution, le résultat échoue avec un message
+#### 4.6. sans moteur d'exécution, « Essayer » échoue mais le résultat reste accessible
 
 **File:** `tests/e2e/positionnement/moteur-indisponible.spec.ts`
 
 **Steps:**
-  1. Sans interception, répondre aux cinq questions à choix, arriver à la question 6 et cliquer « Essayer »
+  1. Répondre aux cinq questions à choix, arriver à la question 6 et cliquer « Essayer »
     - expect: POST /api/v1/questionnaire/exercises/6/verifications répond 503
     - expect: L'alerte « Le moteur d’exécution est momentanément indisponible. » est visible
   2. Cliquer Suivant deux fois puis « Voir mon résultat »
-    - expect: POST /api/v1/questionnaire/results répond 503 et porte un en-tête X-Learner-Id
-    - expect: L'alerte « Le moteur d’exécution est momentanément indisponible. » est visible et la page reste à « question 8 sur 8 » (comportement actuel : voir Observation 1)
+    - expect: POST /api/v1/questionnaire/results répond 200 et porte un en-tête X-Learner-Id
+    - expect: « Votre résultat » est visible, avec les exercices à « 0 cas sur n »
 
 #### 4.7. l'API refuse une réponse invalide et accepte un envoi vide
 
