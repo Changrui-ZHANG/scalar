@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 // défaut vise un backend lancé sur l'hôte.
 const API_INTERNAL_BASE_DEV = process.env.NUXT_API_INTERNAL_BASE ?? 'http://127.0.0.1:3001/api/v1'
 
+// Backoffice servi sous /admin sur l'origine du site, comme derrière Traefik : seulement si
+// NUXT_ADMIN_DEV_BASE est défini (tests E2E).
+const ADMIN_DEV_BASE = process.env.NUXT_ADMIN_DEV_BASE
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-24',
@@ -132,6 +136,7 @@ export default defineNuxtConfig({
       '/api/v1': {
         target: API_INTERNAL_BASE_DEV,
       },
+      ...(ADMIN_DEV_BASE ? { '/admin': { target: ADMIN_DEV_BASE } } : {}),
     },
   },
   vite: {
