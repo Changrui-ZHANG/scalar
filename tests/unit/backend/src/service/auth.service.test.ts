@@ -57,6 +57,16 @@ describe('parseCredentials', () => {
       { email: ADA.email, password: 'x'.repeat(129) },
       MESSAGES.invalidPassword,
     ],
+    [
+      'mot de passe de 8 espaces',
+      { email: ADA.email, password: ' '.repeat(8) },
+      MESSAGES.blankPassword,
+    ],
+    [
+      'mot de passe de blancs',
+      { email: ADA.email, password: ' \t \n    ' },
+      MESSAGES.blankPassword,
+    ],
   ])('refuse : %s', (_cas, body, error) => {
     expect(parseCredentials(body)).toEqual({ ok: false, error })
   })
@@ -64,6 +74,13 @@ describe('parseCredentials', () => {
   it('accepte un mot de passe de 8 à 128 caractères', () => {
     expect(parseCredentials({ email: ADA.email, password: 'x'.repeat(8) }).ok).toBe(true)
     expect(parseCredentials({ email: ADA.email, password: 'x'.repeat(128) }).ok).toBe(true)
+  })
+
+  it('garde les espaces d’un mot de passe qui n’est pas vide : rien n’est tronqué', () => {
+    expect(parseCredentials({ email: ADA.email, password: '  pass word  ' })).toEqual({
+      ok: true,
+      credentials: { email: ADA.email, password: '  pass word  ' },
+    })
   })
 })
 
