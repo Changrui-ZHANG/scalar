@@ -37,9 +37,10 @@ services:
       - '127.0.0.1:3000:3000'
     volumes:
       - ./frontend:/app/frontend
-      - ./packages:/app/packages:ro
+      - ./packages:/app/packages
       - ./tsconfig.base.json:/app/tsconfig.base.json:ro
       - /app/frontend/node_modules
+      - /app/packages/ui/node_modules
       - /app/node_modules
     labels:
       - traefik.enable=true
