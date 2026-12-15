@@ -134,7 +134,18 @@ export const useProgressStore = defineStore('progress', () => {
     progress.value = merged
   }
 
+  // Déconnexion : la progression du compte ne reste pas dans un navigateur partagé.
+  function clear(): void {
+    progress.value = EMPTY_PROGRESS
+    try {
+      localStorage.removeItem(PROGRESS_STORAGE_KEY)
+    } catch {
+      // Stockage inaccessible
+    }
+  }
+
   return {
+    clear,
     loadFromStorage,
     addCompleted,
     progress,
