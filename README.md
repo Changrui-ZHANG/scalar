@@ -72,6 +72,18 @@ Pour se connecter à l'admin en local, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD
 dans un fichier `.env.local` à la racine (ignoré par git) : le backend crée ce
 compte admin, ou le remet à niveau, à chaque démarrage, jamais en production.
 
+Plus rapide au quotidien, sans construire d'image :
+
+```bash
+npm run dev               # postgres et piston sous Docker, le reste sur l'hôte
+```
+
+Les conteneurs `traefik`, `frontend`, `admin` et `backend` sont arrêtés pour
+libérer leurs ports. Le site est sur http://localhost:3000/, l'admin sur
+http://localhost:3002/admin/ et l'API sur http://localhost:3001/api/v1. La
+configuration du backend est lue dans `backend/.env`, créé depuis
+`backend/.env.example` s'il manque : le compte admin local s'y définit aussi.
+
 Au premier démarrage, le service `piston-setup` installe le runtime Node dans le
 moteur d'exécution : la première exécution n'est possible qu'une fois ce service
 terminé (voir « Moteur d'exécution »).
