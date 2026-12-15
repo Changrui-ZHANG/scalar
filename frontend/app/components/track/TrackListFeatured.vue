@@ -27,7 +27,7 @@ function countMarkers(status: TrackStatus): number {
 }
 
 const legend = computed(() => [
-  { label: `${countMarkers('completed')} terminé(s)`, color: 'bg-success' },
+  { label: `${countMarkers('completed')} ${countMarkers('completed') > 1 ? 'terminés' : 'terminé'}`, color: 'bg-success' },
   { label: `${countMarkers('in_progress')} en cours`, color: 'bg-primary' },
   { label: `${countMarkers('not_started')} à faire`, color: 'bg-surface-muted' },
 ])
