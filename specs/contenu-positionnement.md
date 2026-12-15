@@ -39,8 +39,8 @@ Conventions pour tous les scénarios :
     - /connaissance/a/b/c (quatre segments ou plus) donnait 301 vers /parcours ; corrigé, elle donne 404.
     - /parcours/javascript/lecon/syntaxe-et-nommage (ancien format sans chapitre) donne aussi 301 vers la bonne leçon.
 11. **Corrigé : la page 404 n'avait pas de titre** (`document.title` vide). Elle affiche un bloc ludique « 0 cas sur 1 réussi · ouvrir("/…") 404 », puis « Page introuvable », « Voir les parcours » et « Accueil ».
-12. **L'ancre de chapitre ne fait pas défiler.** /parcours/javascript#prototypes déplie bien le groupe « Avancé », mais `scrollY` reste à 0. Le lien « Commencer JavaScript » du résultat (`#syntaxe-et-nommage`) n'emmène donc pas visiblement au chapitre.
-13. **Analytics en 404.** Pendant la navigation, POST /api/v1/events répond 404 (route absente du backend).
+12. **Pas un défaut : l'ancre de chapitre ne fait pas défiler.** Mesuré ensuite : en 1 280 × 720 la page ne dépasse pas l'écran (rien à défiler, le chapitre est visible) ; en mobile elle défile jusqu'en bas et le chapitre est visible. Constat initial : /parcours/javascript#prototypes déplie bien le groupe « Avancé », mais `scrollY` reste à 0. Le lien « Commencer JavaScript » du résultat (`#syntaxe-et-nommage`) n'emmène donc pas visiblement au chapitre.
+13. **Corrigé : analytics en 404.** L'envoi vers /events, sans route côté serveur et doublon de l'enregistrement des complétions, est retiré. Constat initial : Pendant la navigation, POST /api/v1/events répond 404 (route absente du backend).
 14. **Avertissements console en développement** sur les pages de parcours :
     - NUXT_E3004, clé `track:javascript` partagée par deux `useAsyncData` aux handlers différents ;
     - `onMounted` appelé sans instance active ;

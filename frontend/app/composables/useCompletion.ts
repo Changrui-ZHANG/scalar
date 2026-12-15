@@ -2,7 +2,6 @@ import { toValue, type MaybeRefOrGetter } from 'vue'
 import type { TrackView } from '@scalar/shared/api'
 import type { Episode } from '~/types/episode'
 import { trackEvent } from '~/services/analytics'
-import { sendEvent } from '~/services/events'
 import { forgetLearnerId } from '~/services/learnerId'
 import { completeLesson } from '~/services/learners'
 import { useAuthStore } from '~/stores/auth'
@@ -68,31 +67,8 @@ export function useCompletion(track: MaybeRefOrGetter<TrackView>): CompletionAct
       recordLesson(episode)
     }
 
-    for (const key of newlyCompleted) {
-      if (key === episode.key) {
-        if (episode.kind === 'lesson') {
-          sendEvent({
-            type: 'lesson_completed',
-            track: episode.trackSlug,
-            chapter: chapterSlug,
-            slug: episode.slug,
-          })
-        } else if (episode.kind === 'exercise') {
-          sendEvent({
-            type: 'exercise_completed',
-            track: episode.trackSlug,
-            chapter: chapterSlug,
-            slug: episode.slug,
-          })
-        }
-      } else if (key === chapterKey(chapterSlug)) {
-        sendEvent({
-          type: 'chapter_completed',
-          track: episode.trackSlug,
-          chapter: chapterSlug,
-        })
-        trackEvent('chapitre-termine', { parcours: episode.trackSlug, chapitre: chapterSlug })
-      }
+    if (newlyCompleted.includes(chapterKey(chapterSlug))) {
+      trackEvent('chapitre-termine', { parcours: episode.trackSlug, chapitre: chapterSlug })
     }
   }
 
