@@ -5,6 +5,7 @@
 // - autre (API injoignable, 5xx) : contenu momentanément indisponible.
 import type { NuxtError } from '#app'
 import { useAuthStore } from '~/stores/auth'
+import { pageTitle } from '~/utils/seo'
 
 interface Props {
   error: NuxtError
@@ -19,6 +20,18 @@ const isPremium = computed(() => error.statusCode === 403)
 const auth = useAuthStore()
 const route = useRoute()
 const notFoundCall = computed(() => `ouvrir("${route.path}")`)
+
+useHead({
+  title: computed(() =>
+    pageTitle([
+      isNotFound.value
+        ? 'Page introuvable'
+        : isPremium.value
+          ? 'Chapitre réservé aux abonnés Premium'
+          : 'Contenu momentanément indisponible',
+    ]),
+  ),
+})
 
 // En cas d'erreur, Nuxt affiche cette page à la place d'app.vue :
 // on lit donc ici aussi la session, pour l'en-tête et le bouton « Se connecter ».
