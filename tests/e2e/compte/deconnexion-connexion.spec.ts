@@ -10,6 +10,8 @@ test.describe('Déconnexion et connexion', () => {
     browser,
     baseURL,
   }) => {
+    // Deux navigateurs et une inscription : dépasse 30 s quand toute la suite tourne en parallèle
+    test.slow()
     const email = uniqueEmail('deconnexion')
 
     // 1. Préparer un compte : terminer en anonyme la leçon syntaxe-et-nommage puis s'inscrire
