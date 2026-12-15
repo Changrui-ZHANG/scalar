@@ -5,16 +5,7 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Test de positionnement', () => {
   test('répondre au test jusqu\'au résultat et suivre le parcours conseillé', async ({ page }) => {
-    // 1. Intercepter POST /api/v1/questionnaire/results pour vider `submissions`, puis ouvrir /positionnement
-    // Piston est injoignable en E2E : sans ce relais, l'API répond 503 (Observations 1).
-    let relayedBody: { choices: unknown[]; submissions: unknown[] } | undefined
-    await page.route('**/api/v1/questionnaire/results', async (route) => {
-      relayedBody = route.request().postDataJSON()
-      await route.fetch({ postData: JSON.stringify({ ...relayedBody, submissions: [] }) }).then((response) =>
-        route.fulfill({ response }),
-      )
-    })
-
+    // 1. Ouvrir /positionnement
     await page.goto('/positionnement', { waitUntil: 'networkidle' })
 
     await expect(page.getByText('Test de positionnement · question 1 sur 8')).toBeVisible()
@@ -47,11 +38,15 @@ test.describe('Test de positionnement', () => {
     // 3. Cliquer Suivant deux fois, puis « Voir mon résultat »
     await next.click()
     await next.click()
+    const sent = page.waitForRequest(
+      (request) => request.url().includes('/api/v1/questionnaire/results') && request.method() === 'POST',
+    )
     await page.getByRole('button', { name: 'Voir mon résultat' }).click()
 
     await expect(page.getByText('Votre résultat')).toBeVisible()
-    expect(relayedBody?.choices).toHaveLength(5)
-    expect(relayedBody?.submissions).toHaveLength(3)
+    const body = (await sent).postDataJSON()
+    expect(body.choices).toHaveLength(5)
+    expect(body.submissions).toHaveLength(3)
 
     await expect(page.getByRole('heading', { name: 'Niveau débutant', level: 1 })).toBeVisible()
     await expect(page.getByText('Score : 40 sur 100.')).toBeVisible()

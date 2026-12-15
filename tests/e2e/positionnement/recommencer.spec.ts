@@ -5,15 +5,7 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Test de positionnement', () => {
   test('« Recommencer le test » efface les réponses', async ({ page }) => {
-    // 1. Avec l'interception de 4.1, répondre « Je n’ai jamais programmé », « JavaScript », « 2 », « Elle affiche 2 », « "null" », passer les exercices et cliquer « Voir mon résultat »
-    // Piston est injoignable en E2E : sans ce relais, l'API répond 503 (Observations 1).
-    await page.route('**/api/v1/questionnaire/results', async (route) => {
-      const body = route.request().postDataJSON()
-      await route.fetch({ postData: JSON.stringify({ ...body, submissions: [] }) }).then((response) =>
-        route.fulfill({ response }),
-      )
-    })
-
+    // 1. Répondre « Je n’ai jamais programmé », « JavaScript », « 2 », « Elle affiche 2 », « "null" », passer les exercices et cliquer « Voir mon résultat »
     await page.goto('/positionnement', { waitUntil: 'networkidle' })
 
     const next = page.getByRole('button', { name: 'Suivant' })

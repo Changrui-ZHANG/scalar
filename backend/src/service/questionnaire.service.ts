@@ -150,10 +150,14 @@ export class QuestionnaireService {
     const outcomes: ExerciseOutcome[] = []
     for (const question of questions.filter((q) => q.kind === 'code')) {
       const submission = input.submissions.find((s) => s.questionId === question.id)
-      const verification =
-        submission && submission.code.trim() !== ''
-          ? await this.grade(question, submission.code, submission.programmingLanguage)
-          : null
+      // Vide ou resté au code de départ : exercice laissé de côté, non corrigé.
+      const attempted =
+        submission &&
+        submission.code.trim() !== '' &&
+        submission.code.trim() !== question.starterCode?.trim()
+      const verification = attempted
+        ? await this.grade(question, submission.code, submission.programmingLanguage)
+        : null
       const result = verification?.ok ? verification.result : null
       const score = result
         ? toExerciseScore(result)
