@@ -23,9 +23,11 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:generate": "npm run db:generate --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",
-    "db:migrate:dev": "npm run db:migrate:dev --workspace backend"
+    "db:migrate:dev": "npm run db:migrate:dev --workspace backend",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0"
   }
 }
