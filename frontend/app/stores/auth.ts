@@ -57,6 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
       await authService.logout()
     } finally {
       account.value = null
+      useProgressStore().clear()
     }
   }
 
