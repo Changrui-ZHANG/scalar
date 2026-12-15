@@ -13,12 +13,13 @@ export interface ApiFetchOptions {
  */
 export async function apiFetch<T>(path: string, options?: ApiFetchOptions): Promise<T> {
   const nuxtApp = tryUseNuxtApp()
-  const apiInternal = nuxtApp?.$config?.apiInternalBase
-  const publicApi = nuxtApp?.$config?.public?.apiBase
 
+  // apiInternalBase n'existe que côté serveur : le lire dans le navigateur déclenche un avertissement.
   const baseURL = import.meta.server
-    ? (apiInternal ?? process.env.NUXT_API_INTERNAL_BASE ?? 'http://backend:3001/api/v1')
-    : (publicApi ?? '/api/v1')
+    ? (nuxtApp?.$config?.apiInternalBase ??
+      process.env.NUXT_API_INTERNAL_BASE ??
+      'http://backend:3001/api/v1')
+    : (nuxtApp?.$config?.public?.apiBase ?? '/api/v1')
 
   // Le navigateur envoie seul le cookie de session. Pendant le rendu serveur,
   // on recopie celui de la page demandée : sans lui, un abonné Premium
