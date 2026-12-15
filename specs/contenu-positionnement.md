@@ -24,7 +24,7 @@ Conventions pour tous les scénarios :
 1. **Corrigé : le test de positionnement était impossible sans moteur d'exécution.** Pour chaque exercice, même laissé de côté, le site envoie le code de départ dans `submissions`. Le serveur le recorrige par Piston et, si Piston ne répond pas, toute la requête échoue en 503 « Le moteur d’exécution est momentanément indisponible. ». Aucun résultat n'est alors possible, même avec les cinq choix remplis. La consigne « il comptera simplement comme non réussi » n'est donc pas tenue. Le serveur ne corrige plus un code identique au code de départ : l'exercice compte comme non réussi sans appeler Piston. Un code modifié reste corrigé, et répond toujours 503 si Piston est absent.
 2. **Rechargement en cours de test : tout est perdu.** L'état ne vit qu'en mémoire (useQuestionnaire). Après F5 à la question 3, le test repart à « question 1 sur 8 » sans aucune réponse. De même, le retour arrière du navigateur ne revient pas à la question précédente : il quitte /positionnement, car les questions ne sont pas dans l'URL. Seul le bouton « Précédent » de la page garde les réponses.
 3. **Le résultat n'est jamais relu.** Il est enregistré côté serveur (`placementId` dans la réponse), mais /positionnement ne le recharge pas : une nouvelle visite ou un rechargement relance le test à la question 1.
-4. **L'API accepte un questionnaire vide.** POST /questionnaire/results avec `{"choices":[],"submissions":[]}` répond 200 et enregistre un résultat (score 0, niveau débutant). L'interface l'empêche par « Suivant » désactivé, l'API non. Les erreurs sont en revanche claires : « L’option 9 n’appartient pas à la question 1. », « La question 1 a plusieurs réponses. ».
+4. **Corrigé : l'API acceptait un questionnaire vide.** Chaque question à choix doit désormais avoir une réponse, sinon 400 « La question N n’a pas de réponse. ». Les exercices peuvent toujours être laissés de côté. Les erreurs sont en revanche claires : « L’option 9 n’appartient pas à la question 1. », « La question 1 a plusieurs réponses. ».
 5. **Score dominé par les exercices.** « Je programme régulièrement » avec les trois réponses de connaissance justes et TypeScript choisi donne « Niveau débutant », 40 sur 100, parcours conseillé JavaScript. Les deux remarques affichées sont : « Vous vous estimez plus avancé que ne le montrent les exercices… » et « Ce parcours suppose des bases que le questionnaire n’a pas montrées : commencez par son prérequis. ». C'est cohérent avec des exercices non réussis, mais à confirmer côté produit.
 6. **Cas de test cachés non annoncés.** L'exercice « Somme de deux nombres » montre 3 cas, et le résultat dit « 0 cas sur 4 ». Il en va de même pour Palindrome (4 affichés, 6 au total) et Factorielle (3 affichés, 4 au total). La page d'exercice du parcours dit bien « visibles et cachés », le questionnaire non.
 7. **Contenu périmé juste après « Terminer la leçon et continuer ».** L'URL passe tout de suite à la leçon suivante, mais le titre de niveau 1 reste l'ancien pendant le chargement (observé avec `waitForURL` suivi de la lecture du h1). Un test qui n'attend que l'URL lirait la mauvaise leçon.
@@ -196,7 +196,7 @@ Conventions pour tous les scénarios :
 **File:** `tests/e2e/positionnement/resultat.spec.ts`
 
 **Steps:**
-  1. Intercepter POST /api/v1/questionnaire/results pour vider `submissions` (voir Conventions), puis ouvrir /positionnement
+  1. Ouvrir /positionnement
     - expect: « Test de positionnement · question 1 sur 8 » et le titre « Où en êtes-vous en programmation ? » sont visibles
     - expect: Le bouton « Suivant » est désactivé et « Précédent » est absent
   2. Choisir « Je programme régulièrement, au travail ou en projet », puis Suivant ; « TypeScript », puis Suivant ; « 3 », « Une ReferenceError », « "object" », Suivant après chacun
@@ -264,7 +264,7 @@ Conventions pour tous les scénarios :
     - expect: POST /api/v1/questionnaire/results répond 200 et porte un en-tête X-Learner-Id
     - expect: « Votre résultat » est visible, avec les exercices à « 0 cas sur n »
 
-#### 4.7. l'API refuse une réponse invalide et accepte un envoi vide
+#### 4.7. l'API refuse une réponse invalide ou incomplète
 
 **File:** `tests/e2e/positionnement/api-resultats.spec.ts`
 
@@ -274,4 +274,4 @@ Conventions pour tous les scénarios :
   2. POST avec deux choix pour la question 1
     - expect: Réponse en échec, erreur « La question 1 a plusieurs réponses. »
   3. POST avec `{"choices":[],"submissions":[]}`
-    - expect: Statut 200, score 0, level « beginner », parcours javascript (comportement actuel : voir Observation 4)
+    - expect: Statut 400, erreur « La question 1 n’a pas de réponse. »

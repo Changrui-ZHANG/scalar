@@ -372,6 +372,7 @@ paths:
       tags: [Positionnement]
       summary: Envoyer ses réponses et obtenir son niveau
       description: |
+        Chaque question à choix doit avoir une réponse ; un exercice peut être laissé de côté.
         Le serveur recorrige le code soumis. Le résultat est enregistré pour l'apprenant de
         `X-Learner-Id` (ou de la session) quand un parcours a pu être conseillé.
       operationId: submitQuestionnaireResults
