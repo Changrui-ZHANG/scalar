@@ -113,6 +113,7 @@ export const MESSAGES = {
   trackNotCompleted: 'Parcours pas encore terminé : tous ses exercices doivent être réussis.',
   invalidEmail: 'Adresse email invalide.',
   invalidPassword: `Le mot de passe doit contenir entre ${PASSWORD_MIN_LENGTH} et ${PASSWORD_MAX_LENGTH} caractères.`,
+  blankPassword: 'Le mot de passe ne peut pas contenir que des espaces.',
   emailTaken: 'Un compte existe déjà avec cette adresse email.',
   learnerAlreadyRegistered: 'Cet apprenant a déjà un compte : connectez-vous.',
   invalidCredentials: 'Email ou mot de passe incorrect.',

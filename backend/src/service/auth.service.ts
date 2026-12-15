@@ -65,7 +65,9 @@ const credentialsSchema = z.object({
   password: z
     .string(MESSAGES.invalidPassword)
     .min(PASSWORD_MIN_LENGTH, MESSAGES.invalidPassword)
-    .max(PASSWORD_MAX_LENGTH, MESSAGES.invalidPassword),
+    .max(PASSWORD_MAX_LENGTH, MESSAGES.invalidPassword)
+    // Contrôle seul, sans trim : un mot de passe normal garde ses espaces.
+    .refine((password) => password.trim() !== '', MESSAGES.blankPassword),
 })
 
 const loginSchema = z.object({
