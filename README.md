@@ -204,6 +204,18 @@ npm run test --workspace backend
 npm run typecheck --workspace backend
 ```
 
+Les tests de bout en bout (Playwright, `tests/e2e/`) sont à part, hors CI :
+
+```bash
+docker compose up -d postgres
+npx playwright install chromium   # une seule fois
+npm run test:e2e
+```
+
+Ils démarrent eux-mêmes backend, site et backoffice en mode dev sur les ports
+4000 à 4002, sur la base `scalar_e2e`. Le site sert le backoffice sous `/admin/`
+et l'API sous `/api/v1`, sur la même origine. Piston y est simulé.
+
 Tous les tests sont rangés dans `tests/` (`unit/` et `integration/`). Ceux
 d'intégration tournent sur une vraie base PostgreSQL, celle du compose
 (`docker compose up -d postgres`) : voir `tests/README.md`. L'exécution réelle
