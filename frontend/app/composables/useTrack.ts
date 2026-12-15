@@ -2,7 +2,7 @@ import { computed, toValue } from 'vue'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import type { TrackView } from '@scalar/shared/api'
 import type { TrackCard } from '~/types/episode'
-import { fetchTrack } from '~/services/tracks'
+import { useTrackData } from './useTrackData'
 import { useProgressStore } from '~/stores/progress'
 import { buildTrackCard } from '~/utils/track'
 
@@ -25,11 +25,7 @@ export async function useTrack(slug?: MaybeRefOrGetter<string>): Promise<TrackSt
 
   const progressStore = useProgressStore()
 
-  const { data: trackData, error, refresh } = await useAsyncData<TrackView>(
-    () => `track:${trackSlug.value}`,
-    () => fetchTrack(trackSlug.value),
-    { watch: [trackSlug] },
-  )
+  const { data: trackData, error, refresh } = await useTrackData(trackSlug)
 
   // Erreur de l'API (403 Premium, 5xx…) : la page d'erreur reçoit son vrai statut.
   if (error.value) throw toPageError(error.value)
