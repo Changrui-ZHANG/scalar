@@ -20,9 +20,9 @@ test.describe('Adresses anciennes et introuvables', () => {
       expect(response?.status(), adresse).toBe(404)
       await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' }), adresse).toBeVisible()
       await expect(page.getByText('Cette adresse ne mène à aucune page.'), adresse).toBeVisible()
-      // Dans l'interface actuelle, ces deux actions sont des boutons et non des liens
-      await expect(page.getByRole('button', { name: 'Voir les parcours' }), adresse).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Accueil' }), adresse).toBeVisible()
+      const main = page.getByRole('main')
+      await expect(main.getByRole('link', { name: 'Voir les parcours' }), adresse).toHaveAttribute('href', '/parcours')
+      await expect(main.getByRole('link', { name: 'Accueil' }), adresse).toHaveAttribute('href', '/')
     }
 
     // 2. Ouvrir /connaissance/inconnu
