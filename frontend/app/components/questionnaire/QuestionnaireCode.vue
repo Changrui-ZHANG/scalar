@@ -49,6 +49,9 @@ const tryText = computed(() => {
           {{ formatJson(testCase.expectedResult) }}
         </li>
       </ul>
+      <p class="text-small text-text-muted">
+        D’autres cas, cachés, comptent aussi dans le résultat.
+      </p>
     </div>
 
     <div class="border-border min-h-48 overflow-auto rounded-control border">
