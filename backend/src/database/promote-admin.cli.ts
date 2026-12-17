@@ -3,7 +3,6 @@
 import 'dotenv/config'
 
 import { logger } from '../logger.ts'
-import { PrismaUserRepository } from '../repository/prisma-user.repository.ts'
 import { prisma } from './client.ts'
 
 const email = process.argv[2]
@@ -12,7 +11,11 @@ try {
   if (!email) {
     throw new Error('Email manquant : npm run admin:promote -- <email>')
   }
-  const user = await new PrismaUserRepository(prisma).promoteToAdmin(email)
+  // Un anonyme n'a pas d'email : il ne peut pas devenir admin.
+  const [user] = await prisma.user.updateManyAndReturn({
+    where: { email: email.toLowerCase() },
+    data: { role: 'admin' },
+  })
   if (!user) {
     throw new Error(`Aucun compte inscrit avec l'email ${email}`)
   }

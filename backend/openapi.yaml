@@ -81,7 +81,7 @@ paths:
                 required: [status, content, database]
                 properties:
                   status: { type: string, const: ok }
-                  content: { type: string, enum: [database, mock] }
+                  content: { type: string, const: database }
                   database: { type: string, enum: [connected, disconnected] }
 
   # ---------------------------------------------------------------- Contenu

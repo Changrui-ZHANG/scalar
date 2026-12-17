@@ -1,18 +1,20 @@
 // Remplace tout le contenu de la base, ids compris.
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
+import type {
+  Chapter,
+  Exercise,
+  Lesson,
+  PrismaClient,
+  QuestionnaireOption,
+  QuestionnaireQuestion,
+  Track,
+} from '@prisma/client'
 
 import { runInNewContext } from 'node:vm'
 
 import { CONTENT_TABLES } from '../constants.ts'
-import type { Chapter } from '../entity/chapter.entity.ts'
-import type { Exercise } from '../entity/exercise.entity.ts'
-import type { ExerciseTestCase } from '../entity/exercise-test-case.entity.ts'
-import type { Lesson } from '../entity/lesson.entity.ts'
-import type { QuestionnaireOption } from '../entity/questionnaire-option.entity.ts'
-import type { QuestionnaireQuestion } from '../entity/questionnaire-question.entity.ts'
-import type { QuestionnaireTestCase } from '../entity/questionnaire-test-case.entity.ts'
-import type { Track } from '../entity/track.entity.ts'
+import type { ExerciseTestCase, QuestionnaireTestCase } from '../models/index.ts'
 import { CHAPTERS } from '../content/chapters.ts'
 import { EXERCISE_TEST_CASES, EXERCISES } from '../content/exercises.ts'
 import { LESSONS } from '../content/lessons.ts'
@@ -22,7 +24,7 @@ import {
   QUESTIONNAIRE_TEST_CASES,
 } from '../content/questionnaire.ts'
 import { TRACKS } from '../content/tracks.ts'
-import { toJavaScript } from '../service/execution.service.ts'
+import { toJavaScript } from '../services/index.ts'
 
 export interface Content {
   readonly tracks: readonly Track[]
@@ -128,38 +130,46 @@ export async function seedDatabase(
   await prisma.$transaction(async (tx) => {
     // CASCADE vide aussi progress, certificates et placement (cles etrangeres vers le contenu).
     await tx.$executeRawUnsafe(`TRUNCATE ${CONTENT_TABLES.join(', ')} RESTART IDENTITY CASCADE`)
-
-    // Les parcours dont un autre depend passent en premier.
-    await tx.track.createMany({
-      data: content.tracks.toSorted(
-        (a, b) => Number(a.prerequisiteTrackId !== null) - Number(b.prerequisiteTrackId !== null),
-      ),
-    })
-    await tx.chapter.createMany({ data: [...content.chapters] })
-    await tx.lesson.createMany({ data: [...content.lessons] })
-    await tx.exercise.createMany({ data: [...content.exercises] })
-    await tx.exerciseTestCase.createMany({
-      data: content.testCases.map((t) => ({
-        ...t,
-        arguments: t.arguments as Prisma.InputJsonValue,
-        expectedResult: t.expectedResult as Prisma.InputJsonValue,
-      })),
-    })
-    await tx.questionnaireQuestion.createMany({ data: [...content.questionnaireQuestions] })
-    await tx.questionnaireOption.createMany({ data: [...content.questionnaireOptions] })
-    await tx.questionnaireTestCase.createMany({
-      data: content.questionnaireTestCases.map((t) => ({
-        ...t,
-        arguments: t.arguments as Prisma.InputJsonValue,
-        expectedResult: t.expectedResult as Prisma.InputJsonValue,
-      })),
-    })
-
-    // Ids fournis explicitement : chaque sequence doit repartir apres le plus grand.
-    for (const table of CONTENT_TABLES) {
-      await tx.$executeRawUnsafe(
-        `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE((SELECT MAX(id) FROM ${table}), 0) + 1, false)`,
-      )
-    }
+    await insertContent(tx, content)
   })
+}
+
+/** Insere le contenu tel quel, ids compris, sans le verifier : `seedDatabase` le verifie avant. */
+export async function insertContent(tx: Prisma.TransactionClient, content: Content): Promise<void> {
+  // Les parcours dont un autre depend passent en premier.
+  await tx.track.createMany({
+    data: content.tracks.toSorted(
+      (a, b) => Number(a.prerequisiteTrackId !== null) - Number(b.prerequisiteTrackId !== null),
+    ),
+  })
+  await tx.chapter.createMany({ data: [...content.chapters] })
+  await tx.lesson.createMany({ data: [...content.lessons] })
+  await tx.exercise.createMany({ data: [...content.exercises] })
+  await tx.exerciseTestCase.createMany({
+    data: content.testCases.map((t) => ({
+      ...t,
+      arguments: t.arguments as Prisma.InputJsonValue,
+      // Un `null` JavaScript veut dire « champ absent » pour Prisma, pas la valeur JSON null.
+      expectedResult:
+        t.expectedResult === null ? Prisma.JsonNull : (t.expectedResult as Prisma.InputJsonValue),
+    })),
+  })
+  await tx.questionnaireQuestion.createMany({ data: [...content.questionnaireQuestions] })
+  await tx.questionnaireOption.createMany({ data: [...content.questionnaireOptions] })
+  await tx.questionnaireTestCase.createMany({
+    data: content.questionnaireTestCases.map((t) => ({
+      ...t,
+      arguments: t.arguments as Prisma.InputJsonValue,
+      // Un `null` JavaScript veut dire « champ absent » pour Prisma, pas la valeur JSON null.
+      expectedResult:
+        t.expectedResult === null ? Prisma.JsonNull : (t.expectedResult as Prisma.InputJsonValue),
+    })),
+  })
+
+  // Ids fournis explicitement : chaque sequence doit repartir apres le plus grand.
+  for (const table of CONTENT_TABLES) {
+    await tx.$executeRawUnsafe(
+      `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE((SELECT MAX(id) FROM ${table}), 0) + 1, false)`,
+    )
+  }
 }

@@ -1,10 +1,10 @@
-import type { NewSubscription } from '../../../backend/src/repository/subscription.repository.ts'
+import type { NewSubscription } from '../../../backend/src/models/subscription.model.ts'
 import type {
   BillingGateway,
   CheckoutRequest,
-} from '../../../backend/src/service/billing-gateway.ts'
-import { BillingUnavailableError } from '../../../backend/src/service/billing-unavailable.error.ts'
-import { InvalidWebhookSignatureError } from '../../../backend/src/service/invalid-webhook-signature.error.ts'
+} from '../../../backend/src/services/billing-gateway.ts'
+import { BillingUnavailableError } from '../../../backend/src/services/billing-unavailable.error.ts'
+import { InvalidWebhookSignatureError } from '../../../backend/src/services/invalid-webhook-signature.error.ts'
 
 export const VALID_SIGNATURE = 'signature-valide'
 

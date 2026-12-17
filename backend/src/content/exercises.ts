@@ -1,5 +1,6 @@
-import type { Exercise } from '../entity/exercise.entity.ts'
-import type { ExerciseTestCase } from '../entity/exercise-test-case.entity.ts'
+import type { Exercise } from '@prisma/client'
+
+import type { ExerciseTestCase } from '../models/index.ts'
 
 const DATE = new Date('2026-09-25T00:00:00Z')
 const stamps = { createdAt: DATE, updatedAt: DATE }

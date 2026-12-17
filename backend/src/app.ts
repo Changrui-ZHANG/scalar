@@ -1,87 +1,65 @@
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 
+import type { PrismaClient } from '@prisma/client'
 import type { ChapterLevel } from '@scalar/shared/enums'
 import express from 'express'
 import type { Express } from 'express'
 
-import type { Config } from './config.ts'
 import { MAX_BODY_BYTES, MESSAGES } from './constants.ts'
-import { ExecutionController } from './controller/execution.controller.ts'
-import { AdminContentController } from './controller/admin-content.controller.ts'
-import { AdminSettingsController } from './controller/admin-settings.controller.ts'
-import { AdminUsersController } from './controller/admin-users.controller.ts'
-import { AuthController } from './controller/auth.controller.ts'
-import { BillingController } from './controller/billing.controller.ts'
-import { CertificateController } from './controller/certificate.controller.ts'
-import { ExerciseController } from './controller/exercise.controller.ts'
-import { LearnerController } from './controller/learner.controller.ts'
-import { LessonController } from './controller/lesson.controller.ts'
-import { QuestionnaireController } from './controller/questionnaire.controller.ts'
-import { TrackController } from './controller/track.controller.ts'
-import { DEFAULT_AI_MODELS } from './entity/settings.entity.ts'
-import { serveApiDocs } from './http/api-docs.ts'
-import { errorHandler, routeNotFound } from './http/errors.ts'
-import { learnerAccess } from './http/learner-access.ts'
+import {
+  AdminContentController,
+  AdminSettingsController,
+  AdminUsersController,
+  AuthController,
+  BillingController,
+  CertificateController,
+  ExecutionController,
+  ExerciseController,
+  LearnerController,
+  LessonController,
+  QuestionnaireController,
+  TrackController,
+} from './controllers/index.ts'
+import { DEFAULT_AI_MODELS } from './models/index.ts'
+import { serveApiDocs } from './utils/api-docs.ts'
+import { errorHandler, routeNotFound } from './utils/errors.ts'
+import type { AuthSettings } from './middlewares/index.ts'
+import {
+  learnerAccess,
+  perMinuteLimiter,
+  requireAdmin,
+  requirePremiumChapter,
+  secure,
+} from './middlewares/index.ts'
 import { RealtimeVerdictGateway } from './http/realtime-verdict.ts'
-import { requireAdmin } from './http/require-admin.ts'
-import { requirePremiumChapter } from './http/require-premium.ts'
-import { perMinuteLimiter } from './http/rate-limit.ts'
-import type { SessionSettings } from './http/require-auth.ts'
-import { secure } from './http/security.ts'
-import type { AdminContentRepository } from './repository/admin-content.repository.ts'
-import type { CertificateRepository } from './repository/certificate.repository.ts'
-import type { ExerciseRepository } from './repository/exercise.repository.ts'
-import type { LessonRepository } from './repository/lesson.repository.ts'
-import type { PlacementRepository } from './repository/placement.repository.ts'
-import type { ProgressRepository } from './repository/progress.repository.ts'
-import type { QuestionnaireRepository } from './repository/questionnaire.repository.ts'
-import { InMemoryRefreshTokenRepository } from './repository/refresh-token.repository.ts'
-import type { RefreshTokenRepository } from './repository/refresh-token.repository.ts'
-import { InMemorySettingsRepository } from './repository/settings.repository.ts'
-import type { SubscriptionRepository } from './repository/subscription.repository.ts'
-import type { TrackRepository } from './repository/track.repository.ts'
-import type { UserRepository } from './repository/user.repository.ts'
-import { AdminContentService } from './service/admin-content.service.ts'
-import { AdminUsersService } from './service/admin-users.service.ts'
-import type { BillingGateway } from './service/billing-gateway.ts'
-import { BillingService } from './service/billing.service.ts'
-import type { ExerciseGenerator } from './service/exercise-generator.ts'
-import { createExerciseGenerator } from './service/exercise-generator.factory.ts'
-import type { AiKeys } from './service/exercise-generator.factory.ts'
-import { ExerciseGenerationService } from './service/exercise-generation.service.ts'
-import { AuthService } from './service/auth.service.ts'
-import { CertificateService } from './service/certificate.service.ts'
-import { ExerciseService } from './service/exercise.service.ts'
-import { LearnerService } from './service/learner.service.ts'
-import { LearningPathService } from './service/learning-path.service.ts'
-import { LessonService } from './service/lesson.service.ts'
-import type { PasswordHasher } from './service/password-hasher.service.ts'
-import { PremiumService } from './service/premium.service.ts'
-import { QuestionnaireService } from './service/questionnaire.service.ts'
-import { AccessTokenService } from './service/access-token.service.ts'
-import { SettingsService } from './service/settings.service.ts'
-import { TrackService } from './service/track.service.ts'
+import type { AiKeys, BillingGateway, ExerciseGenerator, PasswordHasher } from './services/index.ts'
+import {
+  AccessTokenService,
+  AdminContentService,
+  AdminUsersService,
+  AuthService,
+  BillingService,
+  CertificateService,
+  createExerciseGenerator,
+  ExerciseGenerationService,
+  ExerciseService,
+  LearnerService,
+  LearningPathService,
+  LessonService,
+  PremiumService,
+  QuestionnaireService,
+  SettingsService,
+  TrackService,
+} from './services/index.ts'
 
 export interface AppDependencies {
-  readonly tracks: TrackRepository
-  readonly lessons: LessonRepository
-  readonly exercises: ExerciseRepository
-  readonly questionnaire: QuestionnaireRepository
-  readonly placements: PlacementRepository
-  readonly users: UserRepository
-  readonly progress: ProgressRepository
-  readonly certificates: CertificateRepository
-  /** Tout le contenu, brouillons compris : servi sous /api/v1/admin seulement. */
-  readonly adminContent: AdminContentRepository
-  readonly subscriptions: SubscriptionRepository
-  /** Jetons de rafraichissement des sessions. Absent (tests) : en memoire. */
-  readonly refreshTokens?: RefreshTokenRepository
+  /** La base : chaque service l'interroge directement. */
+  readonly prisma: PrismaClient
   /** Niveaux de chapitre reserves au Premium ; les autres sont ouverts a tous. */
   readonly premiumLevels: readonly ChapterLevel[]
-  readonly contentSource: Config['CONTENT_SOURCE']
   /**
-   * Parametres du backoffice. Absent (tests) : en memoire, avec pour defauts les limites
+   * Parametres du backoffice. Absent (tests) : lus en base, avec pour defauts les limites
    * ci-dessous ; sinon, ces limites ne servent pas (main.ts les passe en defauts du service).
    */
   readonly settings?: SettingsService
@@ -121,38 +99,28 @@ export function buildApp(deps: AppDependencies): Express {
 }
 
 export function buildServer(deps: AppDependencies): ScalarServer {
-  const { tracks, lessons, exercises, questionnaire, placements, users, progress } = deps
-  const certificates = new CertificateService(deps.certificates, users, progress, tracks, exercises)
-  const premium = new PremiumService(users, deps.subscriptions, deps.premiumLevels)
+  const { prisma } = deps
+  const certificates = new CertificateService(prisma)
+  const premium = new PremiumService(prisma, deps.premiumLevels)
   const learners = new LearnerService(
-    users,
-    progress,
-    tracks,
-    exercises,
-    lessons,
-    placements,
+    prisma,
     certificates,
-    new LearningPathService(tracks, exercises, premium),
+    new LearningPathService(prisma, premium),
   )
   const tokens = new AccessTokenService(deps.jwtSecret)
-  const session: SessionSettings = {
-    auth: new AuthService(
-      users,
-      deps.hasher,
-      tokens,
-      deps.refreshTokens ?? new InMemoryRefreshTokenRepository(),
-    ),
+  const authSettings: AuthSettings = {
+    auth: new AuthService(prisma, deps.hasher, tokens),
     tokens,
     secureCookie: deps.secureCookie,
   }
   const billing = new BillingController(
-    new BillingService(users, deps.subscriptions, premium, deps.billingGateway ?? null),
-    session,
+    new BillingService(prisma, premium, deps.billingGateway ?? null),
+    authSettings,
   )
   const settings =
     deps.settings ??
     new SettingsService(
-      new InMemorySettingsRepository(),
+      prisma,
       {
         aiProvider: 'openrouter',
         aiModel: DEFAULT_AI_MODELS.openrouter,
@@ -182,12 +150,11 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       deps.nodeEnv ?? 'production',
     )
   }
-  const exerciseService = new ExerciseService(tracks, exercises)
+  const exerciseService = new ExerciseService(prisma)
   const realtime = new RealtimeVerdictGateway({
-    session,
+    authSettings,
     learners,
     exercises: exerciseService,
-    tracks,
     premium,
     executionRateLimit,
   })
@@ -213,7 +180,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   // Apres les limites de debit : un flot de requetes n'interroge pas la base pour chacune.
   app.use(
     ['/api/v1/learners/:learnerId/progress', '/api/v1/learners/:learnerId/certificates'],
-    learnerAccess(session, learners, 'param'),
+    learnerAccess(authSettings, learners, 'param'),
   )
   app.post(
     [
@@ -221,7 +188,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/tracks/:track/chapters/:chapter/lessons/:lesson/completions',
       '/api/v1/questionnaire/results',
     ],
-    learnerAccess(session, learners, 'header'),
+    learnerAccess(authSettings, learners, 'header'),
   )
   // Apres learnerAccess : un apprenant inconnu reste un 404, pas un 403.
   app.use(
@@ -229,7 +196,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/tracks/:track/chapters/:chapter/lessons',
       '/api/v1/tracks/:track/chapters/:chapter/exercises',
     ],
-    requirePremiumChapter(session, tracks, premium),
+    requirePremiumChapter(authSettings, premium),
   )
 
   app.get('/api/v1', (_req, res) => {
@@ -239,7 +206,8 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   app.get('/api/v1/health', async (_req, res) => {
     res.json({
       status: 'ok',
-      content: deps.contentSource,
+      // Toujours la base depuis le retrait des donnees en memoire ; le champ reste pour les clients.
+      content: 'database',
       database: (await deps.isDatabaseUp()) ? 'connected' : 'disconnected',
     })
   })
@@ -249,24 +217,18 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   }
 
   // Avant tout routeur admin : aucune route d'administration n'echappe au controle du role.
-  app.use('/api/v1/admin', requireAdmin(session))
-  const adminContent = new AdminContentService(deps.adminContent)
-  const generation = new ExerciseGenerationService(
-    deps.adminContent,
-    adminContent,
-    exerciseGeneratorFor,
-  )
+  app.use('/api/v1/admin', requireAdmin(authSettings))
+  const adminContent = new AdminContentService(prisma)
+  const generation = new ExerciseGenerationService(prisma, adminContent, exerciseGeneratorFor)
   app.use('/api/v1/admin', new AdminContentController(adminContent, generation).buildRouter())
   app.use(
     '/api/v1/admin',
-    new AdminUsersController(
-      new AdminUsersService(users, deps.subscriptions, progress, deps.certificates, deps.hasher),
-    ).buildRouter(),
+    new AdminUsersController(new AdminUsersService(prisma, deps.hasher)).buildRouter(),
   )
   app.use('/api/v1/admin', new AdminSettingsController(settings).buildRouter())
   app.use(
     '/api/v1',
-    new AuthController(session, learners, {
+    new AuthController(authSettings, learners, {
       pair: async () => (await settings.current()).authAttemptsLimit,
       ip: async () => (await settings.current()).authIpAttemptsLimit,
       account: async () => (await settings.current()).authAccountAttemptsLimit,
@@ -274,26 +236,15 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   )
   app.use('/api/v1', billing.buildRouter())
   app.use('/api/v1/executions', new ExecutionController().buildRouter())
+  app.use('/api/v1', new TrackController(new TrackService(prisma), premium).buildRouter())
+  app.use('/api/v1', new LessonController(new LessonService(prisma), learners).buildRouter())
   app.use(
     '/api/v1',
-    new TrackController(new TrackService(tracks, lessons, exercises), premium).buildRouter(),
-  )
-  app.use(
-    '/api/v1',
-    new LessonController(new LessonService(tracks, lessons), learners).buildRouter(),
-  )
-  app.use(
-    '/api/v1',
-    new ExerciseController(exerciseService, learners, session, premium).buildRouter(),
+    new ExerciseController(exerciseService, learners, authSettings, premium).buildRouter(),
   )
   app.use('/api/v1', new LearnerController(learners).buildRouter())
-  app.use('/api/v1', new CertificateController(certificates, premium, tracks).buildRouter())
-  app.use(
-    '/api/v1',
-    new QuestionnaireController(
-      new QuestionnaireService(questionnaire, tracks, placements),
-    ).buildRouter(),
-  )
+  app.use('/api/v1', new CertificateController(certificates, premium).buildRouter())
+  app.use('/api/v1', new QuestionnaireController(new QuestionnaireService(prisma)).buildRouter())
 
   app.use(routeNotFound)
   app.use(errorHandler)

@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import type { ChapterLevel, ProgrammingLanguage } from '@scalar/shared/enums'
 
 export const PISTON_LANGUAGE = 'javascript'
@@ -40,6 +41,12 @@ export const FUNCTION_NAME_PATTERN = /^[A-Za-z_$][\w$]*$/
 export const PUBLISHED = 'published' as const
 
 export const ORDER_BY_POSITION = { position: 'asc' } as const
+
+// Un enum PostgreSQL se trie dans l'ordre de declaration de ses valeurs.
+export const CHAPTER_ORDER: Prisma.ChapterOrderByWithRelationInput[] = [
+  { level: 'asc' },
+  ORDER_BY_POSITION,
+]
 
 // Ordre de l'enum en base.
 export const CHAPTER_LEVELS: readonly ChapterLevel[] = [

@@ -1,5 +1,5 @@
 import { fakeHasher } from './auth.fixtures.ts'
-import type { PasswordHasher } from '../../../backend/src/service/password-hasher.service.ts'
+import type { PasswordHasher } from '../../../backend/src/services/password-hasher.service.ts'
 
 /** Compte les mots de passe réellement vérifiés : un essai bloqué par la limite n'arrive pas jusque-là. */
 export class CountingHasher implements PasswordHasher {

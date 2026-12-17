@@ -10,7 +10,6 @@ describe('parseConfig', () => {
 
     expect(config.PORT).toBe(3001)
     expect(config.LOG_LEVEL).toBe('info')
-    expect(config.CONTENT_SOURCE).toBe('database')
     expect(config.DATABASE_URL).toBeUndefined()
     expect(config.SEED_ON_EMPTY).toBe(true)
     expect(config.PISTON_URL).toBe('http://piston:2000/api/v2')
@@ -64,18 +63,15 @@ describe('parseConfig', () => {
       ...SECRET,
       PORT: '4000',
       SEED_ON_EMPTY: 'false',
-      CONTENT_SOURCE: 'mock',
       AUTH_COOKIE_SECURE: 'false',
     })
 
     expect(config.PORT).toBe(4000)
     expect(config.SEED_ON_EMPTY).toBe(false)
-    expect(config.CONTENT_SOURCE).toBe('mock')
     expect(config.AUTH_COOKIE_SECURE).toBe(false)
   })
 
   it.each([
-    ['CONTENT_SOURCE', 'mongo'],
     ['PORT', 'abc'],
     ['LOG_LEVEL', 'bavard'],
     ['SEED_ON_EMPTY', 'peut-être'],

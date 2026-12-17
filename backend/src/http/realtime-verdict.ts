@@ -7,15 +7,11 @@ import { z } from 'zod'
 
 import { MAX_BODY_BYTES, MESSAGES, RATE_LIMIT_WINDOW_MS } from '../constants.ts'
 import { logger } from '../logger.ts'
-import type { TrackRepository } from '../repository/track.repository.ts'
-import { EngineUnavailableError, parseSubmission } from '../service/execution.service.ts'
-import type { ExerciseService } from '../service/exercise.service.ts'
-import type { LearnerService } from '../service/learner.service.ts'
-import type { PremiumService } from '../service/premium.service.ts'
+import type { ExerciseService, LearnerService, PremiumService } from '../services/index.ts'
+import { EngineUnavailableError, parseSubmission } from '../services/index.ts'
 import { RealtimeRefusal as Refusal } from './realtime-refusal.ts'
-import type { SessionSettings } from './require-auth.ts'
-import { sessionUserOf } from './require-auth.ts'
-import { isChapterLocked } from './require-premium.ts'
+import type { AuthSettings } from '../middlewares/index.ts'
+import { userFromCookies } from '../middlewares/index.ts'
 
 export const REALTIME_PATH = '/api/v1/ws'
 
@@ -30,10 +26,9 @@ const messageSchema = z.object({
 })
 
 export interface RealtimeDependencies {
-  readonly session: SessionSettings
+  readonly authSettings: AuthSettings
   readonly learners: LearnerService
   readonly exercises: ExerciseService
-  readonly tracks: TrackRepository
   readonly premium: PremiumService
   /** Verifications par minute et par adresse IP, comme la route HTTP, mais compteur a part. */
   /** Relue à chaque essai : la limite se change dans les Paramètres du backoffice. */
@@ -112,24 +107,16 @@ export class RealtimeVerdictGateway {
   ): Promise<void> {
     const message = this.parse(data)
     await this.countAttempt(clientIp(req))
-    const sessionUser = await sessionUserOf(this.deps.session, req)
-    const learnerId = message.learnerId ?? sessionUser?.id
+    const signedInUser = await userFromCookies(this.deps.authSettings, req)
+    const learnerId = message.learnerId ?? signedInUser?.id
     if (learnerId !== undefined) {
-      const access = await this.deps.learners.access(learnerId, sessionUser?.id ?? null)
+      const access = await this.deps.learners.access(learnerId, signedInUser?.id ?? null)
       if (access === 'not-found') throw new Refusal(404, MESSAGES.learnerNotFound)
       if (access === 'unauthenticated') throw new Refusal(401, MESSAGES.unauthenticated)
       if (access === 'forbidden') throw new Refusal(403, MESSAGES.forbidden)
     }
-    const { tracks, premium } = this.deps
-    if (
-      await isChapterLocked(
-        tracks,
-        premium,
-        message.track,
-        message.chapter,
-        sessionUser?.id ?? null,
-      )
-    ) {
+    const { premium } = this.deps
+    if (await premium.isChapterLocked(message.track, message.chapter, signedInUser?.id ?? null)) {
       throw new Refusal(403, MESSAGES.premiumRequired)
     }
     const submission = parseSubmission({ code: message.code })
