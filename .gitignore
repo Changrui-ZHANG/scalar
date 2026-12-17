@@ -30,3 +30,6 @@ logs
 test-results
 playwright-report
 tests/e2e/.auth
+
+# Support de soutenance, hors depot
+presentation/

@@ -112,10 +112,19 @@ personne.
 
 ### Compte
 
-La session est un JWT dans un cookie `HttpOnly` (illisible par le JavaScript de la page, donc
-pas volé par un XSS) et `SameSite=Strict` (jamais envoyé depuis un autre site, donc pas de
-CSRF). Mot de passe haché avec argon2id. Le jeton dure une heure et se renouvelle à mi-vie ;
-`POST /auth/logout` incrémente `tokenVersion`, ce qui révoque tous les jetons déjà émis.
+La session tient dans deux cookies `HttpOnly` (illisibles par le JavaScript de la page, donc
+pas volés par un XSS) et `SameSite=Strict` (jamais envoyés depuis un autre site, donc pas de
+CSRF). Mot de passe haché avec argon2id.
+
+- `scalar_access` : jeton d'accès, un JWT valable 15 minutes.
+- `scalar_refresh` : jeton de rafraîchissement, aléatoire et opaque, valable 7 jours depuis la
+  connexion, sans prolongation. La base n'en garde que l'empreinte SHA-256 (table
+  `refresh_tokens`).
+
+Quand le jeton d'accès a expiré, le serveur en pose un nouveau grâce au jeton de
+rafraîchissement, dans la même requête : le site n'a rien à faire. `POST /auth/logout`
+incrémente `tokenVersion` et supprime les jetons de rafraîchissement du compte : tous ses
+appareils sont déconnectés.
 
 `POST /auth/register` avec `X-Learner-Id` donne un email et un mot de passe à cet apprenant
 anonyme : même identifiant, progression, positionnement et certificats conservés.

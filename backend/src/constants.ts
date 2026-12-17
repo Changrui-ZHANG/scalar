@@ -79,10 +79,15 @@ export const CONTENT_TABLES = [
   'tracks',
 ] as const
 
-export const SESSION_COOKIE = 'scalar_session'
+export const ACCESS_COOKIE = 'scalar_access'
 
-// Renouvele a mi-vie a chaque requete authentifiee : seule une heure d'inactivite deconnecte.
-export const SESSION_TTL_SECONDS = 60 * 60
+export const REFRESH_COOKIE = 'scalar_refresh'
+
+// Jeton d'acces court : une fuite ne sert que quelques minutes.
+export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60
+
+// Jeton de rafraichissement : fixe depuis la connexion, il n'est jamais prolonge.
+export const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60
 
 export const PASSWORD_MIN_LENGTH = 8
 

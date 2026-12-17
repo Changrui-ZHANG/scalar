@@ -11,7 +11,7 @@ info:
 
     **Apprenant.** Un apprenant anonyme est créé par `POST /learners` ; son identifiant (UUID)
     est ensuite envoyé dans l'en-tête `X-Learner-Id` (ou dans l'URL pour sa progression).
-    Après inscription, la session (cookie `scalar_session`, HttpOnly) suffit.
+    Après inscription, les cookies `scalar_access` et `scalar_refresh` (HttpOnly) suffisent.
 
     **Administration.** Les routes `/admin/...` exigent une session d'un compte `admin`.
 
@@ -554,7 +554,7 @@ paths:
       summary: Créer un compte
       description: |
         Avec `X-Learner-Id`, le compte reprend cet apprenant anonyme et sa progression.
-        Ouvre la session (cookie `scalar_session`).
+        Ouvre la session (cookies `scalar_access` et `scalar_refresh`).
       operationId: register
       parameters:
         - $ref: '#/components/parameters/LearnerHeader'
@@ -567,7 +567,7 @@ paths:
         '201':
           description: Compte créé, session ouverte.
           headers:
-            Set-Cookie: { $ref: '#/components/headers/SessionCookie' }
+            Set-Cookie: { $ref: '#/components/headers/AuthCookies' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UserEnvelope' }
@@ -605,7 +605,7 @@ paths:
         '200':
           description: Session ouverte.
           headers:
-            Set-Cookie: { $ref: '#/components/headers/SessionCookie' }
+            Set-Cookie: { $ref: '#/components/headers/AuthCookies' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UserEnvelope' }
@@ -1614,12 +1614,17 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: scalar_session
-      description: JWT posé par `/auth/login` ou `/auth/register` (HttpOnly, SameSite=Strict).
+      name: scalar_access
+      description: |
+        JWT d'accès (15 min) posé par `/auth/login` ou `/auth/register` (HttpOnly, SameSite=Strict).
+        Expiré, il est renouvelé en silence grâce au cookie `scalar_refresh` (7 jours).
 
   headers:
-    SessionCookie:
-      description: '`scalar_session=<jwt>; HttpOnly; SameSite=Strict; Path=/`'
+    AuthCookies:
+      description: |
+        Deux cookies : `scalar_access=<jwt>; Max-Age=900; HttpOnly; SameSite=Strict; Path=/`
+        (jeton d'accès, 15 min) et `scalar_refresh=<jeton opaque>; Max-Age=604800; HttpOnly;
+        SameSite=Strict; Path=/` (jeton de rafraîchissement, 7 jours).
       schema: { type: string }
 
   parameters:

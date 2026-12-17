@@ -20,11 +20,13 @@ import { PrismaPlacementRepository } from './repository/prisma-placement.reposit
 import { PrismaProgressRepository } from './repository/prisma-progress.repository.ts'
 import { PrismaSettingsRepository } from './repository/prisma-settings.repository.ts'
 import { PrismaQuestionnaireRepository } from './repository/prisma-questionnaire.repository.ts'
+import { PrismaRefreshTokenRepository } from './repository/prisma-refresh-token.repository.ts'
 import { PrismaTrackRepository } from './repository/prisma-track.repository.ts'
 import { PrismaSubscriptionRepository } from './repository/prisma-subscription.repository.ts'
 import { PrismaUserRepository } from './repository/prisma-user.repository.ts'
 import { InMemoryProgressRepository } from './repository/progress.repository.ts'
 import { InMemoryQuestionnaireRepository } from './repository/questionnaire.repository.ts'
+import { InMemoryRefreshTokenRepository } from './repository/refresh-token.repository.ts'
 import { InMemorySettingsRepository } from './repository/settings.repository.ts'
 import { InMemorySubscriptionRepository } from './repository/subscription.repository.ts'
 import { InMemoryTrackRepository } from './repository/track.repository.ts'
@@ -54,6 +56,7 @@ const repositories =
         progress: new InMemoryProgressRepository(),
         certificates: new InMemoryCertificateRepository(),
         subscriptions: new InMemorySubscriptionRepository(),
+        refreshTokens: new InMemoryRefreshTokenRepository(),
         // Ses modifications restent invisibles de l'API publique : chaque depot a sa copie du contenu.
         adminContent: new InMemoryAdminContentRepository(),
       }
@@ -67,6 +70,7 @@ const repositories =
         progress: new PrismaProgressRepository(prisma),
         certificates: new PrismaCertificateRepository(prisma),
         subscriptions: new PrismaSubscriptionRepository(prisma),
+        refreshTokens: new PrismaRefreshTokenRepository(prisma),
         adminContent: new PrismaAdminContentRepository(prisma),
       }
 

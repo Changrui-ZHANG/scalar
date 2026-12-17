@@ -1,14 +1,14 @@
 import { Router } from 'express'
 import type { Request, Response } from 'express'
 
-import { LEARNER_HEADER, MESSAGES } from '../constants.ts'
+import { LEARNER_HEADER, MESSAGES, REFRESH_TOKEN_TTL_SECONDS } from '../constants.ts'
 import type { AuthAttemptsLimits } from '../http/auth-rate-limit.ts'
 import { authRateLimit } from '../http/auth-rate-limit.ts'
 import { badRequest, fail, notFound, ok } from '../http/envelope.ts'
 import { contentUnavailable } from '../http/errors.ts'
 import type { SessionSettings } from '../http/require-auth.ts'
-import { currentUser, requireAuth } from '../http/require-auth.ts'
-import { clearSessionCookie, readSessionToken, setSessionCookie } from '../http/session-cookie.ts'
+import { currentUser, requireAuth, sessionUserOf } from '../http/require-auth.ts'
+import { clearAuthCookies, setRefreshCookie, setAccessCookie } from '../http/auth-cookie.ts'
 import { logger } from '../logger.ts'
 import type { Session } from '../service/auth.service.ts'
 import { parseCredentials, parseLoginCredentials, parseTotpCode } from '../service/auth.service.ts'
@@ -101,12 +101,12 @@ export class AuthController {
 
   async logout(req: Request, res: Response) {
     try {
-      const token = readSessionToken(req)
-      const authentication = token === null ? null : await this.settings.auth.authenticate(token)
-      if (authentication) {
-        await this.settings.auth.logout(authentication.user.id)
+      // Sans poser de cookie : un jeton d'acces renouvele ici serait aussitot efface.
+      const user = await sessionUserOf(this.settings, req)
+      if (user) {
+        await this.settings.auth.logout(user.id)
       }
-      clearSessionCookie(res, this.settings.secureCookie)
+      clearAuthCookies(res, this.settings.secureCookie)
       ok(res, null)
     } catch (error: unknown) {
       contentUnavailable(res, error)
@@ -197,6 +197,7 @@ export class AuthController {
 
   private open(res: Response, session: Session): void {
     const { tokens, secureCookie } = this.settings
-    setSessionCookie(res, session.token, tokens.lifetimeSeconds, secureCookie)
+    setAccessCookie(res, session.token, tokens.lifetimeSeconds, secureCookie)
+    setRefreshCookie(res, session.refreshToken, REFRESH_TOKEN_TTL_SECONDS, secureCookie)
   }
 }
