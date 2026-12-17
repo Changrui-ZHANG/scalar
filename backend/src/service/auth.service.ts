@@ -1,11 +1,19 @@
+import { createHash, randomBytes } from 'node:crypto'
+
 import type { UserRole } from '@scalar/shared/enums'
 import { z } from 'zod'
 
-import { MESSAGES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../constants.ts'
+import {
+  MESSAGES,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from '../constants.ts'
 import type { User } from '../entity/user.entity.ts'
+import type { RefreshTokenRepository } from '../repository/refresh-token.repository.ts'
 import type { UserRepository } from '../repository/user.repository.ts'
 import type { PasswordHasher } from './password-hasher.service.ts'
-import type { SessionTokenService } from './session-token.service.ts'
+import type { AccessTokenService } from './access-token.service.ts'
 import type { TotpSetup } from './totp.ts'
 import { createTotpSecret, isValidTotpCode, totpSetup } from './totp.ts'
 
@@ -26,13 +34,16 @@ export interface PublicUser {
 
 export interface Session {
   readonly user: PublicUser
+  /** Jeton d'acces (JWT), court. */
   readonly token: string
+  /** Jeton de rafraichissement, opaque : il redonne un jeton d'acces sans mot de passe. */
+  readonly refreshToken: string
 }
 
-export interface Authentication {
+/** Un nouveau jeton d'acces, obtenu avec le jeton de rafraichissement. */
+export interface RefreshedAccess {
   readonly user: PublicUser
-  /** Nouveau jeton quand l'ancien a passe la moitie de sa vie, sinon null. */
-  readonly renewedToken: string | null
+  readonly token: string
 }
 
 export type RegisterOutcome =
@@ -112,6 +123,12 @@ export function parseTotpCode(
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
+// 32 octets aleatoires : impossible a deviner, donc inutile de le signer.
+const createRefreshToken = (): string => randomBytes(32).toString('base64url')
+
+// Seule l'empreinte va en base : une fuite de la table ne donne aucun jeton utilisable.
+const hashRefreshToken = (token: string): string => createHash('sha256').update(token).digest('hex')
+
 // Seul appel sur un compte inscrit : email n'y est jamais nul.
 const toPublicUser = ({ id, email, role, totpEnabled, createdAt }: User): PublicUser => ({
   id,
@@ -124,13 +141,23 @@ const toPublicUser = ({ id, email, role, totpEnabled, createdAt }: User): Public
 export class AuthService {
   private readonly users: UserRepository
   private readonly hasher: PasswordHasher
-  private readonly tokens: SessionTokenService
+  private readonly tokens: AccessTokenService
+  private readonly refreshTokens: RefreshTokenRepository
+  private readonly now: () => Date
   private decoyHash: Promise<string> | null = null
 
-  constructor(users: UserRepository, hasher: PasswordHasher, tokens: SessionTokenService) {
+  constructor(
+    users: UserRepository,
+    hasher: PasswordHasher,
+    tokens: AccessTokenService,
+    refreshTokens: RefreshTokenRepository,
+    now: () => Date = () => new Date(),
+  ) {
     this.users = users
     this.hasher = hasher
     this.tokens = tokens
+    this.refreshTokens = refreshTokens
+    this.now = now
   }
 
   /** Avec `learnerId`, reprend cet apprenant anonyme : sa progression devient celle du compte. */
@@ -236,8 +263,8 @@ export class AuthService {
     return 'disabled'
   }
 
-  /** Null si le jeton est invalide, expire, ou revoque depuis son emission. */
-  async authenticate(token: string): Promise<Authentication | null> {
+  /** Null si le jeton d'acces est invalide, expire, ou revoque depuis son emission. */
+  async authenticate(token: string): Promise<PublicUser | null> {
     const claims = await this.tokens.verify(token)
     if (!claims) {
       return null
@@ -247,18 +274,43 @@ export class AuthService {
     if (!user || user.email === null || user.tokenVersion !== claims.tokenVersion) {
       return null
     }
-    const renewedToken = this.tokens.isAging(claims)
-      ? await this.tokens.sign(user.id, user.tokenVersion)
-      : null
-    return { user: toPublicUser(user), renewedToken }
+    return toPublicUser(user)
   }
 
-  /** Revoque tous les jetons de l'utilisateur, sur tous ses appareils. */
+  /**
+   * Un nouveau jeton d'acces pour un jeton de rafraichissement valide, sinon null.
+   * Le jeton de rafraichissement n'est pas remplace a chaque usage : des requetes SSR
+   * paralleles qui rafraichissent en meme temps ne se deconnectent pas l'une l'autre.
+   */
+  async refresh(refreshToken: string): Promise<RefreshedAccess | null> {
+    const userId = await this.refreshTokens.findUserId(hashRefreshToken(refreshToken), this.now())
+    if (userId === null) {
+      return null
+    }
+    const user = await this.users.findById(userId)
+    if (!user || user.email === null) {
+      return null
+    }
+    return { user: toPublicUser(user), token: await this.tokens.sign(user.id, user.tokenVersion) }
+  }
+
+  /** Revoque tous les jetons de l'utilisateur (acces et rafraichissement), sur tous ses appareils. */
   async logout(userId: string): Promise<void> {
     await this.users.incrementTokenVersion(userId)
+    await this.refreshTokens.deleteForUser(userId)
   }
 
   private async openSession(user: User): Promise<Session> {
-    return { user: toPublicUser(user), token: await this.tokens.sign(user.id, user.tokenVersion) }
+    const now = this.now()
+    const refreshToken = createRefreshToken()
+    const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000)
+    // A chaque connexion, on en profite pour retirer les jetons expires.
+    await this.refreshTokens.deleteExpired(now)
+    await this.refreshTokens.create(user.id, hashRefreshToken(refreshToken), expiresAt)
+    return {
+      user: toPublicUser(user),
+      token: await this.tokens.sign(user.id, user.tokenVersion),
+      refreshToken,
+    }
   }
 }

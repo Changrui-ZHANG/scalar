@@ -36,6 +36,8 @@ import type { LessonRepository } from './repository/lesson.repository.ts'
 import type { PlacementRepository } from './repository/placement.repository.ts'
 import type { ProgressRepository } from './repository/progress.repository.ts'
 import type { QuestionnaireRepository } from './repository/questionnaire.repository.ts'
+import { InMemoryRefreshTokenRepository } from './repository/refresh-token.repository.ts'
+import type { RefreshTokenRepository } from './repository/refresh-token.repository.ts'
 import { InMemorySettingsRepository } from './repository/settings.repository.ts'
 import type { SubscriptionRepository } from './repository/subscription.repository.ts'
 import type { TrackRepository } from './repository/track.repository.ts'
@@ -57,7 +59,7 @@ import { LessonService } from './service/lesson.service.ts'
 import type { PasswordHasher } from './service/password-hasher.service.ts'
 import { PremiumService } from './service/premium.service.ts'
 import { QuestionnaireService } from './service/questionnaire.service.ts'
-import { SessionTokenService } from './service/session-token.service.ts'
+import { AccessTokenService } from './service/access-token.service.ts'
 import { SettingsService } from './service/settings.service.ts'
 import { TrackService } from './service/track.service.ts'
 
@@ -73,6 +75,8 @@ export interface AppDependencies {
   /** Tout le contenu, brouillons compris : servi sous /api/v1/admin seulement. */
   readonly adminContent: AdminContentRepository
   readonly subscriptions: SubscriptionRepository
+  /** Jetons de rafraichissement des sessions. Absent (tests) : en memoire. */
+  readonly refreshTokens?: RefreshTokenRepository
   /** Niveaux de chapitre reserves au Premium ; les autres sont ouverts a tous. */
   readonly premiumLevels: readonly ChapterLevel[]
   readonly contentSource: Config['CONTENT_SOURCE']
@@ -130,9 +134,14 @@ export function buildServer(deps: AppDependencies): ScalarServer {
     certificates,
     new LearningPathService(tracks, exercises, premium),
   )
-  const tokens = new SessionTokenService(deps.jwtSecret)
+  const tokens = new AccessTokenService(deps.jwtSecret)
   const session: SessionSettings = {
-    auth: new AuthService(users, deps.hasher, tokens),
+    auth: new AuthService(
+      users,
+      deps.hasher,
+      tokens,
+      deps.refreshTokens ?? new InMemoryRefreshTokenRepository(),
+    ),
     tokens,
     secureCookie: deps.secureCookie,
   }

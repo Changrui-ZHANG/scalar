@@ -3,14 +3,25 @@ import type { Request, RequestHandler, Response } from 'express'
 
 import { MESSAGES } from '../constants.ts'
 import type { AuthService, PublicUser } from '../service/auth.service.ts'
-import type { SessionTokenService } from '../service/session-token.service.ts'
+import type { AccessTokenService } from '../service/access-token.service.ts'
 import { fail } from './envelope.ts'
-import { clearSessionCookie, readSessionToken, setSessionCookie } from './session-cookie.ts'
+import {
+  clearAuthCookies,
+  readRefreshToken,
+  readAccessToken,
+  setAccessCookie,
+} from './auth-cookie.ts'
 
 export interface SessionSettings {
   readonly auth: AuthService
-  readonly tokens: SessionTokenService
+  readonly tokens: AccessTokenService
   readonly secureCookie: boolean
+}
+
+interface Identified {
+  readonly user: PublicUser | null
+  /** Nouveau jeton d'acces, quand il a fallu passer par le jeton de rafraichissement. */
+  readonly renewedToken: string | null
 }
 
 /** Le compte connecte, pose par `requireAuth`. */
@@ -22,34 +33,46 @@ export function currentUser(res: Response): PublicUser {
   return user
 }
 
-/** Le compte de la session, ou null ; renouvelle un jeton vieillissant et efface un cookie invalide. */
+// Le jeton d'acces d'abord ; expire ou absent, le jeton de rafraichissement en redonne un.
+async function identify(
+  { auth }: SessionSettings,
+  req: Pick<IncomingMessage, 'headers'>,
+): Promise<Identified> {
+  const accessToken = readAccessToken(req)
+  const user = accessToken === null ? null : await auth.authenticate(accessToken)
+  if (user) {
+    return { user, renewedToken: null }
+  }
+  const refreshToken = readRefreshToken(req)
+  const refreshed = refreshToken === null ? null : await auth.refresh(refreshToken)
+  return { user: refreshed?.user ?? null, renewedToken: refreshed?.token ?? null }
+}
+
+/**
+ * Le compte de la session, ou null. Un jeton d'acces expire est remplace sans bruit grace
+ * au jeton de rafraichissement ; des cookies invalides sont effaces.
+ */
 export async function resolveSession(
-  { auth, tokens, secureCookie }: SessionSettings,
+  settings: SessionSettings,
   req: Request,
   res: Response,
 ): Promise<PublicUser | null> {
-  const token = readSessionToken(req)
-  if (token === null) {
-    return null
+  const { user, renewedToken } = await identify(settings, req)
+  if (renewedToken !== null) {
+    setAccessCookie(res, renewedToken, settings.tokens.lifetimeSeconds, settings.secureCookie)
   }
-  const authentication = await auth.authenticate(token)
-  if (!authentication) {
-    clearSessionCookie(res, secureCookie)
-    return null
+  if (!user && (readAccessToken(req) !== null || readRefreshToken(req) !== null)) {
+    clearAuthCookies(res, settings.secureCookie)
   }
-  if (authentication.renewedToken) {
-    setSessionCookie(res, authentication.renewedToken, tokens.lifetimeSeconds, secureCookie)
-  }
-  return authentication.user
+  return user
 }
 
-/** Pour une poignee de main WebSocket : pas de reponse HTTP ou renouveler le cookie. */
+/** Sans poser de cookie : poignee de main WebSocket, deconnexion. */
 export async function sessionUserOf(
-  { auth }: SessionSettings,
+  settings: SessionSettings,
   req: Pick<IncomingMessage, 'headers'>,
 ): Promise<PublicUser | null> {
-  const token = readSessionToken(req)
-  return token === null ? null : ((await auth.authenticate(token))?.user ?? null)
+  return (await identify(settings, req)).user
 }
 
 /** 401 sans session valide. */

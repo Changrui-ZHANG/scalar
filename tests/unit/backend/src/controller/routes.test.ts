@@ -612,7 +612,12 @@ describe('compte : inscription, connexion, accès protégé', () => {
     })
     // Le navigateur renverrait ce cookie tout seul ; ici on garde « nom=valeur » pour le recopier.
     const cookie = res.headers.getSetCookie()[0]?.split(';')[0]
-    return { status: res.status, body: (await res.json()) as Envelope, cookie, res }
+    // Tous les cookies poses, jeton de rafraichissement compris, prets a etre renvoyes.
+    const cookies = res.headers
+      .getSetCookie()
+      .map((value) => value.split(';')[0])
+      .join('; ')
+    return { status: res.status, body: (await res.json()) as Envelope, cookie, cookies, res }
   }
   const register = (email = freshEmail(), learnerId?: string) =>
     call('POST', '/auth/register', { body: { email, password: PASSWORD }, learnerId })
@@ -630,7 +635,7 @@ describe('compte : inscription, connexion, accès protégé', () => {
       }),
   )
 
-  it('inscrit, pose un cookie HttpOnly SameSite=Strict, sans jamais renvoyer le hash', async () => {
+  it('inscrit, pose deux cookies HttpOnly SameSite=Strict, sans jamais renvoyer le hash', async () => {
     const email = freshEmail()
     const { status, body, res } = await register(email)
 
@@ -643,10 +648,13 @@ describe('compte : inscription, connexion, accès protégé', () => {
       createdAt: expect.any(String),
     })
     expect(JSON.stringify(body)).not.toContain('hash')
-    const setCookie = res.headers.getSetCookie()[0]
-    expect(setCookie).toMatch(/^scalar_session=[^;]+;/)
-    expect(setCookie).toMatch(/HttpOnly/)
-    expect(setCookie).toMatch(/SameSite=Strict/)
+    const [access, refresh] = res.headers.getSetCookie()
+    expect(access).toMatch(/^scalar_access=[^;]+;/)
+    expect(refresh).toMatch(/^scalar_refresh=[^;]+;/)
+    for (const setCookie of [access, refresh]) {
+      expect(setCookie).toMatch(/HttpOnly/)
+      expect(setCookie).toMatch(/SameSite=Strict/)
+    }
   })
 
   it('refuse en 400 des identifiants invalides, en 409 un email déjà pris', async () => {
@@ -734,18 +742,32 @@ describe('compte : inscription, connexion, accès protégé', () => {
     expect(withoutCode).toMatchObject({ status: 403, body: { error: MESSAGES.totpRequired } })
     expect(withoutCode.cookie).toBeUndefined()
     expect(withCode.status).toBe(200)
-    expect(withCode.cookie).toMatch(/^scalar_session=/)
+    expect(withCode.cookie).toMatch(/^scalar_access=/)
+    expect(withCode.cookies).toContain('scalar_refresh=')
   })
 
-  it('la déconnexion efface le cookie et révoque le jeton, même recopié ailleurs', async () => {
-    const { cookie } = await register()
+  it('la déconnexion efface les cookies et révoque les jetons, même recopiés ailleurs', async () => {
+    const { cookie, cookies } = await register()
+    const refreshOnly = cookies.split('; ').find((value) => value.startsWith('scalar_refresh='))
 
-    const logout = await call('POST', '/auth/logout', { cookie })
+    const logout = await call('POST', '/auth/logout', { cookie: cookies })
 
     expect(logout.status).toBe(200)
-    expect(logout.res.headers.getSetCookie()[0]).toMatch(/^scalar_session=;/)
+    expect(logout.res.headers.getSetCookie()[0]).toMatch(/^scalar_access=;/)
+    expect(logout.res.headers.getSetCookie()[1]).toMatch(/^scalar_refresh=;/)
     expect((await call('GET', '/auth/me', { cookie })).status).toBe(401)
+    expect((await call('GET', '/auth/me', { cookie: refreshOnly })).status).toBe(401)
     expect((await call('POST', '/auth/logout')).status).toBe(200)
+  })
+
+  it('sans jeton d’accès, le jeton de rafraichissement suffit et en pose un nouveau', async () => {
+    const { cookies } = await register()
+    const refreshOnly = cookies.split('; ').find((value) => value.startsWith('scalar_refresh='))
+
+    const me = await call('GET', '/auth/me', { cookie: refreshOnly })
+
+    expect(me.status).toBe(200)
+    expect(me.cookie).toMatch(/^scalar_access=[^;]+$/)
   })
 
   it('reprend l’apprenant anonyme : même id, progression conservée', async () => {

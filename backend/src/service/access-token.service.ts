@@ -1,8 +1,8 @@
 import { errors, jwtVerify, SignJWT } from 'jose'
 
-import { SESSION_TTL_SECONDS } from '../constants.ts'
+import { ACCESS_TOKEN_TTL_SECONDS } from '../constants.ts'
 
-export interface SessionClaims {
+export interface AccessClaims {
   readonly userId: string
   readonly tokenVersion: number
   /** En secondes depuis l'epoque, comme dans le jeton. */
@@ -14,14 +14,14 @@ const ALGORITHM = 'HS256'
 // Forme d'un UUID (8-4-4-4-12 chiffres hexadecimaux) : le sujet du jeton est un id d'apprenant.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export class SessionTokenService {
+export class AccessTokenService {
   private readonly key: Uint8Array
   private readonly ttlSeconds: number
   private readonly now: () => Date
 
   constructor(
     secret: string,
-    ttlSeconds = SESSION_TTL_SECONDS,
+    ttlSeconds = ACCESS_TOKEN_TTL_SECONDS,
     now: () => Date = () => new Date(),
   ) {
     this.key = new TextEncoder().encode(secret)
@@ -31,11 +31,6 @@ export class SessionTokenService {
 
   get lifetimeSeconds(): number {
     return this.ttlSeconds
-  }
-
-  /** Vrai a partir de la moitie de la duree de vie : le jeton est alors renouvele. */
-  isAging(claims: SessionClaims): boolean {
-    return this.nowSeconds() - claims.issuedAt >= this.ttlSeconds / 2
   }
 
   async sign(userId: string, tokenVersion: number): Promise<string> {
@@ -50,7 +45,7 @@ export class SessionTokenService {
   }
 
   /** Null pour un jeton expire, falsifie ou mal forme. */
-  async verify(token: string): Promise<SessionClaims | null> {
+  async verify(token: string): Promise<AccessClaims | null> {
     try {
       // Sans liste d'algorithmes, un jeton signe autrement (ex. `none`) pourrait etre accepte.
       const { payload } = await jwtVerify(token, this.key, {

@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto'
+
 import { Secret, TOTP } from 'otpauth'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fakeHasher, TEST_JWT_SECRET } from '../../../../fixtures/backend/auth.fixtures.ts'
-import { MESSAGES } from '../../../../../backend/src/constants.ts'
+import { MESSAGES, REFRESH_TOKEN_TTL_SECONDS } from '../../../../../backend/src/constants.ts'
+import { InMemoryRefreshTokenRepository } from '../../../../../backend/src/repository/refresh-token.repository.ts'
 import { InMemoryUserRepository } from '../../../../../backend/src/repository/user.repository.ts'
 import type {
   LoginOutcome,
@@ -15,7 +18,7 @@ import {
   parseLoginCredentials,
 } from '../../../../../backend/src/service/auth.service.ts'
 import type { PasswordHasher } from '../../../../../backend/src/service/password-hasher.service.ts'
-import { SessionTokenService } from '../../../../../backend/src/service/session-token.service.ts'
+import { AccessTokenService } from '../../../../../backend/src/service/access-token.service.ts'
 
 const ADA = { email: 'ada@example.org', password: 'correct horse' }
 
@@ -117,16 +120,20 @@ describe('parseLoginCredentials', () => {
 describe('AuthService', () => {
   let users: InMemoryUserRepository
   let hasher: PasswordHasher
+  let refreshTokens: InMemoryRefreshTokenRepository
   let clock: Date
   let auth: AuthService
   beforeEach(() => {
     users = new InMemoryUserRepository()
     hasher = { hash: vi.fn(fakeHasher.hash), verify: vi.fn(fakeHasher.verify) }
+    refreshTokens = new InMemoryRefreshTokenRepository()
     clock = new Date('2026-11-07T10:00:00Z')
     auth = new AuthService(
       users,
       hasher,
-      new SessionTokenService(TEST_JWT_SECRET, 900, () => clock),
+      new AccessTokenService(TEST_JWT_SECRET, 900, () => clock),
+      refreshTokens,
+      () => clock,
     )
   })
   const later = (seconds: number) => {
@@ -144,7 +151,7 @@ describe('AuthService', () => {
       createdAt: expect.any(Date),
     })
     expect((await users.findByEmail(ADA.email))?.passwordHash).toBe('hash:correct horse')
-    expect((await auth.authenticate(session.token))?.user).toEqual(session.user)
+    expect(await auth.authenticate(session.token)).toEqual(session.user)
   })
 
   it('normalise l’email même sans passer par parseCredentials', async () => {
@@ -224,7 +231,8 @@ describe('AuthService', () => {
     const other = new AuthService(
       new InMemoryUserRepository(),
       hasher,
-      new SessionTokenService(TEST_JWT_SECRET, 900, () => clock),
+      new AccessTokenService(TEST_JWT_SECRET, 900, () => clock),
+      new InMemoryRefreshTokenRepository(),
     )
     const { token } = sessionOf(await other.register(ADA))
 
@@ -233,7 +241,7 @@ describe('AuthService', () => {
 
   it('refuse un jeton signé pour un apprenant resté anonyme', async () => {
     const { id } = await users.createAnonymous()
-    const token = await new SessionTokenService(TEST_JWT_SECRET, 900, () => clock).sign(id, 0)
+    const token = await new AccessTokenService(TEST_JWT_SECRET, 900, () => clock).sign(id, 0)
 
     expect(await auth.authenticate(token)).toBeNull()
   })
@@ -249,19 +257,51 @@ describe('AuthService', () => {
     expect(await auth.authenticate(loggedIn(await auth.login(ADA)).token)).not.toBeNull()
   })
 
-  it('renouvelle le jeton passé la moitié de sa vie, pas avant', async () => {
-    const { token } = sessionOf(await auth.register(ADA))
+  it('la déconnexion révoque aussi les jetons de rafraichissement', async () => {
+    const { user, refreshToken } = sessionOf(await auth.register(ADA))
 
-    later(449)
-    expect((await auth.authenticate(token))?.renewedToken).toBeNull()
+    await auth.logout(user.id)
 
-    later(1)
-    const renewed = (await auth.authenticate(token))?.renewedToken
-    expect(renewed).toEqual(expect.any(String))
+    expect(await auth.refresh(refreshToken)).toBeNull()
+  })
 
-    later(600)
-    expect(await auth.authenticate(token)).toBeNull()
-    expect(await auth.authenticate(renewed!)).not.toBeNull()
+  describe('jeton de rafraichissement', () => {
+    it('redonne un jeton d’accès une fois le premier expiré', async () => {
+      const { user, token, refreshToken } = sessionOf(await auth.register(ADA))
+
+      later(900)
+      expect(await auth.authenticate(token)).toBeNull()
+
+      const refreshed = await auth.refresh(refreshToken)
+      expect(refreshed?.user).toEqual(user)
+      expect(await auth.authenticate(refreshed!.token)).toEqual(user)
+    })
+
+    it('refuse un jeton inconnu', async () => {
+      await auth.register(ADA)
+
+      expect(await auth.refresh('pas-un-jeton')).toBeNull()
+    })
+
+    it('expire sept jours après la connexion, même utilisé entre-temps', async () => {
+      const { refreshToken } = sessionOf(await auth.register(ADA))
+
+      later(REFRESH_TOKEN_TTL_SECONDS - 1)
+      expect(await auth.refresh(refreshToken)).not.toBeNull()
+
+      later(1)
+      expect(await auth.refresh(refreshToken)).toBeNull()
+    })
+
+    it('n’est stocké que par son empreinte SHA-256', async () => {
+      const create = vi.spyOn(refreshTokens, 'create')
+
+      const { user, refreshToken } = sessionOf(await auth.register(ADA))
+
+      const sha256 = createHash('sha256').update(refreshToken).digest('hex')
+      expect(create).toHaveBeenCalledWith(user.id, sha256, expect.any(Date))
+      expect(JSON.stringify(create.mock.calls)).not.toContain(refreshToken)
+    })
   })
 
   describe('double authentification', () => {
