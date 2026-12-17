@@ -26,6 +26,24 @@ Si le backend répond `502` après l'ajout d'une dépendance, l'image est périm
 docker compose up -d --build --renew-anon-volumes backend
 ```
 
+## Organisation du code
+
+```
+src/
+  controllers/   une classe par ressource, qui monte ses routes (`buildRouter()`) et appelle les services
+  services/      la logique ; chaque service reçoit le `PrismaClient` et interroge la base directement
+  models/        types dérivés de ceux de Prisma (`Pick`, `Omit`) et leurs contrôles (JSON des cas de test)
+  middlewares/   authentification, rôle admin, Premium, accès apprenant, limites de débit, en-têtes
+  utils/         enveloppe des réponses, erreurs, cookie de session, Swagger
+  http/          WebSocket des verdicts en direct
+  database/      client Prisma, migrations au démarrage, seed, CLI
+  content/       contenu du site, chargé en base par le seed
+```
+
+Pas de couche « repository » : les types des tables viennent de `@prisma/client`, les services
+écrivent leurs requêtes avec Prisma. Chaque dossier expose un `index.ts` ; on importe depuis le
+dossier, sauf entre fichiers d'un même dossier.
+
 ## Documentation de l'API (OpenAPI)
 
 La spécification complète (corps, réponses, codes d'erreur) est dans
@@ -33,7 +51,7 @@ La spécification complète (corps, réponses, codes d'erreur) est dans
 <http://localhost:8080/api/v1/docs/> (brut : `/api/v1/docs/openapi.json`, pour générer un client).
 
 Toute route ajoutée ou retirée doit l'être aussi dans `openapi.yaml` :
-`tests/unit/backend/src/http/api-docs.test.ts` échoue sinon, dans les deux sens.
+`tests/unit/backend/src/utils/api-docs.test.ts` échoue sinon, dans les deux sens.
 
 ## Routes
 

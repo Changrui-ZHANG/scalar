@@ -1,4 +1,4 @@
-import type { PasswordHasher } from '../../../backend/src/service/password-hasher.service.ts'
+import type { PasswordHasher } from '../../../backend/src/services/password-hasher.service.ts'
 
 export const TEST_JWT_SECRET = 'secret-de-test-assez-long-pour-hs256-0123456789'
 

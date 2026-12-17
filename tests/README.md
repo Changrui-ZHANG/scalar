@@ -1,14 +1,20 @@
 # Tests
 
 Chaque sous-dossier reproduit l'arborescence du projet, limitée à ce que ce type de test couvre :
-le test de `backend/src/service/track.service.ts` est dans `unit/backend/src/service/`.
+le test de `backend/src/services/track.service.ts` est dans `integration/backend/src/services/`.
 
-- `unit/` : tests **unitaires**, sans base ni réseau (backend, admin, frontend, `packages/shared`, `packages/ui`).
+- `unit/` : tests **unitaires**, sans base ni réseau (backend, admin, frontend, `packages/shared`, `packages/ui`) :
+  calculs, analyse des requêtes, jetons, hachage, générateurs d'IA.
 - `integration/` : tests d'**intégration** du backend sur PostgreSQL, lancés un par un car ils
-  partagent la base de test. Seul Piston y est simulé.
-- `fixtures/` : helpers partagés par les deux (jeux de données, faux hacheur, migration de la base).
+  partagent la base de test. Les services interrogent Prisma directement : tout test qui lit
+  ou écrit des données est ici. Seul Piston y est simulé.
+- `fixtures/` : helpers partagés par les deux (jeux de données, faux hacheur, base de test).
 
-Les entités (`backend/src/entity/`) ne se testent jamais.
+Un test sur base appelle `useTestDatabase()` (migre la base de test, ferme la connexion à la fin)
+puis `resetDatabase(prisma)` : base vidée et rechargée avec le contenu du dépôt, ou avec
+`resetDatabase(prisma, { tracks, chapters, … })` pour un jeu de données à lui.
+
+Les types des modèles (`backend/src/models/`) ne se testent pas ; leurs fonctions de contrôle, si.
 
 ```bash
 npm test                                        # tout le monorepo

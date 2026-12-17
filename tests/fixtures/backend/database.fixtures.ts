@@ -1,7 +1,12 @@
-import type { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import { execSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll } from 'vitest'
+
+import { CONTENT_TABLES } from '../../../backend/src/constants.ts'
+import type { Content } from '../../../backend/src/database/seed.ts'
+import { CONTENT, insertContent } from '../../../backend/src/database/seed.ts'
 
 const backendDir = fileURLToPath(new URL('../../../backend/', import.meta.url))
 
@@ -30,4 +35,45 @@ export async function migrateTestDatabase(prisma: PrismaClient, url: string): Pr
       stdio: 'ignore',
     })
   }
+}
+
+const NO_CONTENT: Content = {
+  tracks: [],
+  chapters: [],
+  lessons: [],
+  exercises: [],
+  testCases: [],
+  questionnaireQuestions: [],
+  questionnaireOptions: [],
+  questionnaireTestCases: [],
+}
+
+/**
+ * Vide toute la base (contenu, comptes et tout ce qui en depend, parametres), puis y met
+ * `content` tel quel, ids compris et sans le verifier. Par defaut, le contenu du depot.
+ */
+export async function resetDatabase(
+  prisma: PrismaClient,
+  content: Partial<Content> = CONTENT,
+): Promise<void> {
+  const tables = [...CONTENT_TABLES, 'users', 'settings'].join(', ')
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`TRUNCATE ${tables} RESTART IDENTITY CASCADE`)
+    await insertContent(tx, { ...NO_CONTENT, ...content })
+  })
+}
+
+/**
+ * Client de la base de test, migree avant le premier test du fichier et fermee apres le
+ * dernier. Vide la base : jamais DATABASE_URL, toujours DATABASE_URL_TEST.
+ */
+export function useTestDatabase(): PrismaClient {
+  const url = process.env.DATABASE_URL_TEST
+  if (!url) {
+    throw new Error('DATABASE_URL_TEST est obligatoire pour les tests sur la base.')
+  }
+  const prisma = new PrismaClient({ datasourceUrl: url })
+  beforeAll(() => migrateTestDatabase(prisma, url), 60_000)
+  afterAll(() => prisma.$disconnect())
+  return prisma
 }

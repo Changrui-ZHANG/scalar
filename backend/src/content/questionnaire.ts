@@ -1,8 +1,7 @@
+import type { QuestionnaireOption, QuestionnaireQuestion } from '@prisma/client'
 import type { JsonValue } from '@scalar/shared/api'
 
-import type { QuestionnaireOption } from '../entity/questionnaire-option.entity.ts'
-import type { QuestionnaireQuestion } from '../entity/questionnaire-question.entity.ts'
-import type { QuestionnaireTestCase } from '../entity/questionnaire-test-case.entity.ts'
+import type { QuestionnaireTestCase } from '../models/index.ts'
 
 const DATE = new Date('2026-11-04T00:00:00Z')
 const stamps = { createdAt: DATE, updatedAt: DATE }

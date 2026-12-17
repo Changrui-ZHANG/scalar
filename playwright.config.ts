@@ -18,7 +18,6 @@ export const ADMIN_STATE = 'tests/e2e/.auth/admin.json'
 const backendEnv = {
   PORT: String(API_PORT),
   DATABASE_URL: `postgres://scalar:scalar@localhost:5433/${E2E_DATABASE}`,
-  CONTENT_SOURCE: 'database',
   SEED_ON_EMPTY: 'true',
   // Piston est simulé dans le navigateur (page.route) ; cette adresse ne répond pas.
   PISTON_URL: 'http://127.0.0.1:9/api/v2',

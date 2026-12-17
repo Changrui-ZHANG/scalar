@@ -1,78 +1,26 @@
 import { buildServer } from './app.ts'
 import { config } from './config.ts'
 import { PREMIUM_CHAPTER_LEVELS } from './constants.ts'
-import { DEFAULT_AI_MODELS } from './entity/settings.entity.ts'
+import { DEFAULT_AI_MODELS } from './models/index.ts'
 import { isDatabaseUp, prisma } from './database/client.ts'
 import { migrateDatabase } from './database/migrate.ts'
 import { isContentEmpty, seedDatabase } from './database/seed.ts'
 import { reportError, startErrorTracking } from './error-tracking.ts'
 import { logger } from './logger.ts'
-import { InMemoryAdminContentRepository } from './repository/admin-content.repository.ts'
-import { InMemoryCertificateRepository } from './repository/certificate.repository.ts'
-import { InMemoryExerciseRepository } from './repository/exercise.repository.ts'
-import { InMemoryLessonRepository } from './repository/lesson.repository.ts'
-import { InMemoryPlacementRepository } from './repository/placement.repository.ts'
-import { PrismaAdminContentRepository } from './repository/prisma-admin-content.repository.ts'
-import { PrismaCertificateRepository } from './repository/prisma-certificate.repository.ts'
-import { PrismaExerciseRepository } from './repository/prisma-exercise.repository.ts'
-import { PrismaLessonRepository } from './repository/prisma-lesson.repository.ts'
-import { PrismaPlacementRepository } from './repository/prisma-placement.repository.ts'
-import { PrismaProgressRepository } from './repository/prisma-progress.repository.ts'
-import { PrismaSettingsRepository } from './repository/prisma-settings.repository.ts'
-import { PrismaQuestionnaireRepository } from './repository/prisma-questionnaire.repository.ts'
-import { PrismaRefreshTokenRepository } from './repository/prisma-refresh-token.repository.ts'
-import { PrismaTrackRepository } from './repository/prisma-track.repository.ts'
-import { PrismaSubscriptionRepository } from './repository/prisma-subscription.repository.ts'
-import { PrismaUserRepository } from './repository/prisma-user.repository.ts'
-import { InMemoryProgressRepository } from './repository/progress.repository.ts'
-import { InMemoryQuestionnaireRepository } from './repository/questionnaire.repository.ts'
-import { InMemoryRefreshTokenRepository } from './repository/refresh-token.repository.ts'
-import { InMemorySettingsRepository } from './repository/settings.repository.ts'
-import { InMemorySubscriptionRepository } from './repository/subscription.repository.ts'
-import { InMemoryTrackRepository } from './repository/track.repository.ts'
-import { InMemoryUserRepository } from './repository/user.repository.ts'
-import { createBillingGateway } from './service/billing-gateway.factory.ts'
-import { ensureConfiguredAdmin } from './service/configured-admin.service.ts'
-import { hasJavascriptRuntime } from './service/execution.service.ts'
-import { Argon2PasswordHasher } from './service/password-hasher.service.ts'
-import { SettingsService } from './service/settings.service.ts'
+import {
+  Argon2PasswordHasher,
+  createBillingGateway,
+  ensureConfiguredAdmin,
+  hasJavascriptRuntime,
+  SettingsService,
+} from './services/index.ts'
 
 // Au plus tôt : une erreur du démarrage part elle aussi vers GlitchTip.
 startErrorTracking(config.GLITCHTIP_DSN, config.NODE_ENV)
 
-if (config.CONTENT_SOURCE === 'database' && !config.DATABASE_URL) {
-  throw new Error('DATABASE_URL est obligatoire quand CONTENT_SOURCE=database.')
+if (!config.DATABASE_URL) {
+  throw new Error('DATABASE_URL est obligatoire : le contenu et les comptes sont en base.')
 }
-
-const repositories =
-  config.CONTENT_SOURCE === 'mock'
-    ? {
-        tracks: new InMemoryTrackRepository(),
-        exercises: new InMemoryExerciseRepository(),
-        lessons: new InMemoryLessonRepository(),
-        questionnaire: new InMemoryQuestionnaireRepository(),
-        placements: new InMemoryPlacementRepository(),
-        users: new InMemoryUserRepository(),
-        progress: new InMemoryProgressRepository(),
-        certificates: new InMemoryCertificateRepository(),
-        subscriptions: new InMemorySubscriptionRepository(),
-        refreshTokens: new InMemoryRefreshTokenRepository(),
-        // Ses modifications restent invisibles de l'API publique : chaque depot a sa copie du contenu.
-        adminContent: new InMemoryAdminContentRepository(),
-      }
-    : {
-        tracks: new PrismaTrackRepository(prisma),
-        exercises: new PrismaExerciseRepository(prisma),
-        lessons: new PrismaLessonRepository(prisma),
-        questionnaire: new PrismaQuestionnaireRepository(prisma),
-        placements: new PrismaPlacementRepository(prisma),
-        users: new PrismaUserRepository(prisma),
-        progress: new PrismaProgressRepository(prisma),
-        certificates: new PrismaCertificateRepository(prisma),
-        subscriptions: new PrismaSubscriptionRepository(prisma),
-        refreshTokens: new PrismaRefreshTokenRepository(prisma),
-        adminContent: new PrismaAdminContentRepository(prisma),
-      }
 
 const hasher = new Argon2PasswordHasher()
 
@@ -80,9 +28,7 @@ const billingGateway = createBillingGateway(config)
 
 // Valeurs de l'environnement, tant qu'aucun admin n'a enregistré l'onglet Paramètres.
 const settings = new SettingsService(
-  config.CONTENT_SOURCE === 'mock'
-    ? new InMemorySettingsRepository()
-    : new PrismaSettingsRepository(prisma),
+  prisma,
   {
     aiProvider: config.AI_PROVIDER,
     aiModel: config.AI_MODEL ?? DEFAULT_AI_MODELS[config.AI_PROVIDER],
@@ -110,7 +56,7 @@ async function prepareDatabase(): Promise<void> {
       logger.info('Base vide : contenu initial chargé depuis les données du dépôt')
     }
 
-    await ensureConfiguredAdmin(repositories.users, hasher, {
+    await ensureConfiguredAdmin(prisma, hasher, {
       email: config.ADMIN_EMAIL,
       password: config.ADMIN_PASSWORD,
       nodeEnv: config.NODE_ENV,
@@ -122,9 +68,7 @@ async function prepareDatabase(): Promise<void> {
 }
 
 async function prepare(): Promise<void> {
-  if (config.CONTENT_SOURCE === 'database') {
-    await prepareDatabase()
-  }
+  await prepareDatabase()
 
   if (!(await hasJavascriptRuntime())) {
     logger.warn(
@@ -138,8 +82,7 @@ async function prepare(): Promise<void> {
 await prepare()
 
 const scalar = buildServer({
-  ...repositories,
-  contentSource: config.CONTENT_SOURCE,
+  prisma,
   premiumLevels: PREMIUM_CHAPTER_LEVELS,
   executionRateLimit: config.EXECUTION_RATE_LIMIT,
   learnerCreationRateLimit: config.LEARNER_CREATION_RATE_LIMIT,
@@ -163,7 +106,7 @@ export const realtimeUpgrade = scalar.upgrade
 
 if (config.NODE_ENV === 'production') {
   const server = viteNodeApp.listen(config.PORT, () => {
-    logger.info({ port: config.PORT, content: config.CONTENT_SOURCE }, 'Backend Express en écoute')
+    logger.info({ port: config.PORT }, 'Backend Express en écoute')
   })
   server.on('upgrade', realtimeUpgrade)
 }
