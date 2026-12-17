@@ -27,7 +27,7 @@ import { RealtimeVerdictGateway } from './http/realtime-verdict.ts'
 import { requireAdmin } from './http/require-admin.ts'
 import { requirePremiumChapter } from './http/require-premium.ts'
 import { perMinuteLimiter } from './http/rate-limit.ts'
-import type { SessionSettings } from './http/require-auth.ts'
+import type { AuthSettings } from './http/require-auth.ts'
 import { secure } from './http/security.ts'
 import type { AdminContentRepository } from './repository/admin-content.repository.ts'
 import type { CertificateRepository } from './repository/certificate.repository.ts'
@@ -135,7 +135,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
     new LearningPathService(tracks, exercises, premium),
   )
   const tokens = new AccessTokenService(deps.jwtSecret)
-  const session: SessionSettings = {
+  const authSettings: AuthSettings = {
     auth: new AuthService(
       users,
       deps.hasher,
@@ -147,7 +147,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   }
   const billing = new BillingController(
     new BillingService(users, deps.subscriptions, premium, deps.billingGateway ?? null),
-    session,
+    authSettings,
   )
   const settings =
     deps.settings ??
@@ -184,7 +184,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   }
   const exerciseService = new ExerciseService(tracks, exercises)
   const realtime = new RealtimeVerdictGateway({
-    session,
+    authSettings,
     learners,
     exercises: exerciseService,
     tracks,
@@ -213,7 +213,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   // Apres les limites de debit : un flot de requetes n'interroge pas la base pour chacune.
   app.use(
     ['/api/v1/learners/:learnerId/progress', '/api/v1/learners/:learnerId/certificates'],
-    learnerAccess(session, learners, 'param'),
+    learnerAccess(authSettings, learners, 'param'),
   )
   app.post(
     [
@@ -221,7 +221,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/tracks/:track/chapters/:chapter/lessons/:lesson/completions',
       '/api/v1/questionnaire/results',
     ],
-    learnerAccess(session, learners, 'header'),
+    learnerAccess(authSettings, learners, 'header'),
   )
   // Apres learnerAccess : un apprenant inconnu reste un 404, pas un 403.
   app.use(
@@ -229,7 +229,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
       '/api/v1/tracks/:track/chapters/:chapter/lessons',
       '/api/v1/tracks/:track/chapters/:chapter/exercises',
     ],
-    requirePremiumChapter(session, tracks, premium),
+    requirePremiumChapter(authSettings, tracks, premium),
   )
 
   app.get('/api/v1', (_req, res) => {
@@ -249,7 +249,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   }
 
   // Avant tout routeur admin : aucune route d'administration n'echappe au controle du role.
-  app.use('/api/v1/admin', requireAdmin(session))
+  app.use('/api/v1/admin', requireAdmin(authSettings))
   const adminContent = new AdminContentService(deps.adminContent)
   const generation = new ExerciseGenerationService(
     deps.adminContent,
@@ -266,7 +266,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   app.use('/api/v1/admin', new AdminSettingsController(settings).buildRouter())
   app.use(
     '/api/v1',
-    new AuthController(session, learners, {
+    new AuthController(authSettings, learners, {
       pair: async () => (await settings.current()).authAttemptsLimit,
       ip: async () => (await settings.current()).authIpAttemptsLimit,
       account: async () => (await settings.current()).authAccountAttemptsLimit,
@@ -284,7 +284,7 @@ export function buildServer(deps: AppDependencies): ScalarServer {
   )
   app.use(
     '/api/v1',
-    new ExerciseController(exerciseService, learners, session, premium).buildRouter(),
+    new ExerciseController(exerciseService, learners, authSettings, premium).buildRouter(),
   )
   app.use('/api/v1', new LearnerController(learners).buildRouter())
   app.use('/api/v1', new CertificateController(certificates, premium, tracks).buildRouter())

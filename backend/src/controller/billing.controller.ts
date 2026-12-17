@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { MAX_BODY_BYTES, MESSAGES } from '../constants.ts'
 import { badRequest, fail, notFound, ok } from '../http/envelope.ts'
 import { billingUnavailable, contentUnavailable } from '../http/errors.ts'
-import type { SessionSettings } from '../http/require-auth.ts'
+import type { AuthSettings } from '../http/require-auth.ts'
 import { currentUser, requireAuth } from '../http/require-auth.ts'
 import { BillingUnavailableError } from '../service/billing-unavailable.error.ts'
 import type { BillingService, RedirectOutcome } from '../service/billing.service.ts'
@@ -15,11 +15,11 @@ const checkoutSchema = z.object({ plan: z.enum(SUBSCRIPTION_PLANS) })
 
 export class BillingController {
   private readonly service: BillingService
-  private readonly session: SessionSettings
+  private readonly authSettings: AuthSettings
 
-  constructor(service: BillingService, session: SessionSettings) {
+  constructor(service: BillingService, authSettings: AuthSettings) {
     this.service = service
-    this.session = session
+    this.authSettings = authSettings
   }
 
   async checkout(req: Request, res: Response) {
@@ -84,7 +84,7 @@ export class BillingController {
 
   buildRouter() {
     const router = Router()
-    const auth = requireAuth(this.session)
+    const auth = requireAuth(this.authSettings)
     router.post('/billing/checkout', auth, this.checkout.bind(this))
     router.post('/billing/portal', auth, this.portal.bind(this))
     router.get('/billing/subscription', auth, this.status.bind(this))

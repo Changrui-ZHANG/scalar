@@ -5,8 +5,8 @@ import { MESSAGES } from '../constants.ts'
 import { badRequest, fail, notFound, ok, respond } from '../http/envelope.ts'
 import { contentUnavailable, engineUnavailable } from '../http/errors.ts'
 import { currentLearnerId } from '../http/learner-access.ts'
-import type { SessionSettings } from '../http/require-auth.ts'
-import { resolveSession } from '../http/require-auth.ts'
+import type { AuthSettings } from '../http/require-auth.ts'
+import { resolveUser } from '../http/require-auth.ts'
 import { EngineUnavailableError, parseSubmission } from '../service/execution.service.ts'
 import type { ExerciseService } from '../service/exercise.service.ts'
 import type { LearnerService } from '../service/learner.service.ts'
@@ -17,18 +17,18 @@ type ExerciseParams = { track: string; chapter: string; exercise: string }
 export class ExerciseController {
   private readonly service: ExerciseService
   private readonly learners: LearnerService
-  private readonly session: SessionSettings
+  private readonly authSettings: AuthSettings
   private readonly premium: PremiumService
 
   constructor(
     service: ExerciseService,
     learners: LearnerService,
-    session: SessionSettings,
+    authSettings: AuthSettings,
     premium: PremiumService,
   ) {
     this.service = service
     this.learners = learners
-    this.session = session
+    this.authSettings = authSettings
     this.premium = premium
   }
 
@@ -42,7 +42,7 @@ export class ExerciseController {
   // La correction ne sort que pour un compte Premium connecte.
   async getSolution(req: Request<ExerciseParams>, res: Response) {
     try {
-      const user = await resolveSession(this.session, req, res)
+      const user = await resolveUser(this.authSettings, req, res)
       if (user === null) {
         fail(res, 401, MESSAGES.unauthenticated)
         return

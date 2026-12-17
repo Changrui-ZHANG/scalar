@@ -32,7 +32,7 @@ export interface PublicUser {
   readonly createdAt: Date
 }
 
-export interface Session {
+export interface IssuedTokens {
   readonly user: PublicUser
   /** Jeton d'acces (JWT), court. */
   readonly token: string
@@ -47,13 +47,13 @@ export interface RefreshedAccess {
 }
 
 export type RegisterOutcome =
-  | { readonly status: 'registered'; readonly session: Session }
+  | { readonly status: 'registered'; readonly issued: IssuedTokens }
   | { readonly status: 'email-taken' }
   | { readonly status: 'learner-not-found' }
   | { readonly status: 'learner-already-registered' }
 
 export type LoginOutcome =
-  | { readonly status: 'logged-in'; readonly session: Session }
+  | { readonly status: 'logged-in'; readonly issued: IssuedTokens }
   | { readonly status: 'invalid-credentials' }
   /** Mot de passe juste, mais la 2FA est active et le code manque. */
   | { readonly status: 'code-required' }
@@ -169,7 +169,7 @@ export class AuthService {
     if (learnerId === undefined) {
       const user = await this.users.create(await account())
       return user
-        ? { status: 'registered', session: await this.openSession(user) }
+        ? { status: 'registered', issued: await this.issueTokens(user) }
         : { status: 'email-taken' }
     }
     const learner = await this.users.findById(learnerId)
@@ -182,7 +182,7 @@ export class AuthService {
     const claim = await this.users.claimAnonymous(learnerId, await account())
     switch (claim.status) {
       case 'claimed':
-        return { status: 'registered', session: await this.openSession(claim.user) }
+        return { status: 'registered', issued: await this.issueTokens(claim.user) }
       case 'email-taken':
         return claim
       default:
@@ -214,7 +214,7 @@ export class AuthService {
         return { status: 'invalid-code' }
       }
     }
-    return { status: 'logged-in', session: await this.openSession(user) }
+    return { status: 'logged-in', issued: await this.issueTokens(user) }
   }
 
   /**
@@ -300,7 +300,7 @@ export class AuthService {
     await this.refreshTokens.deleteForUser(userId)
   }
 
-  private async openSession(user: User): Promise<Session> {
+  private async issueTokens(user: User): Promise<IssuedTokens> {
     const now = this.now()
     const refreshToken = createRefreshToken()
     const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000)

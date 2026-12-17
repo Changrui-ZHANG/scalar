@@ -12,7 +12,7 @@ import {
   setAccessCookie,
 } from './auth-cookie.ts'
 
-export interface SessionSettings {
+export interface AuthSettings {
   readonly auth: AuthService
   readonly tokens: AccessTokenService
   readonly secureCookie: boolean
@@ -35,7 +35,7 @@ export function currentUser(res: Response): PublicUser {
 
 // Le jeton d'acces d'abord ; expire ou absent, le jeton de rafraichissement en redonne un.
 async function identify(
-  { auth }: SessionSettings,
+  { auth }: AuthSettings,
   req: Pick<IncomingMessage, 'headers'>,
 ): Promise<Identified> {
   const accessToken = readAccessToken(req)
@@ -49,11 +49,11 @@ async function identify(
 }
 
 /**
- * Le compte de la session, ou null. Un jeton d'acces expire est remplace sans bruit grace
+ * Le compte connecte, ou null. Un jeton d'acces expire est remplace sans bruit grace
  * au jeton de rafraichissement ; des cookies invalides sont effaces.
  */
-export async function resolveSession(
-  settings: SessionSettings,
+export async function resolveUser(
+  settings: AuthSettings,
   req: Request,
   res: Response,
 ): Promise<PublicUser | null> {
@@ -68,18 +68,18 @@ export async function resolveSession(
 }
 
 /** Sans poser de cookie : poignee de main WebSocket, deconnexion. */
-export async function sessionUserOf(
-  settings: SessionSettings,
+export async function userFromCookies(
+  settings: AuthSettings,
   req: Pick<IncomingMessage, 'headers'>,
 ): Promise<PublicUser | null> {
   return (await identify(settings, req)).user
 }
 
 /** 401 sans session valide. */
-export function requireAuth(settings: SessionSettings): RequestHandler {
+export function requireAuth(settings: AuthSettings): RequestHandler {
   return async (req, res, next) => {
     try {
-      const user = await resolveSession(settings, req, res)
+      const user = await resolveUser(settings, req, res)
       if (!user) {
         fail(res, 401, MESSAGES.unauthenticated)
         return

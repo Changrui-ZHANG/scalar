@@ -5,8 +5,8 @@ import type { TrackRepository } from '../repository/track.repository.ts'
 import type { PremiumService } from '../service/premium.service.ts'
 import { fail } from './envelope.ts'
 import { contentUnavailable } from './errors.ts'
-import type { SessionSettings } from './require-auth.ts'
-import { resolveSession } from './require-auth.ts'
+import type { AuthSettings } from './require-auth.ts'
+import { resolveUser } from './require-auth.ts'
 
 /** Faux pour un chapitre introuvable : son 404 vient ensuite, du controleur. */
 export async function isChapterLocked(
@@ -29,7 +29,7 @@ export async function isChapterLocked(
 
 /** 403 sur un chapitre au-dela du seuil gratuit, sauf Premium. */
 export function requirePremiumChapter(
-  session: SessionSettings,
+  authSettings: AuthSettings,
   tracks: TrackRepository,
   premium: PremiumService,
 ): RequestHandler<{ track: string; chapter: string }> {
@@ -47,7 +47,7 @@ export function requirePremiumChapter(
         next()
         return
       }
-      const user = await resolveSession(session, req, res)
+      const user = await resolveUser(authSettings, req, res)
       if (
         await isChapterLocked(
           tracks,

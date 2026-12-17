@@ -10,7 +10,7 @@ import { InMemoryUserRepository } from '../../../../../backend/src/repository/us
 import type {
   LoginOutcome,
   RegisterOutcome,
-  Session,
+  IssuedTokens,
 } from '../../../../../backend/src/service/auth.service.ts'
 import {
   AuthService,
@@ -22,18 +22,18 @@ import { AccessTokenService } from '../../../../../backend/src/service/access-to
 
 const ADA = { email: 'ada@example.org', password: 'correct horse' }
 
-const sessionOf = (outcome: RegisterOutcome): Session => {
+const issuedOf = (outcome: RegisterOutcome): IssuedTokens => {
   if (outcome.status !== 'registered') {
     throw new Error(`inscription refusée : ${outcome.status}`)
   }
-  return outcome.session
+  return outcome.issued
 }
 
-const loggedIn = (outcome: LoginOutcome): Session => {
+const loggedIn = (outcome: LoginOutcome): IssuedTokens => {
   if (outcome.status !== 'logged-in') {
     throw new Error(`connexion refusée : ${outcome.status}`)
   }
-  return outcome.session
+  return outcome.issued
 }
 
 // Le code qu'afficherait l'application d'authentification en ce moment.
@@ -141,9 +141,9 @@ describe('AuthService', () => {
   }
 
   it('inscrit un apprenant, stocke le hash et ouvre une session', async () => {
-    const session = sessionOf(await auth.register(ADA))
+    const issued = issuedOf(await auth.register(ADA))
 
-    expect(session.user).toEqual({
+    expect(issued.user).toEqual({
       id: expect.any(String),
       email: ADA.email,
       role: 'learner',
@@ -151,16 +151,16 @@ describe('AuthService', () => {
       createdAt: expect.any(Date),
     })
     expect((await users.findByEmail(ADA.email))?.passwordHash).toBe('hash:correct horse')
-    expect(await auth.authenticate(session.token)).toEqual(session.user)
+    expect(await auth.authenticate(issued.token)).toEqual(issued.user)
   })
 
   it('normalise l’email même sans passer par parseCredentials', async () => {
-    const session = sessionOf(await auth.register({ ...ADA, email: '  Ada@Example.ORG ' }))
+    const issued = issuedOf(await auth.register({ ...ADA, email: '  Ada@Example.ORG ' }))
 
-    expect(session.user.email).toBe(ADA.email)
+    expect(issued.user.email).toBe(ADA.email)
     expect((await auth.register(ADA)).status).toBe('email-taken')
     expect(loggedIn(await auth.login({ ...ADA, email: ' ADA@example.org ' })).user).toEqual(
-      session.user,
+      issued.user,
     )
   })
 
@@ -172,9 +172,9 @@ describe('AuthService', () => {
     it('garde son identifiant : sa progression devient celle du compte', async () => {
       const { id } = await users.createAnonymous()
 
-      const session = sessionOf(await auth.register(ADA, id))
+      const issued = issuedOf(await auth.register(ADA, id))
 
-      expect(session.user.id).toBe(id)
+      expect(issued.user.id).toBe(id)
       expect(await users.findById(id)).toMatchObject({
         email: ADA.email,
         passwordHash: 'hash:correct horse',
@@ -189,7 +189,7 @@ describe('AuthService', () => {
     })
 
     it('refuse un apprenant qui a déjà un compte', async () => {
-      const { user } = sessionOf(await auth.register(ADA))
+      const { user } = issuedOf(await auth.register(ADA))
 
       expect(await auth.register({ ...ADA, email: 'autre@example.org' }, user.id)).toEqual({
         status: 'learner-already-registered',
@@ -206,7 +206,7 @@ describe('AuthService', () => {
   })
 
   it('connecte avec le bon mot de passe', async () => {
-    const { user } = sessionOf(await auth.register(ADA))
+    const { user } = issuedOf(await auth.register(ADA))
 
     expect(loggedIn(await auth.login(ADA)).user).toEqual(user)
   })
@@ -234,7 +234,7 @@ describe('AuthService', () => {
       new AccessTokenService(TEST_JWT_SECRET, 900, () => clock),
       new InMemoryRefreshTokenRepository(),
     )
-    const { token } = sessionOf(await other.register(ADA))
+    const { token } = issuedOf(await other.register(ADA))
 
     expect(await auth.authenticate(token)).toBeNull()
   })
@@ -247,7 +247,7 @@ describe('AuthService', () => {
   })
 
   it('la déconnexion révoque tous les jetons déjà émis', async () => {
-    const first = sessionOf(await auth.register(ADA))
+    const first = issuedOf(await auth.register(ADA))
     const second = loggedIn(await auth.login(ADA))
 
     await auth.logout(first.user.id)
@@ -258,7 +258,7 @@ describe('AuthService', () => {
   })
 
   it('la déconnexion révoque aussi les jetons de rafraichissement', async () => {
-    const { user, refreshToken } = sessionOf(await auth.register(ADA))
+    const { user, refreshToken } = issuedOf(await auth.register(ADA))
 
     await auth.logout(user.id)
 
@@ -267,7 +267,7 @@ describe('AuthService', () => {
 
   describe('jeton de rafraichissement', () => {
     it('redonne un jeton d’accès une fois le premier expiré', async () => {
-      const { user, token, refreshToken } = sessionOf(await auth.register(ADA))
+      const { user, token, refreshToken } = issuedOf(await auth.register(ADA))
 
       later(900)
       expect(await auth.authenticate(token)).toBeNull()
@@ -284,7 +284,7 @@ describe('AuthService', () => {
     })
 
     it('expire sept jours après la connexion, même utilisé entre-temps', async () => {
-      const { refreshToken } = sessionOf(await auth.register(ADA))
+      const { refreshToken } = issuedOf(await auth.register(ADA))
 
       later(REFRESH_TOKEN_TTL_SECONDS - 1)
       expect(await auth.refresh(refreshToken)).not.toBeNull()
@@ -296,7 +296,7 @@ describe('AuthService', () => {
     it('n’est stocké que par son empreinte SHA-256', async () => {
       const create = vi.spyOn(refreshTokens, 'create')
 
-      const { user, refreshToken } = sessionOf(await auth.register(ADA))
+      const { user, refreshToken } = issuedOf(await auth.register(ADA))
 
       const sha256 = createHash('sha256').update(refreshToken).digest('hex')
       expect(create).toHaveBeenCalledWith(user.id, sha256, expect.any(Date))
@@ -307,14 +307,14 @@ describe('AuthService', () => {
   describe('double authentification', () => {
     // Inscrit Ada et active sa 2FA ; renvoie son secret.
     const withTotp = async (): Promise<string> => {
-      const { user } = sessionOf(await auth.register(ADA))
+      const { user } = issuedOf(await auth.register(ADA))
       const setup = (await auth.startTotpSetup(user.id))!
       expect(await auth.enableTotp(user.id, currentCode(setup.secret))).toBe('enabled')
       return setup.secret
     }
 
     it('donne un secret et un QR code, sans activer la 2FA tant qu’aucun code n’est validé', async () => {
-      const { user } = sessionOf(await auth.register(ADA))
+      const { user } = issuedOf(await auth.register(ADA))
 
       const setup = await auth.startTotpSetup(user.id)
 
@@ -324,7 +324,7 @@ describe('AuthService', () => {
     })
 
     it('refuse l’activation avec un mauvais code, ou sans QR code demandé', async () => {
-      const { user } = sessionOf(await auth.register(ADA))
+      const { user } = issuedOf(await auth.register(ADA))
       expect(await auth.enableTotp(user.id, '123456')).toBe('not-started')
 
       const setup = (await auth.startTotpSetup(user.id))!
@@ -342,8 +342,8 @@ describe('AuthService', () => {
       ).toEqual({
         status: 'invalid-code',
       })
-      const session = loggedIn(await auth.login({ ...ADA, code: currentCode(secret) }))
-      expect(session.user.twoFactorEnabled).toBe(true)
+      const issued = loggedIn(await auth.login({ ...ADA, code: currentCode(secret) }))
+      expect(issued.user.twoFactorEnabled).toBe(true)
     })
 
     it('ne demande pas le code si le mot de passe est faux', async () => {

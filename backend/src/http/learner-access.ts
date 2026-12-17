@@ -4,8 +4,8 @@ import { LEARNER_HEADER, MESSAGES } from '../constants.ts'
 import type { LearnerService } from '../service/learner.service.ts'
 import { fail, notFound } from './envelope.ts'
 import { contentUnavailable } from './errors.ts'
-import type { SessionSettings } from './require-auth.ts'
-import { resolveSession } from './require-auth.ts'
+import type { AuthSettings } from './require-auth.ts'
+import { resolveUser } from './require-auth.ts'
 
 /** L'apprenant de la requete, pose par `learnerAccess` ; undefined si elle n'en designe aucun. */
 export function currentLearnerId(res: Response): string | undefined {
@@ -17,21 +17,21 @@ export function currentLearnerId(res: Response): string | undefined {
  * `header` : celui de X-Learner-Id, sinon celui de la session, sinon aucun (essai non enregistre).
  */
 export function learnerAccess(
-  session: SessionSettings,
+  authSettings: AuthSettings,
   learners: LearnerService,
   from: 'param' | 'header',
 ): RequestHandler<{ learnerId?: string }> {
   return async (req, res, next) => {
     try {
-      const sessionUser = await resolveSession(session, req, res)
+      const signedInUser = await resolveUser(authSettings, req, res)
       const learnerId =
-        from === 'param' ? req.params.learnerId : (req.get(LEARNER_HEADER) ?? sessionUser?.id)
+        from === 'param' ? req.params.learnerId : (req.get(LEARNER_HEADER) ?? signedInUser?.id)
       // Ni en-tete ni session : la verification a lieu, mais n'est rattachee a personne.
       if (learnerId === undefined) {
         next()
         return
       }
-      switch (await learners.access(learnerId, sessionUser?.id ?? null)) {
+      switch (await learners.access(learnerId, signedInUser?.id ?? null)) {
         case 'not-found':
           notFound(res, MESSAGES.learnerNotFound)
           return

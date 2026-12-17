@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { fakeHasher, TEST_JWT_SECRET } from '../../../../fixtures/backend/auth.fixtures.ts'
 import { REFRESH_COOKIE, ACCESS_COOKIE } from '../../../../../backend/src/constants.ts'
-import type { SessionSettings } from '../../../../../backend/src/http/require-auth.ts'
+import type { AuthSettings } from '../../../../../backend/src/http/require-auth.ts'
 import { currentUser, requireAuth } from '../../../../../backend/src/http/require-auth.ts'
 import { InMemoryRefreshTokenRepository } from '../../../../../backend/src/repository/refresh-token.repository.ts'
 import { InMemoryUserRepository } from '../../../../../backend/src/repository/user.repository.ts'
@@ -15,7 +15,7 @@ import { AccessTokenService } from '../../../../../backend/src/service/access-to
 // Horloge des jetons : avancee pour faire expirer le jeton d'acces.
 let clock = new Date()
 const tokens = new AccessTokenService(TEST_JWT_SECRET, 900, () => clock)
-const settings: SessionSettings = {
+const settings: AuthSettings = {
   auth: new AuthService(
     new InMemoryUserRepository(),
     fakeHasher,
@@ -49,9 +49,9 @@ beforeAll(async () => {
   if (outcome.status !== 'registered') {
     throw new Error(outcome.status)
   }
-  token = outcome.session.token
-  refreshToken = outcome.session.refreshToken
-  userId = outcome.session.user.id
+  token = outcome.issued.token
+  refreshToken = outcome.issued.refreshToken
+  userId = outcome.issued.user.id
 })
 
 afterAll(

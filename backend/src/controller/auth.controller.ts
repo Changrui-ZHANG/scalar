@@ -6,21 +6,21 @@ import type { AuthAttemptsLimits } from '../http/auth-rate-limit.ts'
 import { authRateLimit } from '../http/auth-rate-limit.ts'
 import { badRequest, fail, notFound, ok } from '../http/envelope.ts'
 import { contentUnavailable } from '../http/errors.ts'
-import type { SessionSettings } from '../http/require-auth.ts'
-import { currentUser, requireAuth, sessionUserOf } from '../http/require-auth.ts'
+import type { AuthSettings } from '../http/require-auth.ts'
+import { currentUser, requireAuth, userFromCookies } from '../http/require-auth.ts'
 import { clearAuthCookies, setRefreshCookie, setAccessCookie } from '../http/auth-cookie.ts'
 import { logger } from '../logger.ts'
-import type { Session } from '../service/auth.service.ts'
+import type { IssuedTokens } from '../service/auth.service.ts'
 import { parseCredentials, parseLoginCredentials, parseTotpCode } from '../service/auth.service.ts'
 import type { LearnerService } from '../service/learner.service.ts'
 
 export class AuthController {
-  private readonly settings: SessionSettings
+  private readonly settings: AuthSettings
   private readonly learners: LearnerService
   private readonly attemptsLimits: AuthAttemptsLimits
 
   constructor(
-    settings: SessionSettings,
+    settings: AuthSettings,
     learners: LearnerService,
     attemptsLimits: AuthAttemptsLimits,
   ) {
@@ -48,9 +48,9 @@ export class AuthController {
           notFound(res, MESSAGES.learnerNotFound)
           return
         default:
-          this.open(res, outcome.session)
+          this.open(res, outcome.issued)
           res.status(201)
-          ok(res, outcome.session.user)
+          ok(res, outcome.issued.user)
       }
     } catch (error: unknown) {
       contentUnavailable(res, error)
@@ -77,9 +77,9 @@ export class AuthController {
           fail(res, 401, MESSAGES.invalidTotpCode)
           return
         default:
-          await this.mergeAnonymous(req.get(LEARNER_HEADER), outcome.session.user.id)
-          this.open(res, outcome.session)
-          ok(res, outcome.session.user)
+          await this.mergeAnonymous(req.get(LEARNER_HEADER), outcome.issued.user.id)
+          this.open(res, outcome.issued)
+          ok(res, outcome.issued.user)
       }
     } catch (error: unknown) {
       contentUnavailable(res, error)
@@ -102,7 +102,7 @@ export class AuthController {
   async logout(req: Request, res: Response) {
     try {
       // Sans poser de cookie : un jeton d'acces renouvele ici serait aussitot efface.
-      const user = await sessionUserOf(this.settings, req)
+      const user = await userFromCookies(this.settings, req)
       if (user) {
         await this.settings.auth.logout(user.id)
       }
@@ -195,9 +195,9 @@ export class AuthController {
     return router
   }
 
-  private open(res: Response, session: Session): void {
+  private open(res: Response, issued: IssuedTokens): void {
     const { tokens, secureCookie } = this.settings
-    setAccessCookie(res, session.token, tokens.lifetimeSeconds, secureCookie)
-    setRefreshCookie(res, session.refreshToken, REFRESH_TOKEN_TTL_SECONDS, secureCookie)
+    setAccessCookie(res, issued.token, tokens.lifetimeSeconds, secureCookie)
+    setRefreshCookie(res, issued.refreshToken, REFRESH_TOKEN_TTL_SECONDS, secureCookie)
   }
 }

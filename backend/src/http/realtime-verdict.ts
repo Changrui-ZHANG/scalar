@@ -13,8 +13,8 @@ import type { ExerciseService } from '../service/exercise.service.ts'
 import type { LearnerService } from '../service/learner.service.ts'
 import type { PremiumService } from '../service/premium.service.ts'
 import { RealtimeRefusal as Refusal } from './realtime-refusal.ts'
-import type { SessionSettings } from './require-auth.ts'
-import { sessionUserOf } from './require-auth.ts'
+import type { AuthSettings } from './require-auth.ts'
+import { userFromCookies } from './require-auth.ts'
 import { isChapterLocked } from './require-premium.ts'
 
 export const REALTIME_PATH = '/api/v1/ws'
@@ -30,7 +30,7 @@ const messageSchema = z.object({
 })
 
 export interface RealtimeDependencies {
-  readonly session: SessionSettings
+  readonly authSettings: AuthSettings
   readonly learners: LearnerService
   readonly exercises: ExerciseService
   readonly tracks: TrackRepository
@@ -112,10 +112,10 @@ export class RealtimeVerdictGateway {
   ): Promise<void> {
     const message = this.parse(data)
     await this.countAttempt(clientIp(req))
-    const sessionUser = await sessionUserOf(this.deps.session, req)
-    const learnerId = message.learnerId ?? sessionUser?.id
+    const signedInUser = await userFromCookies(this.deps.authSettings, req)
+    const learnerId = message.learnerId ?? signedInUser?.id
     if (learnerId !== undefined) {
-      const access = await this.deps.learners.access(learnerId, sessionUser?.id ?? null)
+      const access = await this.deps.learners.access(learnerId, signedInUser?.id ?? null)
       if (access === 'not-found') throw new Refusal(404, MESSAGES.learnerNotFound)
       if (access === 'unauthenticated') throw new Refusal(401, MESSAGES.unauthenticated)
       if (access === 'forbidden') throw new Refusal(403, MESSAGES.forbidden)
@@ -127,7 +127,7 @@ export class RealtimeVerdictGateway {
         premium,
         message.track,
         message.chapter,
-        sessionUser?.id ?? null,
+        signedInUser?.id ?? null,
       )
     ) {
       throw new Refusal(403, MESSAGES.premiumRequired)
